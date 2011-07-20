@@ -1,13 +1,13 @@
 /*
-*   IntegratorException -- Exception thrown when there is a problem integrating an ODE.
+*   IntegratorException -- Exception thrown when there is a problem integrating an equation.
 *
-*   Copyright (C) 2004 by Joseph A. Huwaldt.
+*   Copyright (C) 2004-2009 by Joseph A. Huwaldt.
 *   All rights reserved.
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -23,13 +23,13 @@ package jahuwaldt.tools.math;
 
 
 /**
-*  ODE integrator routines may throw this exception 
-*  when an error occures..
+*  Integrator routines may throw this exception 
+*  when an error occures.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 27, 2004
-*  @version  October 27, 2004
+*  @version  June 8, 2009
 **/
 public class IntegratorException extends Exception {
 

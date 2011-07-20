@@ -59,7 +59,7 @@ public abstract class Evaluatable1D {
 	*  derivative, do nothing and Double.NaN is returned.
 	*
 	*  @param   x  Independent parameter to the function.
-	*  @return  The function value at x.
+	*  @return  The function value at x or Double.NaN if the derivative is not defined.
 	**/
 	public double derivative(double x) throws RootException {
 		return Double.NaN;
