@@ -1,21 +1,34 @@
 /**
-*   Please feel free to use any fragment of the code in this file that you need
-*   in your own work. As far as I am concerned, it's in the public domain. No
-*   permission is necessary or required. Credit is always appreciated if you
-*   use a large chunk or base a significant product on one of my examples,
-*   but that's not required either.
+*  SupersonicCone  -- A Java application that calculates flow properties for a cone in supersonic flow.
+*  Copyright (C) 2004-2011, Joseph A. Huwaldt
 *
-*   This code is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+*  This program is free software; you can redistribute it and/or
+*  modify it under the terms of the GNU General Public License
+*  as published by the Free Software Foundation; either version 2
+*  of the License, or (at your option) any later version.
+*  
+*  This program is distributed in the hope that it will be useful,
+*  but WITHOUT ANY WARRANTY; without even the implied warranty of
+*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+*  GNU General Public License for more details.
 *
-*      --- Joseph A. Huwaldt
+*  You should have received a copy of the GNU General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/gpl.html
 **/
-
-import java.awt.*;
+import java.awt.Dimension;
+import java.awt.Frame;
+import java.awt.Container;
+import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.Date;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.ResourceBundle;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.text.DateFormat;
@@ -25,12 +38,14 @@ import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
-import com.Ostermiller.util.Browser;
+import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.mac.MRJAdapter;
 import net.roydesign.app.QuitJMenuItem;
@@ -39,7 +54,6 @@ import net.roydesign.ui.StandardMacAboutFrame;
 
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.SplashScreen;
 
 import jahuwaldt.util.BrowserHelp;
 
@@ -54,42 +68,26 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version October 29, 2008
+*  @version July 20, 2011
 **/
 public class SupersonicCone extends MDIApplication implements SharedData {
-	private static final short	fWidth = 680;					//	Application frame width & height.
-	private static final short	fHeight = 480;
-	private static final String aName = "Supersonic Cone";		//	Application/Applet Title or Name.
-	private static final String	aVersion = "Version 1.0.2";		//	Version string.
-	private static final String aAuthor = "Joseph A. Huwaldt";	//	Author string.
-	private static final String aModDate = "October 29, 2008";	//	Modification date string.
-	private static final String cwYear = "2004-2008";			//	Copywrite year.
+	private static final short	WIN_WIDTH = 680;				//	Application frame width & height.
+	private static final short	WIN_HEIGHT = 480;
 	
 	//  The ratio of specific heats of the gas.
 	private static final float kGamma = 1.4F;
 	
-	//  The default file name given to this application.
-	private static final String kAppName = "SupersonicCone";
+	//  A count of how many windows have been opened.
+	private static int _windowCount = 0;
 	
-	// Definition for our application's menus.
-	private static final 
-		String[][] fileMStrings = { { "New", "N", "handleNew" },
-									{ "Open...", "O", null },
-									{ null, null, null },
-									{ "Close", "W", "handleClose" },
-									{ "Save", "S", null },
-									{ "Save As...", null, null } };
-
-	private static final 
-		String[][] editMStrings = { { "Undo", "Z", null },
-									{ null, null, null },
-									{ "Cut", "X", null },
-									{ "Copy", "C", null },
-									{ "Paste", "V", null } };
-
-	//	An array of labels for the parameters in this program.
-	private String[] pLabels;
-
+	/**
+	*  The resource bundle for this application.
+	*  The ResourceBundle below contains all of the strings used in this
+	*  application.  ResourceBundles are useful for localizing applications.
+	*  New localities can be added by adding additional properties files.
+	**/
+	private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
+	
 
     /**
     *  Entry point for this application.  This is where it starts up from.
@@ -99,41 +97,40 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			// Set the system look and feel to hide that hideous Java LAF.
 			AppUtilities.setSystemLAF();
 
-			//  Initialize the Browser Opener class.
-			Browser.init();
-			
 			// Create an instance of our application.
-			SupersonicCone application = new SupersonicCone();
+			SupersonicCone application = new SupersonicCone(_resBundle.getString("appName"));
 		
 		} catch (ParamException e) {
-			JOptionPane.showMessageDialog( null, e.getMessage(), "Parameter Error",
-								JOptionPane.ERROR_MESSAGE );
-			e.printStackTrace();
+		    e.printStackTrace();
+		    JOptionPane.showMessageDialog( null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+													JOptionPane.ERROR_MESSAGE );
 			System.exit(0);
 		    
 	    } catch (MalformedURLException e) {
-			JOptionPane.showMessageDialog( null, e.getMessage(), "Parameter Display Error",
-						JOptionPane.ERROR_MESSAGE );
-			e.printStackTrace();
+		    e.printStackTrace();
+		    JOptionPane.showMessageDialog( null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+													JOptionPane.ERROR_MESSAGE );
 			System.exit(0);
 			
 	    } catch (Throwable e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "Unexpected Error",
-					"Copy the following message and e-mail it to the author:", e);
+			AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
+							_resBundle.getString("unexpectedMsg"), e);
 			System.exit(0);
-	    }
+		}
 	    
 	}
 	
 	/**
 	*  Constructor for our standard atmosphere application.
+	*
+	*  @param aName The name for the application.
 	**/
-	public SupersonicCone() throws Exception {
+	public SupersonicCone(String aName) throws Exception {
 	    super(aName);
 		
 		//  Create the menu bar.
-		JMenuBar menuBar = createMenuBar();
+		JMenuBar menuBar = createMenuBar(false);
 	    
 		// Add the menu bar to this application.
 		//  Cause the application to stay open when the last window is closed under MacOS.
@@ -142,7 +139,9 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		setFramelessJMenuBar( menuBar );
 		
 		//  Create a main window frame for this application.
-		new AppWindow();
+		AppWindow window = new AppWindow(aName);
+		this.addWindow(window);
+		window.setVisible(true);
 		
 	}
 	
@@ -156,23 +155,25 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		Frame window = null;
 		try {
 		
-		    // Create an new instance of this application's window.
-		    window = new AppWindow();
-		    
+			// Create an empty instance of this application's window.
+			window = new AppWindow(_resBundle.getString("appName"));
+			this.addWindow(window);
+			window.setVisible(true);
+
 		} catch (ParamException e) {
-			JOptionPane.showMessageDialog( null, e.getMessage(), "Parameter Error",
-								JOptionPane.ERROR_MESSAGE );
 			e.printStackTrace();
+		    JOptionPane.showMessageDialog( null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+													JOptionPane.ERROR_MESSAGE );
 		    
 	    } catch (MalformedURLException e) {
-			JOptionPane.showMessageDialog( null, e.getMessage(), "Parameter Display Error",
-								JOptionPane.ERROR_MESSAGE );
-			e.printStackTrace();
+		    e.printStackTrace();
+		    JOptionPane.showMessageDialog( null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+													JOptionPane.ERROR_MESSAGE );
 			
 	    } catch (Exception e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "Unexpected Error",
-								"Copy the following message and e-mail it to the author:", e);
+			AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
+							_resBundle.getString("unexpectedMsg"), e);
 	    }
 
 		return window;
@@ -182,13 +183,36 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 	/**
 	*  Initializes and displays the menus associated with this application.
 	**/
-	private JMenuBar createMenuBar() throws NoSuchMethodException {
+	private JMenuBar createMenuBar(boolean windowsMenu) throws NoSuchMethodException {
 
 		//  Create a menu bar.
 		JMenuBar menuBar = new JMenuBar();
 	
 		// Set up the file menu.
-		JMenu menu = AppUtilities.buildMenu( this, "File", fileMStrings );
+		int row=0;
+		String[][] menuStrings = new String[6][3];
+		menuStrings[row][0] = _resBundle.getString("newItemText");
+		menuStrings[row][1] = _resBundle.getString("newItemKey");
+		menuStrings[row][2] = "handleNew";
+		++row;
+		menuStrings[row][0] = _resBundle.getString("openItemText");
+		menuStrings[row][1] = _resBundle.getString("openItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line
+		menuStrings[row][0] = _resBundle.getString("closeItemText");
+		menuStrings[row][1] = _resBundle.getString("closeItemKey");
+		menuStrings[row][2] = "handleClose";
+		++row;
+		menuStrings[row][0] = _resBundle.getString("saveItemText");
+		menuStrings[row][1] = _resBundle.getString("saveItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = _resBundle.getString("saveAsItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+
+		JMenu menu = AppUtilities.buildMenu( this, _resBundle.getString("fileMenuText"), menuStrings );
 		menuBar.add( menu );
 		
 		//  Add a Quit menu item.
@@ -203,48 +227,92 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			menu.add(quit);
 		}
 			
-
 		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
+		row=0;
+		menuStrings = new String[6][3];
+		menuStrings[row][0] = _resBundle.getString("undoItemText");
+		menuStrings[row][1] = _resBundle.getString("undoItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = _resBundle.getString("redoItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line.
+		menuStrings[row][0] = _resBundle.getString("cutItemText");
+		menuStrings[row][1] = _resBundle.getString("cutItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = _resBundle.getString("copyItemText");
+		menuStrings[row][1] = _resBundle.getString("copyItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = _resBundle.getString("pasteItemText");
+		menuStrings[row][1] = _resBundle.getString("pasteItemKey");
+		menuStrings[row][2] = null;
+		
+		menu = AppUtilities.buildMenu( this, _resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
 		
+		//  Create a Window's menu.
+		if (windowsMenu) {
+			menu = this.newWindowsMenu(_resBundle.getString("windowsMenuText"));
+			menuBar.add(menu);
+		}
+		
 		//	Create an about menu item.
+		AboutJMenuItem about = createAboutMenuItem();
+
+		//	Create a "Help" menu for non-MacOS platforms.
+		if (!about.isAutomaticallyPresent()) {
+			//	Create Help menu.
+			menu = new JMenu(_resBundle.getString("helpMenuText"));
+			menuBar.add(menu);
+			
+			//	Add the "About" item to the Help menu.
+			menu.add(about);
+		}
+		
+		return menuBar;
+	}
+
+	/**
+	*  Create an about menu item for use in this application.
+	**/
+	public AboutJMenuItem createAboutMenuItem() {
+	
 		AboutJMenuItem about = this.getAboutJMenuItem();
 		about.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				//  Use a generic icon since this app doesn't have a custom icon.
-				Icon appIcon = UIManager.getIcon("OptionPane.informationIcon");
 				
-				//  Create a standard looking dialog box that displays the credits.
-				String credits = "<html><body><b>Author:</b><br>" + aAuthor + "<br>";
-				credits += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
-				credits += "<br><b>Special thanks to:</b>";
-				credits += "<br>MRJ Adapter: <a href=\"http://homepage.mac.com/sroy/mrjadapter/\">http://homepage.mac.com/sroy/mrjadapter/</a><br>";
-				credits += "by Steve Roy:  <a href=\"mailto:sroy@mac.com\">sroy@mac.com</a><br>";
-				credits += "<br>Browser Opener: <a href=\"http://ostermiller.org/utils/Browser.html\">http://ostermiller.org/utils/Browser.html</a><br>";
-				credits += "by <a href=\"http://ostermiller.org/contact.pl?regarding=Java+Utilities\">Stephen Ostermiller</a>";
-				credits += "<P ALIGN=CENTER><BR>" + aName + " comes with ABSOLUTELY NO WARRANTY;";
-				credits += "<BR>This is free software, and you are welcome to redistribute ";
-				credits += "it and it's source code under certain conditions.";
-				credits += "<BR>Source code is available at:";
-				credits += "<BR><a href=\"http://homepage.mac.com/jhuwaldt/java/\">";
-				credits += "http://homepage.mac.com/jhuwaldt/java/</a></P>";
-				credits += "</body></html>";
-				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion);
+				//  Load in the application's icon image.
+				Icon appIcon = null;
+				
+				try {
+					URL imgURL = this.getClass().getResource( _resBundle.getString("applicationIconURL") );
+					appIcon = new ImageIcon(imgURL);
+				} catch (Exception ex) {ex.printStackTrace();}
+				
+				if (appIcon == null)
+					//  Use a generic icon since this app can't read it's custom icon.
+					appIcon = UIManager.getIcon("OptionPane.informationIcon");
+				
+				//  Read in the about box text information.
+				String credits = readAboutText(_resBundle.getString("aboutTextURLStr"));
+				
+				String aName = _resBundle.getString("appName");
+				String aVersion = _resBundle.getString("appVersion");
+				String aModDate = _resBundle.getString("appModDate");
+				String copyright = _resBundle.getString("copyright");
+				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
 				f.setApplicationIcon(appIcon);
-				f.setCopyright("Copyright " + cwYear + ", " + aAuthor);
+				f.setCopyright(copyright);
 				f.setCredits(credits, "text/html");
 				f.setHyperlinkListener(new HyperlinkListener() {
 					public void hyperlinkUpdate(HyperlinkEvent e) {
 						if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-							try {
-								//  Display the selected URL in the default browser for this platform.
-								Browser.displayURL(e.getURL().toString());
-							} catch (Exception ex) {
-								AppUtilities.showException(null, "Unexpected Error",
-									"Copy the following message and e-mail it to the author:", ex);
-								ex.printStackTrace();
-							}
+							//  Display the selected URL in the default browser for this platform.
+							BareBonesBrowserLaunch.openURL(e.getURL().toString());
 						}
 					}
 				});
@@ -252,42 +320,67 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			}
 		});
 		
+		return about;
+	}
 
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
+	/**
+	*  Method that handles reading in the contents of the text region of the about box from a text file.
+	**/
+	private String readAboutText(String urlStr) {
+		String text = null;
+		try {
+		
+			URL url = this.getClass().getResource( urlStr);
 			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
+			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			StringWriter writer = new StringWriter();
+			int character = reader.read();
+			while (character != -1) {
+				writer.write(character);
+				character = reader.read();
+			}
+			text = writer.toString();
+			
+		} catch (IOException e) {
+			e.printStackTrace();
+			
+			//  Create a standard set of credits if we didn't find the text file.
+			text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
+			text += "<a href=\"mailto:jbhuw@me.com\">jbhuw@me.com</a><br>";
+			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
+			text += "</body></html>";
 		}
 		
-
-		return menuBar;
+		return text;
 	}
 
 
-	private static int windowCount = 0;
+	//-----------------------------------------------------------------------------------
 	/**
 	*  The main window frame for this application.
 	**/
 	private class AppWindow extends JFrame {
 	
 		//  A database to hold our parameters.
-		private ParamDatabase pdb = new ParamDatabase();
+		private ParamDatabase _pdb = new ParamDatabase();
 	
+		//	The application name.
+		private String _appName = _resBundle.getString("appName");
+		
+		
 		/**
 		*  Construct a new application window instance.
+		*
+		*  @param aName  The name of this application.
 		**/
-		AppWindow() throws Exception {
-			super (aName + (++windowCount>1?" " + String.valueOf(windowCount):""));
+		public AppWindow(String aName) throws Exception {
+			super (aName + (++_windowCount>1?" " + String.valueOf(_windowCount):""));
 		
 			//  Have the window dispose of itself when it closes.
 			this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		
 			//  Create a menu bar for this window.
-			JMenuBar menuBar = createMenuBar();
+			JMenuBar menuBar = createMenuBar(true);
 			setJMenuBar(menuBar);
 	    
 			//  Set the ratio of specific heats for the gas we are using.
@@ -301,52 +394,59 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			cp.setLayout(new BorderLayout());
 			
 			// Create an info region at the top.
-			JPanel panel = layoutInfoRgn(aName, aVersion, "Written by:  " + aAuthor, aModDate);
-			panel.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
-			cp.add("North", panel);
+			cp.add(layoutInfoRgn(aName, _resBundle.getString("versionTxt") + " " + _resBundle.getString("appVersion"),
+					_resBundle.getString("writtenByTxt") + "  " + _resBundle.getString("appAuthor"),
+					_resBundle.getString("appModDate")), BorderLayout.NORTH);
 
 			JPanel centerPanel = new JPanel(new BorderLayout());
-			cp.add("Center", centerPanel);
+			cp.add(centerPanel, BorderLayout.CENTER);
 			
 			//  Load the illustration image into the center of the window.
-			URL imgURL = SupersonicCone.class.getResource("images/illustration.gif");
+			URL imgURL = SupersonicCone.class.getResource(_resBundle.getString("illustrationLabelImg"));
 			ImageIcon icon = new ImageIcon(imgURL);
-			centerPanel.add("Center", new JLabel(icon));
+			centerPanel.add(new JLabel(icon), BorderLayout.CENTER);
 			
 			//	Display input boxes for all the parameters in this window.
-			int i = 0;
-			pLabels = new String[3];
-			pLabels[i] = "Mach";	++i;
-			pLabels[i] = "thetaC";	++i;
-			pLabels[i] = "thetaS";	++i;
+			//	Create a list of parameters for the top parameter panel.
+			List<String> pLabels = new ArrayList();
+			pLabels.add("Mach");
+			pLabels.add("thetaC");
+			pLabels.add("thetaS");
 			
 			//	Add the input parameters to be displayed to the window.
-			panel = layoutOrderedParams(pdb, pLabels, true);
-			centerPanel.add("North", panel);
-
-			i = 0;
-			pLabels = new String[7];
-			pLabels[i] = "TT/T";		++i;
-			pLabels[i] = "PT/P";		++i;
-			pLabels[i] = "rhoT/rho";	++i;
-			pLabels[i] = "Tc/T0";		++i;
-			pLabels[i] = "Pc/P0";		++i;
-			pLabels[i] = "rhoc/rho0";	++i;
-			pLabels[i] = "Mc";			++i;
+			centerPanel.add(layoutOrderedParams(_pdb, pLabels, true), BorderLayout.NORTH);
+			
+			//	Create a list of parameters for the bottom parameter panel.
+			pLabels.clear();
+			pLabels.add("TT/T");
+			pLabels.add("PT/P");
+			pLabels.add("rhoT/rho");
+			pLabels.add("Tc/T0");
+			pLabels.add("Pc/P0");
+			pLabels.add("rhoc/rho0");
+			pLabels.add("Mc");
 
 			//	Add the output parameters to be displayed to the window.
-			panel = layoutOrderedParams(pdb, pLabels, false);
-			centerPanel.add("South", panel);
+			centerPanel.add(layoutOrderedParams(_pdb, pLabels, false), BorderLayout.SOUTH);
 
 			//  Size the window and then display it.
-			AppUtilities.positionWindow( this, fWidth, fHeight );
-		    this.setVisible(true);
+			AppUtilities.positionWindow( this, WIN_WIDTH, WIN_HEIGHT );
 			
-			//  Add this window to the list of open windows maintained by MDIApplication.
-			addWindow(this);
 		}
 		
 
+		/**
+		*  Sets the title for this frame to the specified string.  Also notifies the main
+		*  application class so that the "Windows" menu gets updated too.
+		*
+		*  @param  title The title to be displayed in the frame's border.
+		*                A null value is treated as an empty string, "".
+		**/
+		public void setTitle(String title) {
+			super.setTitle(title);
+			SupersonicCone.this.windowTitleChanged(this);
+		}
+		
 		/**
 		*  Creates and lays out a panel that contains the header information
 		*  and "clear all" button.
@@ -379,17 +479,17 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			infoPanel3.add(Box.createHorizontalStrut(40));
 			infoPanel3.add(infoPanel2);
 
-			infoRgnPanel.add("West", infoPanel3);
+			infoRgnPanel.add(infoPanel3, BorderLayout.WEST);
 			
 			//	Place Clear button.
-			JButton clearAllButton = new JButton("Clear All");
+			JButton clearAllButton = new JButton(_resBundle.getString("clearAllBtnStr"));
 			clearAllButton.addActionListener(new ActionListener() {
 					public void actionPerformed( ActionEvent evt ) {
-						AutoParam.clearAllParams(pdb);
+						AutoParam.clearAllParams(_pdb);
 					}
 				});
-			clearAllButton.setToolTipText("Resets all the parameters in this window.");
-			infoRgnPanel.add("East", clearAllButton);
+			clearAllButton.setToolTipText(_resBundle.getString("clearAllToolTip"));
+			infoRgnPanel.add(clearAllButton, BorderLayout.EAST);
 			
 			infoRgnPanel.setBorder(new EmptyBorder(10,20,10,20));
 			
@@ -408,11 +508,8 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		*  @param  enabled  Set to true to enable the text edit boxes for editing, false to disable them.
 		*  @return A panel containing all the parameter input boxes.
 		**/
-		private JPanel layoutOrderedParams(ParamDatabase pdb, String[] pLabels, boolean enabled) throws MalformedURLException {
-			int	i = 0;
+		private JPanel layoutOrderedParams(ParamDatabase pdb, List<String> pLabels, boolean enabled) throws MalformedURLException {
 			int columns = 3;
-			AutoParam theParam;
-			AutoParamInput	thePI=null;
 			int xPos=0, yPos=0;
 			
 			//	Set up for grid layout.
@@ -421,20 +518,20 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			JPanel panel = new JPanel(gridbag);
 			
 			//	Loop over elements in database, placing each one in this container.
-			int length = pLabels.length;
-			while ( i < length ) {
+			for (String label : pLabels) {
 				AppUtilities.buildConstraints(constraints, xPos,yPos, 1,1, 100/columns, 10);
 				constraints.fill = GridBagConstraints.BOTH;		//	How the component should fill cell.
 				constraints.anchor = GridBagConstraints.CENTER;	//	Justification in cell
 				
 				//	Get the next element from database.
-				theParam = (AutoParam)pdb.get(pLabels[i]);
+				AutoParam theParam = (AutoParam)pdb.get(label);
 				
 				if (theParam == null)
-					throw new NullPointerException("Parameter " + pLabels[i] + " not found in database.");
+					throw new NullPointerException(_resBundle.getString("paramNotFoundMsg1") + " " + label
+								+ " " + _resBundle.getString("paramNotFoundMsg2"));
 					
 				//	Create text field for inputing this parameter's value.
-				thePI = new AutoParamInput( theParam );
+				AutoParamInput thePI = new AutoParamInput( theParam );
 				thePI.setEditable(enabled);
 				gridbag.setConstraints(thePI, constraints);
 				panel.add(thePI);
@@ -444,8 +541,6 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 					xPos = 0;
 					++yPos;
 				}
-				
-				++i;
 			}
 			
 			return panel;
@@ -457,85 +552,129 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		**/
 		public void initParams() throws Exception {
 			
-			//  Create lists of units according to type.
+		//  Create lists of units according to type.
 			Unit[] angularUnits = {	Degrees.getInstance(), Radians.getInstance() };
 			
-			//	Mach number parameter
-			// Create calculation methods.
-			ParamMethod method = new MachMethod("thetaC", "thetaS");
-			// Create the new parameter object.
-			URL imgURL = SupersonicCone.class.getResource("images/Minf.gif");
-			AutoParam aParam = new AutoParam("Mach", imgURL, null, method, pdb );
-			aParam.setDescription("Free-stream Mach number.");
-			aParam.setParamVerifier( (ParamVerifier)method );
-
-			//  Cone half-angle paramter.
-			method = new ThetaCMethod("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/thetaC.gif");
-			aParam = new AutoParam("thetaC", imgURL, Degrees.getInstance(), method, pdb );
-			aParam.setAvailUnits(angularUnits);
-			aParam.setDescription("Cone half-angle.");
-			aParam.setParamVerifier( (ParamVerifier)method );
+		//	Create an object to contain the inputs we are using.
+			AutoParamInputs inputs = new AutoParamInputs();
+			inputs.theDatabase = _pdb;
 			
-			//  Shock angle paramter.
-			method = new ThetaSMethod("Mach", "thetaC");
-			imgURL = SupersonicCone.class.getResource("images/thetaS.gif");
-			aParam = new AutoParam("thetaS", imgURL, Degrees.getInstance(), method, pdb );
-			aParam.setAvailUnits(angularUnits);
-			aParam.setDescription("Oblique shock wave angle.");
-			aParam.setParamVerifier( (ParamVerifier)method );
+		//	Mach number parameter
+			inputs.label = "Mach";
+			inputs.desc = "Free-stream Mach number.";
+			inputs.symbolURL = getResource("MinfLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new MachMethod("thetaC", "thetaS");
+			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
+			//	Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
+			AutoParam aParam = new AutoParam( inputs );
 			
+		//  Cone half-angle paramter.
+			inputs.label = "thetaC";
+			inputs.desc = "Cone half-angle.";
+			inputs.symbolURL = getResource("thetaCLabelImg");
+			inputs.theUnits = Degrees.getInstance();
+			inputs.availUnits = angularUnits;
+			inputs.theMethod = new ThetaCMethod("Mach", "thetaS");
+			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
+			aParam = new AutoParam( inputs );
 			
-			//  Total temperature ratio paramter.
-			method = new TT_TMethod("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/TT_T.gif");
-			aParam = new AutoParam("TT/T", imgURL, null, method, pdb );
-			aParam.setDescription("Total-temp. to static temp. ratio at cone surface.");
+		//  Shock angle paramter.
+			inputs.label = "thetaS";
+			inputs.desc = "Oblique shock wave angle.";
+			inputs.symbolURL = getResource("thetaSLabelImg");
+			inputs.theUnits = Degrees.getInstance();
+			inputs.availUnits = angularUnits;
+			inputs.theMethod = new ThetaSMethod("Mach", "thetaC");
+			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
+			aParam = new AutoParam( inputs );
 			
-			//  Total pressure ratio paramter.
-			method = new PT_PMethod("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/PT_P.gif");
-			aParam = new AutoParam("PT/P", imgURL, null, method, pdb );
-			aParam.setDescription("Total-pressure to static pressure ratio at cone surface.");
+		//  Total temperature ratio paramter.
+			inputs.label = "TT/T";
+			inputs.desc = "Total-temp. to static temp. ratio at cone surface.";
+			inputs.symbolURL = getResource("TT_TLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new TT_TMethod("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-			//  Total density ratio paramter.
-			method = new RhoT_RhoMethod("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/rhoT_rho.gif");
-			aParam = new AutoParam("rhoT/rho", imgURL, null, method, pdb );
-			aParam.setDescription("Total-density to static density ratio at cone surface.");
+		//  Total pressure ratio paramter.
+			inputs.label = "PT/P";
+			inputs.desc = "Total-pressure to static pressure ratio at cone surface.";
+			inputs.symbolURL = getResource("PT_PLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new PT_PMethod("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
+		//  Total density ratio paramter.
+			inputs.label = "rhoT/rho";
+			inputs.desc = "Total-density to static density ratio at cone surface.";
+			inputs.symbolURL = getResource("rhoT_rhoLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new RhoT_RhoMethod("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-			//  Ratio of static temperature at the cone surface to the free-
-			//  stream static temperature paramter.
-			method = new Tc_T0Method("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/Tc_Tinf.gif");
-			aParam = new AutoParam("Tc/T0", imgURL, null, method, pdb );
-			aParam.setDescription("Static temp. at cone surface to free-stream static temp. ratio.");
+		//  Ratio of static temperature at the cone surface to the free-
+		//  stream static temperature paramter.
+			inputs.label = "Tc/T0";
+			inputs.desc = "Static temp. at cone surface to free-stream static temp. ratio.";
+			inputs.symbolURL = getResource("Tc_TinfLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new Tc_T0Method("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-			//  Ratio of static pressure at the cone surface to the free-
-			//  stream static pressure paramter.
-			method = new Pc_P0Method("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/Pc_Pinf.gif");
-			aParam = new AutoParam("Pc/P0", imgURL, null, method, pdb );
-			aParam.setDescription("Static pressure at cone surface to free-stream static pressure ratio.");
+		//  Ratio of static pressure at the cone surface to the free-
+		//  stream static pressure paramter.
+			inputs.label = "Pc/P0";
+			inputs.desc = "Static pressure at cone surface to free-stream static pressure ratio.";
+			inputs.symbolURL = getResource("Pc_PinfLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new Pc_P0Method("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-			//  Ratio of static density at the cone surface to the free-
-			//  stream static density paramter.
-			method = new Rhoc_Rho0Method("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/rhoC_rhoinf.gif");
-			aParam = new AutoParam("rhoc/rho0", imgURL, null, method, pdb );
-			aParam.setDescription("Static density at cone surface to free-stream static density ratio.");
+		//  Ratio of static density at the cone surface to the free-
+		//  stream static density paramter.
+			inputs.label = "rhoc/rho0";
+			inputs.desc = "Static density at cone surface to free-stream static density ratio.";
+			inputs.symbolURL = getResource("rhoC_rhoinfLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new Rhoc_Rho0Method("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-			//  Mach number at the surface of the cone.
-			method = new McMethod("Mach", "thetaS");
-			imgURL = SupersonicCone.class.getResource("images/Mc.gif");
-			aParam = new AutoParam("Mc", imgURL, null, method, pdb );
-			aParam.setDescription("Mach number at the cone surface.");
+		//  Mach number at the surface of the cone.
+			inputs.label = "Mc";
+			inputs.desc = "Mach number at the cone surface.";
+			inputs.symbolURL = getResource("McLabelImg");
+			inputs.theUnits = null;
+			inputs.availUnits = null;
+			inputs.theMethod = new McMethod("Mach", "thetaS");
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
 			
-
-			//	Have each parameter link up with the parameters that it depends on.
-			AutoParam.linkAllParams(pdb);
+		//	Have each parameter link up with the parameters that it depends on.
+			AutoParam.linkAllParams(_pdb);
 		}
+		
+		/**
+		*  Method that uses the Java class loader to return the URL to a resource with the
+		*  specified resource bundle item name.
+		**/
+		private URL getResource(String resName) {
+			return this.getClass().getResource(_resBundle.getString(resName));
+		}
+		
 	}   //  end class AppWindow
 	
 }   //  end class SupersonicCone

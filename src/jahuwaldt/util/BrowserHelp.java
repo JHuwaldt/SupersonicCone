@@ -2,7 +2,7 @@
 *   BrowserHelp - Provide "help" information to a program by opening an
 *                 HTML document using a web browser.
 *
-*   Copyright (C) 1999-2004 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -27,7 +27,7 @@ import java.applet.Applet;
 import java.net.URL;
 import java.io.IOException;
 
-import com.Ostermiller.util.Browser;
+import com.centerkey.utils.BareBonesBrowserLaunch;
 
 
 /**
@@ -37,15 +37,10 @@ import com.Ostermiller.util.Browser;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 7, 1999
-*  @version November 6, 2004
+*  @version July 7, 2011
 **/
 public class BrowserHelp implements HelpSystem, java.io.Serializable {
 
-    static {
-		//  Initialize the class used to open web pages in the user's default browser.
-		Browser.init();
-	}
-	
 	/**
 	*  URL to web page with "help/info" information.
 	**/
@@ -126,11 +121,7 @@ public class BrowserHelp implements HelpSystem, java.io.Serializable {
     private void showDocument( URL url ) {
     
 		// Launch a web browser and display the requested URL.
-		try  {
-			Browser.displayURL(url.toString());
-		} catch( IOException e ) {
-			e.printStackTrace();
-		}
+		BareBonesBrowserLaunch.openURL(url.toString());
 
 	}
     
