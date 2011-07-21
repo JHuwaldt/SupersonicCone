@@ -1,7 +1,7 @@
 /*
 *   ConicalShock -- Class that comptues the properties of a semi-infinite cone in supersonic flow.
 *   
-*   Copyright (C) 2004, 2005 by Joseph A. Huwaldt.
+*   Copyright (C) 2004-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -28,6 +28,7 @@ import jahuwaldt.tools.math.RungeKutta45;
 import jahuwaldt.tools.math.Roots;
 import jahuwaldt.tools.math.RootException;
 import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.MathTools;
 
 
 /**
@@ -40,7 +41,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version October 29, 2008
+*  @version July 21, 2011
 **/
 public class ConicalShock {
 
@@ -296,7 +297,7 @@ public class ConicalShock {
 	public double coneAngle(double M1, double thetaS) {
 		
 		//  If the same values have been passed in twice in a row, don't re-calculate.
-		if (M1 == oldM1 && thetaS == oldThetaS)
+		if (Math.abs(M1 - oldM1) < MathTools.EPS && Math.abs(thetaS - oldThetaS) < MathTools.EPS)
 			return oldThetaC;
 		
 		//  Check for illegal inputs.
@@ -353,12 +354,11 @@ public class ConicalShock {
 		//  Integrate the Taylor-Maccoll equations from thetaS to thetaC.
 		int nstep = 0;
 		try {
-//			nstep = rk.integrate(thetaS, y0, 0, kStepSize, rkInt, xout, yout);
 			nstep = rk.integrate(thetaS, y0, rkInt, kTol, -kStepSize, kStepSize/100, rkInt, xout, yout, kStepSize);
 		} catch (IntegratorException e) {
 			e.printStackTrace();
 		}
-		System.out.println("nstep = " + nstep + ", thetaS = " + (float)(thetaS*180/Math.PI));
+		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)(thetaS*180/Math.PI));
 		
 		//  Find where zero was crossed.
 		int j=0;
