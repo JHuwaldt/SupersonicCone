@@ -1,46 +1,46 @@
 /*
 *   AutoParam - An automatically updating parameter object.
 *
-*   Copyright (C) 1998-2004 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Lesser General Public License for more details.
+*   Library General Public License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
-package jahuwaldt.tools.ParamTools;
+package jahuwaldt.js.ParamTools;
 
-import java.io.IOException;
+import java.io.*;
 import java.net.URL;
-import java.util.Observable;
-import java.util.Observer;
-import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.*;
 import java.text.ParseException;
 
-import jahuwaldt.tools.units.Unit;
-import jahuwaldt.tools.units.CannotConvertException;
+import javax.measure.unit.Unit;
+import javax.measure.converter.ConversionException;
+import javax.measure.quantity.Quantity;
+
+import jahuwaldt.js.param.Parameter;
 
 
 /**
-*  <p>  An AdvParam parameter object that can automatically update
+*  <p>  An {@link AdvParam} parameter object that can automatically update
 *       it's value based on other parameters in a given
-*       parameter database (see class ParamDatabase).  </p>
+*       {@link ParamDatabase parameter database}.  </p>
 *
 *  <p>  To use this class, create AutoParam objects for
 *       each parameter in your problem.  AutoParam objects will
-*       automatically be added to the given ParamDatabase object.
+*       automatically be added to the given {@link ParamDatabase} object.
 *       Then call AutoParam.linkAllParams() to instruct the parameters
 *       the the ParamDatabase to link up with each other.  After this,
 *       parameters will automatically maintain the links between
@@ -50,10 +50,10 @@ import jahuwaldt.tools.units.CannotConvertException;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version May 23, 2002
+*  @version July 24, 2011
 *  @see ParamDatabase
 **/
-public class AutoParam extends AdvParam implements Observer {
+public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observer {
 
 	/**
 	*  Debugging flag for this class.
@@ -63,40 +63,40 @@ public class AutoParam extends AdvParam implements Observer {
 	/**
 	*  Reference to the parameter database.
 	**/
-	private ParamDatabase pdb;
+	private ParamDatabase _pdb;
 
 	//	The observer object that notifies "children" objects.
-	private transient Observable notifier = null;
+	private transient Observable _notifier = null;
 
 	/**
 	*  Determines if the parameter is manually input.
 	**/
-	private boolean manual = false;
+	private boolean _manual = false;
 
 	/**
 	*  Ref. to the current method for calc this param.
 	**/
-	private ParamMethod currMethod = null;
+	private ParamMethod _currMethod = null;
 
 	/**
 	* List of method input parameter label strings.
 	**/
-	private String[] currInputs;
+	private String[] _currInputs;
 
 	/**
-	*  Index into availMethods of current method.
+	*  Index into _availMethods of current method.
 	**/
-	private int currMethodIdx = - 1;
+	private int _currMethodIdx = - 1;
 
 	/**
 	*  List of available methods for this parameter.
 	**/
-	protected transient ArrayList availMethods = new ArrayList();
+	protected transient ArrayList<ParamMethod> _availMethods = new ArrayList();
 
 	/**
 	*  Array of input values used by updateValue() only.
 	**/
-	private transient float[] inputValues = null;
+	private transient Parameter[] _inputValues = null;
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -112,39 +112,15 @@ public class AutoParam extends AdvParam implements Observer {
 	*  @exception  IllegalArgumentException  Thrown if one of the input
 	*              parameters is blank.
 	**/
-	public AutoParam( String label, Unit theUnits, ParamMethod theMethod,
+	public AutoParam( String label, Unit<Q> theUnits, ParamMethod theMethod,
 								ParamDatabase theDatabase ) throws IllegalArgumentException {
 		super( label, theUnits );
 
 		if ( theMethod != null ) {
 			checkInputs( theMethod );	//	Have the input parameter strings been entered properly?
-			availMethods.add( theMethod );
+			_availMethods.add( theMethod );
 		}
-		pdb = theDatabase;
-		theDatabase.put( label, this );
-	}
-
-	/**
-	*  Constructs an AutoParam object that takes a parameter label
-	*  and a method definition.
-	*
-	*  @param  label      The label to be attached to this object.
-	*  @param  theMethod  Handle to a ParamMethod object to calculate this
-	*                     parameter with.
-	*  @param  theDatabase  The parameter database this parameter should
-	*                       use to lookup other parameters.
-	*  @exception  IllegalArgumentException  Thrown if one of the input
-	*              parameters is blank.
-	**/
-	public AutoParam( String label, ParamMethod theMethod,
-								ParamDatabase theDatabase ) throws IllegalArgumentException {
-		super( label );
-
-		if ( theMethod != null ) {
-			checkInputs( theMethod );	//	Have the input parameter strings been entered properly?
-			availMethods.add( theMethod );
-		}
-		pdb = theDatabase;
+		_pdb = theDatabase;
 		theDatabase.put( label, this );
 	}
 
@@ -163,44 +139,16 @@ public class AutoParam extends AdvParam implements Observer {
 	*  @exception  IllegalArgumentException  Thrown if one of the input
 	*              parameters is blank.
 	**/
-	public AutoParam( String label, URL symbolURL, Unit theUnits,
+	public AutoParam( String label, URL symbolURL, Unit<Q> theUnits,
 								ParamMethod theMethod, ParamDatabase theDatabase )
 								throws IllegalArgumentException {
 		super( label, symbolURL, theUnits );
 
 		if ( theMethod != null ) {
 			checkInputs( theMethod );	//	Have the input parameter strings been entered properly?
-			availMethods.add( theMethod );
+			_availMethods.add( theMethod );
 		}
-		pdb = theDatabase;
-		theDatabase.put( label, this );
-	}
-
-	/**
-	*  Constructor that takes a parameter label, symbol image path string, and a
-	*  method definition.
-	*
-	*  @param  label       The label to be attached to this object.
-	*  @param  symbolHost  The URL of the host containing the symbol image.  This is
-	*                      usually the "document base".
-	*  @param  symbolURL   The URL to an image file to use in place of the text
-	*                      label string.
-	*  @param  theMethod   Handle to a ParamMethod object to calculate this
-	*                      parameter with.
-	*  @param  theDatabase The parameter database this parameter should
-	*                      use to lookup other parameters.
-	*  @exception  IllegalArgumentException  Thrown if one of the input
-	*              parameters is blank.
-	**/
-	public AutoParam( String label, URL symbolURL, ParamMethod theMethod,
-							ParamDatabase theDatabase ) throws IllegalArgumentException {
-		super( label, symbolURL );
-
-		if ( theMethod != null ) {
-			checkInputs( theMethod );	//	Have the input parameter strings been entered properly?
-			availMethods.add( theMethod );
-		}
-		pdb = theDatabase;
+		_pdb = theDatabase;
 		theDatabase.put( label, this );
 	}
 
@@ -218,7 +166,7 @@ public class AutoParam extends AdvParam implements Observer {
 	*  @exception  IllegalArgumentException  Thrown if one of the input
 	*              parameters is blank.
 	**/
-	public AutoParam( String label, URL symbolURL, Unit theUnits, ParamMethod[] methodLst,
+	public AutoParam( String label, URL symbolURL, Unit<Q> theUnits, ParamMethod[] methodLst,
 							ParamDatabase theDatabase ) throws IllegalArgumentException {
 		super( label, symbolURL, theUnits );
 
@@ -230,12 +178,12 @@ public class AutoParam extends AdvParam implements Observer {
 				if ( theMethod != null ) {
 					//	Have the input parameter strings been entered properly?
 					checkInputs( theMethod );
-					availMethods.add( theMethod );
+					_availMethods.add( theMethod );
 				}
 			}
 		}
 		
-		pdb = theDatabase;
+		_pdb = theDatabase;
 		theDatabase.put( label, this );
 	}
 
@@ -247,8 +195,8 @@ public class AutoParam extends AdvParam implements Observer {
 	*  @exception  IllegalArgumentException  Thrown if one of the required input
 	*              parameters is blank or improperly defined.
 	**/
-	public AutoParam( AutoParamInputs inputs ) throws IllegalArgumentException,
-															CannotConvertException {
+	public AutoParam( AutoParamInputs<Q> inputs ) throws IllegalArgumentException,
+															ConversionException {
 		super( inputs.label, inputs.symbolURL, inputs.theUnits );
 
 		if (inputs.label == null || inputs.label.length() == 0)
@@ -262,17 +210,17 @@ public class AutoParam extends AdvParam implements Observer {
 				if ( theMethod != null ) {
 					//	Have the input parameter strings been entered properly?
 					checkInputs( theMethod );
-					availMethods.add( theMethod );
+					_availMethods.add( theMethod );
 				}
 			}
 		} else if ( inputs.theMethod != null ) {
 			//	Have the input parameter strings been entered properly?
 			checkInputs( inputs.theMethod );
-			availMethods.add( inputs.theMethod );
+			_availMethods.add( inputs.theMethod );
 		}
 		
-		pdb = inputs.theDatabase;
-		pdb.put( inputs.label, this );
+		_pdb = inputs.theDatabase;
+		_pdb.put( inputs.label, this );
 		
 		if (inputs.availUnits != null)
 			setAvailUnits(inputs.availUnits);
@@ -293,14 +241,14 @@ public class AutoParam extends AdvParam implements Observer {
 	*                     parameter with.
 	*  @exception  IllegalArgumentException  Thrown if inputArr contains a null string.
 	**/
-	private final void checkInputs( ParamMethod theMethod ) throws IllegalArgumentException {
+	private void checkInputs( ParamMethod theMethod ) throws IllegalArgumentException {
 		int length = theMethod.getNumInputs();
 		
 		for ( int i = 0; i < length; ++i ) {
 			if ( theMethod.getInputLabel( i ) == null ) {
 				throw new IllegalArgumentException( "Exception: AutoParam("
-				+ this.getLabel() + ") ParamMethod(" + theMethod.getClass().getName()
-				+ ") input label #" + i + " is null!" );
+						+ this.getLabel() + ") ParamMethod(" + theMethod.getClass().getName()
+						+ ") input label #" + i + " is null!" );
 			}
 		}
 	}
@@ -316,23 +264,20 @@ public class AutoParam extends AdvParam implements Observer {
 	*  @throws ParamException with a descriptive message if a problem is found.
 	**/
 	public static void linkAllParams( ParamDatabase theDatabase ) throws ParamException {
-		AutoParam theParam;
 		
-		//	Get enumeration of elements in database.
-		Iterator dbElements = theDatabase.iterator();
-		while ( dbElements.hasNext() ) {
+		//	Loop over the elements in the database.
+		for (Param theParam : theDatabase) {
 		
-			//	Get the next element from database.
-		    Object next = dbElements.next();
-		    if (next instanceof AutoParam) {
-			    theParam = (AutoParam)next;
-			
-			    //	Check this parameter's methods for valid input parameters.
-			    theParam.checkMethods();
-			
-			    //	Link this param to the params it depends on.
-			    theParam.linkToParents();
-		    }
+			if (theParam instanceof AutoParam) {
+				//	Get the next element from database.
+				AutoParam autoParam = (AutoParam) theParam;
+				
+				//	Check this parameter's methods for valid input parameters.
+				autoParam.checkMethods();
+				
+				//	Link this param to the params it depends on.
+				autoParam.linkToParents();
+			}
 		}
 		
 	}
@@ -345,21 +290,19 @@ public class AutoParam extends AdvParam implements Observer {
 	*                       ALL the parameters cleared.
 	**/
 	public static void clearAllParams( ParamDatabase theDatabase ) {
-		Param theParam;
 		
-		//	Get enumeration of elements in database.
-		Iterator dbElements = theDatabase.iterator();
+		//	Loop over the elements in the database.
+		for (Param theParam : theDatabase) {
 		
-		while ( dbElements.hasNext() ) {
-		
-			//	Get the next element from database.
-			theParam = (Param)dbElements.next();
-			
-			//	Make the parameter undefined.
-			if ( theParam.isDefined() ) {
-				theParam.makeUndefined();
-				if (theParam instanceof AutoParam)
-				    ((AutoParam)theParam).makeAutoAndUpdate();
+			if (theParam instanceof AutoParam) {
+				//	Get the next element from database.
+				AutoParam autoParam = (AutoParam)theParam;
+				
+				//	Make the parameter undefined.
+				if ( autoParam.isDefined() ) {
+					autoParam.makeUndefined();
+					autoParam.makeAutoAndUpdate();
+				}
 			}
 		}
 	}
@@ -374,7 +317,7 @@ public class AutoParam extends AdvParam implements Observer {
 			super.makeUndefined();			//	Call original makeUndefined() method.
 			updateChildren();				//	Inform children that this param is undefined.
 			
-			if ( currMethod != null )
+			if ( _currMethod != null )
 				clearCurrMethod();			//	Clear the current method, if it exists.
 			
 		}
@@ -387,16 +330,16 @@ public class AutoParam extends AdvParam implements Observer {
 	*
 	*  @return  Returns true if this parameter has been manually input.
 	**/
-	public final boolean isManuallyInput() {
-		return (manual || isManualOnly());
+	public boolean isManuallyInput() {
+		return (_manual || isManualOnly());
 	}
 
 	/**
 	*  Returns true if this parameter can only be input manually
 	*  (it can not be automatically calculated).
 	**/
-	public final boolean isManualOnly() {
-		return (currMethod == null && availMethods.size() == 0);
+	public boolean isManualOnly() {
+		return (_currMethod == null && _availMethods.size() == 0);
 	}
 	
 	/**
@@ -405,7 +348,7 @@ public class AutoParam extends AdvParam implements Observer {
 	*  one was dependent on.
 	**/
 	public void makeManuallyInput() {
-		manual = true;
+		_manual = true;
 		
 		//	Clear the current method (since we are now manual).
 		clearCurrMethod();
@@ -422,7 +365,7 @@ public class AutoParam extends AdvParam implements Observer {
 	public void makeAuto() {
 	
 		if (!isManualOnly() ) {
-			manual = false;
+			_manual = false;
 		
 			//	Create links to between this parameter and method input parameters.
 			linkToParents();
@@ -453,7 +396,7 @@ public class AutoParam extends AdvParam implements Observer {
 		if ( newMethod != null ) {
 			//	Have the input parameter strings been entered properly?
 			checkInputs( newMethod );
-			availMethods.add( newMethod );
+			_availMethods.add( newMethod );
 		}
 	}
 
@@ -467,84 +410,73 @@ public class AutoParam extends AdvParam implements Observer {
 		removeParents();
 		
 		//	Clear the current method data structures.
-		currMethod = null;
-		currInputs = null;
-		currMethodIdx = -1;
+		_currMethod = null;
+		_currInputs = null;
+		_currMethodIdx = -1;
 	}
 
 	/**
 	*  Determines if a method exists for automatically calculating this
-	*  parameter.  If a valid method is found, the currMethod is updated.
+	*  parameter.  If a valid method is found, the _currMethod is updated.
 	*
 	*  @return  Returns true if inputs exist and are defined for calculating
 	*           this parameter.
 	**/
 	protected boolean isAvailable() {
-		int size, length;
-		boolean goodMethod;
-		Param theParam;
-		ParamMethod aMethod;
 		
-		if ( pdb.isEmpty() ) {
+		if ( _pdb.isEmpty() )
 			return false;
-		}
 		
 		//	First see if our "current" method will work (if it worked before, it might now).
-		if ( currMethod != null ) {
-			goodMethod = true;
-			length = currInputs.length;
-			int i = 0;
+		if ( _currMethod != null ) {
+			boolean goodMethod = true;
 			
-			while ( i < length ) {
-				theParam = pdb.get( currInputs[i] );
+			for (String input : _currInputs) {
+				Param theParam = _pdb.get( input );
 				if ( theParam == null || !theParam.isDefined() ) {
 					goodMethod = false;
 					break;
 				}
-				++i;
 			}
 			if ( goodMethod == true ) {
 				//	Make sure the inputs are appropriate for this method.
-				if (currMethod.validInputs(pdb, currInputs))
+				if (_currMethod.validInputs(_pdb, _currInputs))
 					return true;
 			}
 		}
 		
 		//	Loop over available methods until we find one that will work.
-		size = availMethods.size();
+		int size = _availMethods.size();
 		for ( int j = 0; j < size; ++j ) {
 
 			//	Don't repeat the "current" method case.
-			if ( j != currMethodIdx ) {
+			if ( j != _currMethodIdx ) {
 			
 				//	Retrieve method input parameter information.
-				String[] mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
+				String[] mInputs = _availMethods.get( j ).getAllLabels();
 				
 				//	Loop over all the inputs to this method.
-				goodMethod = true;
-				length = mInputs.length;
-				int i = 0;
+				boolean goodMethod = true;
 				
-				while ( i < length ) {
-					theParam = pdb.get( mInputs[i] );
+				for (String input : mInputs) {
+					Param theParam = _pdb.get( input );
 					if ( theParam == null || ! theParam.isDefined() ) {
 						goodMethod = false;
 						break;
 					}
-					++i;
 				}
 				
-				ParamMethod newMethod = (ParamMethod)availMethods.get(j);
-				if ( goodMethod == true && newMethod.validInputs(pdb, mInputs)) {
+				ParamMethod newMethod = _availMethods.get(j);
+				if ( goodMethod == true && newMethod.validInputs(_pdb, mInputs)) {
 					// A good working method was found!
 					
 					//	Clear the current method (that we are about to replace).
 					clearCurrMethod();
 					
 					//	Change method and input parameters.
-					currMethod = newMethod;
-					currInputs = mInputs;
-					currMethodIdx = j;
+					_currMethod = newMethod;
+					_currInputs = mInputs;
+					_currMethodIdx = j;
 					
 					//	Create links to new method input parameters.
 					linkToParents();
@@ -566,45 +498,43 @@ public class AutoParam extends AdvParam implements Observer {
 		
 		//	Check to see if we can update this parameter.
 		if ( isAvailable() ) {
-			Param theParam;
-			float value;
-			int length = currInputs.length;
+			Parameter value;
+			int length = _currInputs.length;
 			
 			//	Allocate space for input values if needed.
-			if ( inputValues == null || inputValues.length != length ) {
-				inputValues = new float [ length ];
-			}
+			if ( _inputValues == null || _inputValues.length != length )
+				_inputValues = new Parameter[ length ];
 			
 			//	Extract input values from their parameter objects.
 			for ( int i = 0; i < length; ++i ) {
 			
 				//	Get the correct parameter from the database.
-				theParam = pdb.get( currInputs[i] );
+				Param theParam = _pdb.get( _currInputs[i] );
 				
-				//	Get parameter's current value in reference units.
-				value = theParam.getValueRU();
+				//	Get parameter's current value.
+				value = theParam.get();
 				
 				//	Store the value in the input array.
-				inputValues[i] = value;
+				_inputValues[i] = value;
 			}
 			
 			try {
-				//	Calculate the value (in reference units) of this parameter using it's calc method.
-				value = currMethod.calc( inputValues );
+				//	Calculate the value of this parameter using it's calc method.
+				value = _currMethod.calc( _inputValues );
 				
 			} catch (Exception e) {
 				// An error occured while trying to calculate this parameter.
 				// Inform the object calling this one of the problem.
 				makeUndefined();
 				makeAuto();
-				throw new IllegalArgumentException(getLabel());
+				throw new IllegalArgumentException(getLabel(), e);
 			}
 
-			float old_value = this.getValueRU();
-			if ( old_value != value ) {
+			Parameter old_value = this.get();
+			if ( !old_value.equals(value) ) {
 				
 				//	Save off the new value of this parameter and update children.
-				this.setValueRU( value );
+				this.set( value );
 					
 				//	Tell objects dependent on this one that they need to update themselves.
 				updateChildren();
@@ -630,13 +560,13 @@ public class AutoParam extends AdvParam implements Observer {
 	*                    (is a child of -- observes) this parameter.
 	**/
 	public void addObserver( Observer observer ) {
-		if ( notifier == null )
-			notifier = new ParamObservable();
+		if ( _notifier == null )
+			_notifier = new ParamObservable();
 		
 		if ( DEBUG )
 			System.out.println( "\t" + observer + " is child of " + getLabel() );
 		
-		notifier.addObserver( observer );
+		_notifier.addObserver( observer );
 	}
 
 	/**
@@ -651,8 +581,8 @@ public class AutoParam extends AdvParam implements Observer {
 		if ( DEBUG )
 			System.out.println( "\t" + observer + " no longer a child of " + getLabel() );
 		
-		if ( notifier != null )
-			notifier.deleteObserver( observer );
+		if ( _notifier != null )
+			_notifier.deleteObserver( observer );
 	}
 
 	/**
@@ -661,51 +591,55 @@ public class AutoParam extends AdvParam implements Observer {
 	*  called when the calculation method used by the parameter has changed.
 	**/
 	protected void linkToParents() {
-		AutoParam theParam;
 		
 		if ( DEBUG )
 			System.out.println( "\nCreating links between " + this.getLabel() + " and:" );
 		
-		if ( currMethod != null ) {
-			//	Link to the current method's input parameters.
-			//	Add this object as a child to (dependent on) all the input parameters.
-			int length = currInputs.length;
-			
-			for ( int i = 0; i < length; ++i ) {
-				theParam = (AutoParam) pdb.get( currInputs[i] );
-				theParam.addObserver( this );
+		//	Link to all available method's input parameters.
+		addRemoveParents(true);
+	}
+
+	/**
+	*  Link to all available input parameters if "add" is true.  Break links to all
+	*  input parameters if "add" is false.
+	**/
+	private void addRemoveParents(boolean add) {
+	
+		if ( _currMethod != null ) {
+			//	Add/Break links to current method input parameters.
+			//	Add/Remove this object from the child lists of all the input parameters.
+			for (String input : _currInputs) {
+				AutoParam theParam = (AutoParam)_pdb.get( input );
+				if (add)
+					theParam.addObserver( this );
+				else
+					theParam.deleteObserver( this );
 			}
 			
 		} else {
-			//	Link to all available method's input parameters.
-			int j;
 			int numUsedParams = 0;	//	Num params used as parents of this param.
 			int numParamsTot = 0;	//	Total num of parent params in all the available input methods.
-			String[] mInputs;
-			AutoParam[] inputPArr;	//	Array of pointers to parents that have been linked to.
 			
 			//	Count up the number of parameters in all the input methods.
-			int numMethods = availMethods.size();
-			for ( j = 0; j < numMethods; ++j ) {
-				mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
+			String[] mInputs;
+			for (ParamMethod method : _availMethods) {
+				mInputs = method.getAllLabels();
 				numParamsTot += mInputs.length;
 			}
 			
 			//	Allocate memory for used parameter (parent) array.
-			inputPArr = new AutoParam [ numParamsTot ];
-			for ( j = 0; j < numMethods; ++j ) {
+			AutoParam[] inputPArr = new AutoParam [ numParamsTot ];	//	Array of pointers to parents that have been linked to.
+			for (ParamMethod method : _availMethods) {
 
 				//	Retrieve method input parameter information.
-				mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
+				mInputs = method.getAllLabels();
 				
-				//	Add this object as a child to (dependent on) all this method's input parameters
-				int length = mInputs.length;
-				
-				for ( int i = 0; i < length; ++i ) {
-					theParam = (AutoParam) pdb.get( mInputs[i] );
+				//	Add/Remove this object as a child to (dependent on) all this method's input parameters
+				for (String input : mInputs) {
+					AutoParam theParam = (AutoParam)_pdb.get( input );
 					
-					//	Make sure that we don't link to the same parent twice.
-					//	Search through all the parents already linked to.
+					//	Make sure that we don't link/unlink to the same parent twice.
+					//	Search through all the parents already linked to/unlinked from.
 					boolean found = false;
 					int pos = 0;
 					while ( pos < numUsedParams && ! found ) {
@@ -715,9 +649,12 @@ public class AutoParam extends AdvParam implements Observer {
 							++pos;
 					}
 					
-					//	If this parent wasn't in the list, then link to it and add it to the list.
+					//	If this parent wasn't in the list, then link to/unlink from it and add it to the list.
 					if ( found == false ) {
-						theParam.addObserver( this );
+						if (add)
+							theParam.addObserver( this );
+						else
+							theParam.deleteObserver( this );
 						inputPArr[numUsedParams] = theParam;
 						++numUsedParams;
 					}
@@ -725,7 +662,7 @@ public class AutoParam extends AdvParam implements Observer {
 			}
 		}
 	}
-
+	
 	/**
 	*  Method that checks the validity of all the methods used by this
 	*  parameter.  Throws an exception with a descriptive message if a problem is found.
@@ -733,20 +670,19 @@ public class AutoParam extends AdvParam implements Observer {
 	private void checkMethods() throws ParamException {
 		
 		//	Loop over all the methods used by this parameter.
-		int numMethods = availMethods.size();
-		for (int j = 0; j < numMethods; ++j ) {
-			String[] mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
+		for (ParamMethod method : _availMethods) {
+			String[] mInputs = method.getAllLabels();
 			
 			//	Loop over all the inputs to this method.
 			int numInputs = 0;
 			if (mInputs != null)	numInputs = mInputs.length;
 			for (int i=0; i < numInputs; ++i) {
-				String methodPLabel = mInputs[i];
-				Param methodParam = (Param)pdb.get(methodPLabel);
+				String input = mInputs[i];
+				Param methodParam = _pdb.get(input);
 				if (methodParam == null) {
-					String methodName = ((ParamMethod)availMethods.get(j)).getClass().getName();
-					throw new ParamException("Input \"" + methodPLabel + "\" of method \"" +
-								methodName + "\" of param \"" + this.getLabel() + "\" not found.");
+					String methodName = method.getClass().getName();
+					throw new ParamException("Input \"" + input + "\" of method \"" +
+									methodName + "\" of param \"" + this.getLabel() + "\" not found.");
 				}
 			}
 		}
@@ -761,69 +697,13 @@ public class AutoParam extends AdvParam implements Observer {
 	*  this paramter.
 	**/
 	protected void removeParents() {
-		AutoParam theParam;
 		
 		if ( DEBUG )
 			System.out.println( "\nRemoving links between " + this.getLabel() + " and:" );
 		
-		if ( currMethod != null ) {
-			//	Break links to current method input parameters.
-			//	Remove this object from the child lists of all the input parameters.
-			int length = currInputs.length;
-			
-			for ( int i = 0; i < length; ++i ) {
-				theParam = (AutoParam) pdb.get( currInputs[i] );
-				theParam.deleteObserver( this );
-			}
-			
-		} else {
-			//	Break links to all available method input parameters.
-			int j;
-			int numUsedParams = 0;	//	Num params used as parents of this param.
-			int numParamsTot = 0;	//	Total num of parent params in all the available input methods.
-			String[] mInputs;
-			AutoParam[] inputPArr;	//	Array of pointers to parents that have been "unlinked".
-			
-			//	Count up the number of parameters in all the input methods.
-			int numMethods = availMethods.size();
-			for ( j = 0; j < numMethods; ++j ) {
-				mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
-				numParamsTot += mInputs.length;
-			}
-			
-			//	Allocate memory for already unlinked parameter (parent) array.
-			inputPArr = new AutoParam [ numParamsTot ];
-			for ( j = 0; j < numMethods; ++j ) {
-			
-				//	Retrieve method input parameter information.
-				mInputs = ((ParamMethod) availMethods.get( j )).getAllLabels();
-				
-				//	Remove this object from the child lists of all the input parameters.
-				int length = mInputs.length;
-				
-				for ( int i = 0; i < length; ++i ) {
-					theParam = (AutoParam) pdb.get( mInputs[i] );
-					
-					//	Make sure that we don't unlink the same parent twice.
-					//	Search through all the parents already unlinked.
-					boolean found = false;
-					int pos = 0;
-					while ( pos < numUsedParams && ! found ) {
-						if ( theParam == inputPArr[pos] )
-							found = true;
-						else
-							++pos;
-					}
-					
-					//	If this parent wasn't in the list, then unlink it and add it to the list.
-					if ( found == false ) {
-						theParam.deleteObserver( this );
-						inputPArr[numUsedParams] = theParam;
-						++numUsedParams;
-					}
-				}
-			}
-		}
+		//	Break links to all available method input parameters.
+		addRemoveParents(false);
+		
 	}
 
 	/**
@@ -834,8 +714,8 @@ public class AutoParam extends AdvParam implements Observer {
 		if ( DEBUG )
 			System.out.println( "Update Children of " + this.getLabel() + ":" );
 		
-		if ( notifier != null )
-			notifier.notifyObservers( this );
+		if ( _notifier != null )
+			_notifier.notifyObservers( this );
 	}
 
 	/**
@@ -892,12 +772,12 @@ public class AutoParam extends AdvParam implements Observer {
 		out.defaultWriteObject();
 
 		// Write out the number of methods we are going to write out.
-		int size = availMethods.size();
+		int size = _availMethods.size();
 		out.writeInt( size );
 
 		// Now loop over all the methods and write out each one.
 		for (int i=0; i < size; ++i) {
-			ParamMethod method = (ParamMethod) availMethods.get(i);
+			ParamMethod method = _availMethods.get(i);
 			out.writeObject( method );
 		}
 
@@ -913,7 +793,7 @@ public class AutoParam extends AdvParam implements Observer {
 		in.defaultReadObject();
 
 		// Re-create the available memthods list object.
-		availMethods = new ArrayList();
+		_availMethods = new ArrayList();
 		
 		// Read in the number of methods in the file.
 		int size = in.readInt();
@@ -923,7 +803,7 @@ public class AutoParam extends AdvParam implements Observer {
 			ParamMethod method = (ParamMethod) in.readObject();
 			
 			// Add the new method to the method list.
-			availMethods.add( method );
+			_availMethods.add( method );
 		}
 
 	}

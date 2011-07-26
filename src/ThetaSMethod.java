@@ -14,7 +14,12 @@
 
 import java.awt.Component;
 import javax.swing.JOptionPane;
-import jahuwaldt.tools.ParamTools.*;
+
+import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Angle;
+
+import jahuwaldt.js.param.Parameter;
+import jahuwaldt.js.ParamTools.*;
 
 
 /**
@@ -24,9 +29,9 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  November 7, 2004
+*  @version  July 25, 2011
 **/
-public class ThetaSMethod extends ParamMethod implements SharedData, ParamVerifier {
+public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedData, ParamVerifier {
 	
 	/**
 	*  Constructor for this method.
@@ -35,9 +40,9 @@ public class ThetaSMethod extends ParamMethod implements SharedData, ParamVerifi
 	*  @param   thetaC  Label for the "cone half-angle" parameter.
 	**/
 	public ThetaSMethod(String Mach, String thetaC) {
-		inputLabels = new String[2];
-		inputLabels[0] = Mach;
-		inputLabels[1] = thetaC;
+		_inputLabels = new String[2];
+		_inputLabels[0] = Mach;
+		_inputLabels[1] = thetaC;
 	}
 	
 	
@@ -49,13 +54,13 @@ public class ThetaSMethod extends ParamMethod implements SharedData, ParamVerifi
 	*                   [0=free-stream Mach number (Mach), 1=cone half-angle (thetaC)].
 	*  @return  Oblique conical shock angle.
 	**/
-	public float calc(float[] inputs) throws Exception {
-		float Mach = inputs[0];
-		float thetaC = inputs[1];
+	public Parameter<Angle> calc(Parameter[] inputs) throws Exception {
+		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
+		double thetaC = inputs[1].doubleValue(Angle.UNIT);
 		
-		float thetaS = (float)conicalShock.shockAngle(Mach, thetaC, conicalShock.kWeak);
+		double thetaS = conicalShock.shockAngle(Mach, thetaC, conicalShock.kWeak);
 		
-		return thetaS;
+		return Parameter.valueOf(thetaS, Angle.UNIT);
 	}
 
 	/**
@@ -69,11 +74,11 @@ public class ThetaSMethod extends ParamMethod implements SharedData, ParamVerifi
 	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
 	*           it will clear the parameter.
 	**/
-	public float check(Component root, float value) {
-		float outValue = value;
+	public Parameter check(Component root, Parameter value) {
+		Parameter outValue = value;
 		
-		if (outValue > (float)(Math.PI/2.0)) {
-			outValue = (float)(Math.PI/2.0);
+		if (outValue.isGreaterThan(Parameter.HALFPI_ANGLE)) {
+			outValue = Parameter.HALFPI_ANGLE;
 			
 			JOptionPane.showMessageDialog ( root,
                                 "The shock angle can not be greater than 90 degrees.",

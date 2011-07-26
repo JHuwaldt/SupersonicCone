@@ -14,7 +14,12 @@
 
 import java.awt.Component;
 import javax.swing.JOptionPane;
-import jahuwaldt.tools.ParamTools.*;
+
+import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Angle;
+
+import jahuwaldt.js.param.Parameter;
+import jahuwaldt.js.ParamTools.*;
 
 
 /**
@@ -24,9 +29,9 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  November 7, 2004
+*  @version  July 25, 2011
 **/
-public class MachMethod extends ParamMethod implements SharedData, ParamVerifier {
+public class MachMethod extends AbstractParamMethod<Dimensionless> implements SharedData, ParamVerifier {
 	
 	/**
 	*  Constructor for this method.
@@ -35,9 +40,9 @@ public class MachMethod extends ParamMethod implements SharedData, ParamVerifier
 	*  @param   thetaS  Label for the "shock angle" parameter.
 	**/
 	public MachMethod(String thetaC, String thetaS) {
-		inputLabels = new String[2];
-		inputLabels[0] = thetaC;
-		inputLabels[1] = thetaS;
+		_inputLabels = new String[2];
+		_inputLabels[0] = thetaC;
+		_inputLabels[1] = thetaS;
 	}
 	
 	
@@ -49,13 +54,13 @@ public class MachMethod extends ParamMethod implements SharedData, ParamVerifier
 	*                   [0=cone half-angle (thetaC), 1=oblique shock angle (thetaS)].
 	*  @return  Mach number (M).
 	**/
-	public float calc(float[] inputs) throws Exception {
-		float thetaC = inputs[0];
-		float thetaS = inputs[1];
+	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
+		double thetaC = inputs[0].doubleValue(Angle.UNIT);
+		double thetaS = inputs[1].doubleValue(Angle.UNIT);
 		
-		float M = (float)conicalShock.freeStreamMach(thetaC, thetaS);
+		double M = conicalShock.freeStreamMach(thetaC, thetaS);
 		
-		return M;
+		return Parameter.valueOf(M, Dimensionless.UNIT);
 	}
 
 	/**
@@ -69,11 +74,11 @@ public class MachMethod extends ParamMethod implements SharedData, ParamVerifier
 	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
 	*           it will clear the parameter.
 	**/
-	public float check(Component root, float value) {
-		float outValue = value;
+	public Parameter check(Component root, Parameter value) {
+		Parameter outValue = value;
 		
-		if (outValue <= 1) {
-			outValue = Float.NaN;
+		if (outValue.getValue() <= 1) {
+			outValue = Parameter.valueOf(Double.NaN, Dimensionless.UNIT);
 			
 			JOptionPane.showMessageDialog ( root,
                                 "Free-stream Mach number must be supersonic.",

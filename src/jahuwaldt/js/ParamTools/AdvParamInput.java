@@ -1,57 +1,63 @@
 /*
 *   AdvParamInput - Object used for entering AdvParam values using a text field.
 *
-*   Copyright (C) 1998-2004 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Lesser General Public License for more details.
+*   Library General Public License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
-package jahuwaldt.tools.ParamTools;
+package jahuwaldt.js.ParamTools;
 
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Insets;
+import java.awt.Font;
+import java.awt.BorderLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
+
 import javax.swing.*;
+import javax.measure.unit.Unit;
+import javax.measure.quantity.Quantity;
 
 import jahuwaldt.util.HelpSystem;
-import jahuwaldt.tools.units.Unit;
 import jahuwaldt.swing.DecimalField;
+import jahuwaldt.js.param.Parameter;
 
 
 /**
-*  Defines an Swing JPanel object that is used for entering
-*  AdvParam type parameter values (using a text field).
-*  Provides a GUI user interface to advanced parameter type
-*  objects.
+*  <p>  Defines an Swing JPanel object that is used for entering
+*       {@link AdvParam} type parameter values (using a text field).
+*       Provides a GUI user interface to advanced parameter type
+*       objects.  </p>
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 14, 1999
-*  @version November 6, 2004
+*  @version July 19, 2010
 **/
-public class AdvParamInput extends ParamInput {
+public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 
 	/**
 	*  Panel for special controls at bottom of this panel.
 	**/
-	protected JPanel bottomPanel;
+	protected JPanel _bottomPanel;
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -62,32 +68,30 @@ public class AdvParamInput extends ParamInput {
 	/**
 	*  Constructs an AdvParamInput class that accepts an AdvParam for input.
 	*
-	*  @param  The AdvParam object that this input field should use.
+	*  @param  param The AdvParam object that this input field should use.
 	*  @throws MalformedURLException if either the path to the symbol or help icon image
 	*          files could not be combined with the application location and turned into a URL.
 	**/
 	public AdvParamInput( AdvParam param ) throws MalformedURLException {
-
-		theParam = param;
+		super(new BorderLayout());
 		
-		//	Create layout
-		setLayout( new BorderLayout() );
+		_theParam = param;
 		
 		//	Create text input field for this parameter.
-		nf = param.getNumberFormat();
-		if (nf == null)
-			nf = (DecimalFormat)NumberFormat.getInstance();
+		_nf = param.getNumberFormat();
+		if (_nf == null)
+			_nf = (DecimalFormat)NumberFormat.getInstance();
 
 		if ( param.isDefined() )
-			theTField = new DecimalField( param.getValue(), 10, nf );
+			_theTField = new DecimalField( param.getValue(), 10, _nf );
 		else
-			theTField = new DecimalField( 10, nf );
+			_theTField = new DecimalField( 10, _nf );
 			
-		tfActionListener = new TextFieldListener();
-		tfFocusListener = new TextFieldFocusL();
-		theTField.addActionListener( tfActionListener );
-		theTField.addFocusListener( tfFocusListener );
-		add( "Center", theTField );
+		_tfActionListener = new TextFieldListener();
+		_tfFocusListener = new TextFieldFocusL();
+		_theTField.addActionListener( _tfActionListener );
+		_theTField.addFocusListener( _tfFocusListener );
+		add( _theTField, BorderLayout.CENTER );
 		
 		
 		//	Create the label for this parameter.
@@ -105,13 +109,13 @@ public class AdvParamInput extends ParamInput {
 			pLabel = new JLabel( icon, JLabel.RIGHT );
 		}
 		
-		pLabel.setLabelFor(theTField);
+		pLabel.setLabelFor(_theTField);
 		pLabel.setToolTipText(param.getDescription());
-		add( "West", pLabel );
+		add( pLabel, BorderLayout.WEST );
 		
 		
 		//	Create the units label or choice menu for this parameter.
-		if ( param.availUnits != null && param.availUnits.length > 1 ) {
+		if ( param._availUnits != null && param._availUnits.length > 1 ) {
 		
 			//	Many units are available.
 			JComboBox unitList = new JComboBox(param.getAvailUnits());
@@ -119,26 +123,26 @@ public class AdvParamInput extends ParamInput {
 			unitList.setToolTipText("Used to change parameter units.");
 			
 			//	Select the current units.
-			Unit currentUnit = param.getUnits();
+			Unit currentUnit = param.getUnit();
 			unitList.setSelectedItem( currentUnit );
-			add( "East", unitList );
+			add( unitList, BorderLayout.EAST );
 			
 		} else {
 			//	Only 1 unit available.
 			String unitStr = " ";
-			Unit theUnits = param.getUnits();
+			Unit theUnits = param.getUnit();
 			if ( theUnits != null ) {
 				unitStr += theUnits.toString();
 			}
 			unitStr += " ";
 			JLabel theLabel = new JLabel( unitStr, JLabel.LEFT );
-			add( "East", theLabel );
+			add( theLabel, BorderLayout.EAST );
 		}
 		
 		
 		//	Add a panel to the bottom for special controls.
-		bottomPanel = new JPanel();
-		add( "South", bottomPanel );
+		_bottomPanel = new JPanel();
+		add( _bottomPanel, BorderLayout.SOUTH );
 		
 		//	Add a help button to the bottom panel (if help is available).
 		if ( param.isHelpAvail() ) {
@@ -158,42 +162,39 @@ public class AdvParamInput extends ParamInput {
 			helpButton.setMargin( new Insets( 0, 0, 0, 0 ) );
 			helpButton.addActionListener(new ButtonL());
 			helpButton.setToolTipText("Displays information/help on this parameter.");
-			bottomPanel.add( helpButton );
+			_bottomPanel.add( helpButton );
 			
 		}
 	}
 
 	//-----------------------------------------------------------------------------
-	private boolean firstTime;
-	
 	/**
 	*  Reads the value input in the text field and puts it into
 	*  the corresponding parameter.  If the text edit field is empty,
 	*  the parameter is made undefined.
 	**/
 	public void getInput() {
-		double newValue = theTField.getValue();
+		double newValue = _theTField.getValue();
 		
 		if (Double.isNaN(newValue))
-			theParam.makeUndefined();
+			_theParam.makeUndefined();
 
 		else {
 			//	If the value has changed, reset the parameter.
-			float floatValue = (float)newValue;
-			if ( floatValue != oldValue ) {
-				theParam.setValue( floatValue );
+			double dValue = newValue;
+			if ( dValue != _oldValue ) {
+				_theParam.setValue( dValue );
 				
 				//	Verify that the parameter the user has input is valid.
-				ParamVerifier verifier = ((AdvParam) theParam).getVerifier();
+				ParamVerifier verifier = ((AdvParam)_theParam).getVerifier();
 				if ( verifier != null ) {
-					float prevValueRU = theParam.getValueRU();
-					floatValue = prevValueRU;
+					Parameter prevValue = _theParam.get();
 					Component root = SwingUtilities.getRoot((Component)this);
-					floatValue = verifier.check( root, floatValue );
+					Parameter value = verifier.check( root, prevValue );
 					
 					//	Call parameter verification method.
-					if ( floatValue != prevValueRU ) {
-						theParam.setValueRU( floatValue );
+					if ( !prevValue.equals(value) ) {
+						_theParam.set( value );
 						
 						//	Verification method changed value of param.
 						resetText();
@@ -207,17 +208,16 @@ public class AdvParamInput extends ParamInput {
 	/**
 	*  Defines a button listener for our help button.
 	**/
-	private class ButtonL extends Object implements ActionListener {
+	private class ButtonL implements ActionListener {
 
 		public  void actionPerformed( ActionEvent evt ) {
 			
 			//	Extract the help information from the parameter.
-			HelpSystem help = ((AdvParam) theParam).getHelpSystem();
+			HelpSystem help = ((AdvParam)_theParam).getHelpSystem();
 			
 			//	Show the help information for this parameter.
 			if ( help != null )
 				help.showHelp();
-			
 		}
 
 	}

@@ -41,7 +41,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version July 21, 2011
+*  @version July 25, 2011
 **/
 public class ConicalShock {
 
@@ -69,6 +69,9 @@ public class ConicalShock {
 	//  Conversion from radians to degrees.
 	private static final double kRadToDeg = 180.0/Math.PI;
 	
+	//  Conversion from degrees to radians.
+	private static final double kDegToRad = 1./kRadToDeg;
+	
 	//  PI/2.
 	private static final double kPiOver2 = Math.PI*0.5;
 	
@@ -76,7 +79,7 @@ public class ConicalShock {
 	private static final double kRad1D = Math.PI/180.0;
 	
 	//  Tolerance on solvers.
-	private static final double kTol = 1e-8;
+	private static final double kTol = 1e-9;
 
 	/**
 	*  The maximum Mach number used in freeStreamMach().
@@ -111,7 +114,7 @@ public class ConicalShock {
 	//  upstream of the oblique shock.
 	private double PTc_PT0 = 1;
 
-	//  Storage for initial conditions.
+	//  Storage for initial conditions for the integrator.
 	private double[] y0 = new double[2];
 	
 	//  Storage for intermediate results.
@@ -152,7 +155,7 @@ public class ConicalShock {
 		gam = gamma;
 		
 		//  Clear stored values to force re-calculation.
-		oldM1=0;
+		oldM1=Double.NaN;
 	}
 	
 	/**
@@ -315,6 +318,7 @@ public class ConicalShock {
 		if (Math.abs(thetaS - kPiOver2) < kTol) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
+			oldThetaC = 0;
 			Mc = ShockMethods.ns_M2(M1, gam);
 			PTc_PT0 = ShockMethods.ns_PT2PT1(M1, Mc, gam);
 			return 0;
@@ -323,6 +327,7 @@ public class ConicalShock {
 		if (Math.abs(thetaS - mu) < kTol) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
+			oldThetaC = 0;
 			Mc = M1;
 			PTc_PT0 = 1;
 			return 0;
@@ -354,11 +359,11 @@ public class ConicalShock {
 		//  Integrate the Taylor-Maccoll equations from thetaS to thetaC.
 		int nstep = 0;
 		try {
-			nstep = rk.integrate(thetaS, y0, rkInt, kTol, -kStepSize, kStepSize/100, rkInt, xout, yout, kStepSize);
+			nstep = rk.integrate(thetaS, y0, rkInt, kTol/10, -kStepSize, kStepSize/100, rkInt, xout, yout, kStepSize);
 		} catch (IntegratorException e) {
 			e.printStackTrace();
 		}
-		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)(thetaS*180/Math.PI));
+		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)(thetaS*kRadToDeg));
 		
 		//  Find where zero was crossed.
 		int j=0;
@@ -409,7 +414,7 @@ public class ConicalShock {
 			throw new IllegalArgumentException(kMachSubsonicErr);
 		
 		// Is theta == 0?
-		if (Math.abs(thetaC) <= kTol) {
+		if (Math.abs(thetaC) <= MathTools.EPS) {
 			if (type == kWeak) {
 				// We have a Mach wave (beta == mu).
 				oldM1 = M1;
@@ -439,11 +444,11 @@ public class ConicalShock {
 		double thetaS = 0;
 		if (type == kWeak)
 			// Find weak solution.
-			thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, kTol/10);
+			thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, kTol);
 		
 		else
 			// Find strong solution.
-			thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, kPiOver2, kTol/10);
+			thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, kPiOver2, kTol);
 		
 		return thetaS;
 	}
@@ -459,9 +464,9 @@ public class ConicalShock {
 	**/
 	private static final double thetaSCrit(double M1) {
 		if (M1 <= 1.5)
-			return (47.984*M1*M1 - 145.41*M1 + 178.86)*Math.PI/180;
+			return (47.984*M1*M1 - 145.41*M1 + 178.86)*kDegToRad;
 		
-		return (-0.4583*M1*M1 + 4.1509*M1 + 63.222)*Math.PI/180;
+		return (-0.4583*M1*M1 + 4.1509*M1 + 63.222)*kDegToRad;
 	}
 	
 	/**
@@ -479,7 +484,7 @@ public class ConicalShock {
 		// First, deal with special cases.
 		
 		// Is thetaC == 0?
-		if (Math.abs(thetaC) <= kTol) {
+		if (Math.abs(thetaC) <= MathTools.EPS) {
 			// We have a Mach wave (beta == mu).
 			oldM1 = 1.0/Math.sin(thetaS);
 			Mc = oldM1;
@@ -590,7 +595,9 @@ public class ConicalShock {
     	private double thetaS;
 		private ConicalShock cs;
     	public double function (double mach) {
-    		double value = cs.coneAngle(mach, thetaS) - getInitialValue();
+			double thetaC = cs.coneAngle(mach, thetaS);
+    		double value = thetaC - getInitialValue();
+			//System.out.println("thetaS = " + (float)(thetaS*kRadToDeg) + ", mach = " + mach + ", thetaC = " + (float)(thetaC*kRadToDeg));
     		return value;
     	}
 	
@@ -645,19 +652,19 @@ public class ConicalShock {
 		try {
 			System.out.println("\n    Test shock angle given cone half-angle and Mach number."); 
 			double M1 = 2.0;
-			double thetaC = 20.*Math.PI/180.;
+			double thetaC = 20.*kDegToRad;
 			double thetaS = cs.shockAngle(M1, thetaC, false);
 			System.out.println("    M1 = " + (float)M1 + ", thetaC = " +
-									(float)(thetaC*180/Math.PI) +
-									", thetaS = " + (float)(thetaS*180/Math.PI));
+									(float)(thetaC*kRadToDeg) +
+									", thetaS = " + (float)(thetaS*kRadToDeg));
 			
 			System.out.println("\n    Test free-stream Mach number given cone half-angle and shock angle."); 
-			thetaC = 20.*Math.PI/180.;
-			thetaS = 30.*Math.PI/180.;
+			thetaC = 20.*kDegToRad;
+			thetaS = 30.*kDegToRad;
 			M1 = cs.freeStreamMach(thetaC, thetaS);
 			System.out.println("    M1 = " + (float)M1 + ", thetaC = " +
-									(float)(thetaC*180/Math.PI) +
-									", thetaS = " + (float)(thetaS*180/Math.PI));
+									(float)(thetaC*kRadToDeg) +
+									", thetaS = " + (float)(thetaS*kRadToDeg));
 			
 		
 		} catch (RootException e) {

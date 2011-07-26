@@ -45,6 +45,11 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
+import javax.measure.unit.Unit;
+import javax.measure.unit.SI;
+import javax.measure.unit.NonSI;
+import javax.measure.quantity.*;
+
 import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.mac.MRJAdapter;
@@ -56,9 +61,7 @@ import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
 
 import jahuwaldt.util.BrowserHelp;
-
-import jahuwaldt.tools.units.*;
-import jahuwaldt.tools.ParamTools.*;
+import jahuwaldt.js.ParamTools.*;
 
 
 /**
@@ -68,7 +71,7 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version July 20, 2011
+*  @version July 25, 2011
 **/
 public class SupersonicCone extends MDIApplication implements SharedData {
 	private static final short	WIN_WIDTH = 680;				//	Application frame width & height.
@@ -346,7 +349,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			
 			//  Create a standard set of credits if we didn't find the text file.
 			text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
-			text += "<a href=\"mailto:jbhuw@me.com\">jbhuw@me.com</a><br>";
+			text += "<a href=\"mailto:jhuwaldt@me.com\">jhuwaldt@me.com</a><br>";
 			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
 			text += "</body></html>";
 		}
@@ -553,7 +556,8 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		public void initParams() throws Exception {
 			
 		//  Create lists of units according to type.
-			Unit[] angularUnits = {	Degrees.getInstance(), Radians.getInstance() };
+			Unit DEG = NonSI.DEGREE_ANGLE;
+			Unit[] angularUnits = {	DEG, Angle.UNIT };
 			
 		//	Create an object to contain the inputs we are using.
 			AutoParamInputs inputs = new AutoParamInputs();
@@ -563,7 +567,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "Mach";
 			inputs.desc = "Free-stream Mach number.";
 			inputs.symbolURL = getResource("MinfLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new MachMethod("thetaC", "thetaS");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
@@ -574,7 +578,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "thetaC";
 			inputs.desc = "Cone half-angle.";
 			inputs.symbolURL = getResource("thetaCLabelImg");
-			inputs.theUnits = Degrees.getInstance();
+			inputs.theUnits = DEG;
 			inputs.availUnits = angularUnits;
 			inputs.theMethod = new ThetaCMethod("Mach", "thetaS");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
@@ -584,7 +588,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "thetaS";
 			inputs.desc = "Oblique shock wave angle.";
 			inputs.symbolURL = getResource("thetaSLabelImg");
-			inputs.theUnits = Degrees.getInstance();
+			inputs.theUnits = DEG;
 			inputs.availUnits = angularUnits;
 			inputs.theMethod = new ThetaSMethod("Mach", "thetaC");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
@@ -594,7 +598,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "TT/T";
 			inputs.desc = "Total-temp. to static temp. ratio at cone surface.";
 			inputs.symbolURL = getResource("TT_TLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new TT_TMethod("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -604,7 +608,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "PT/P";
 			inputs.desc = "Total-pressure to static pressure ratio at cone surface.";
 			inputs.symbolURL = getResource("PT_PLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new PT_PMethod("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -614,7 +618,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "rhoT/rho";
 			inputs.desc = "Total-density to static density ratio at cone surface.";
 			inputs.symbolURL = getResource("rhoT_rhoLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new RhoT_RhoMethod("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -625,7 +629,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "Tc/T0";
 			inputs.desc = "Static temp. at cone surface to free-stream static temp. ratio.";
 			inputs.symbolURL = getResource("Tc_TinfLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new Tc_T0Method("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -636,7 +640,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "Pc/P0";
 			inputs.desc = "Static pressure at cone surface to free-stream static pressure ratio.";
 			inputs.symbolURL = getResource("Pc_PinfLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new Pc_P0Method("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -647,7 +651,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "rhoc/rho0";
 			inputs.desc = "Static density at cone surface to free-stream static density ratio.";
 			inputs.symbolURL = getResource("rhoC_rhoinfLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new Rhoc_Rho0Method("Mach", "thetaS");
 			inputs.verifierMethod = null;
@@ -657,7 +661,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.label = "Mc";
 			inputs.desc = "Mach number at the cone surface.";
 			inputs.symbolURL = getResource("McLabelImg");
-			inputs.theUnits = null;
+			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
 			inputs.theMethod = new McMethod("Mach", "thetaS");
 			inputs.verifierMethod = null;

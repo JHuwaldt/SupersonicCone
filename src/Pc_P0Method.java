@@ -12,7 +12,11 @@
 *      --- Joseph A. Huwaldt
 **/
 
-import jahuwaldt.tools.ParamTools.*;
+import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Angle;
+
+import jahuwaldt.js.param.Parameter;
+import jahuwaldt.js.ParamTools.*;
 
 
 /**
@@ -22,9 +26,9 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 2, 2004
-*  @version  November 7, 2004
+*  @version  July 25, 2011
 **/
-public class Pc_P0Method extends ParamMethod implements SharedData {
+public class Pc_P0Method extends AbstractParamMethod<Dimensionless> implements SharedData {
 	
 	/**
 	*  Constructor for this method.
@@ -33,9 +37,9 @@ public class Pc_P0Method extends ParamMethod implements SharedData {
 	*  @param   thetaS  Label for the "shock angle" parameter.
 	**/
 	public Pc_P0Method(String Mach, String thetaS) {
-		inputLabels = new String[2];
-		inputLabels[0] = Mach;
-		inputLabels[1] = thetaS;
+		_inputLabels = new String[2];
+		_inputLabels[0] = Mach;
+		_inputLabels[1] = thetaS;
 	}
 	
 	
@@ -47,13 +51,13 @@ public class Pc_P0Method extends ParamMethod implements SharedData {
 	*                   [0=free-stream Mach number (Mach), 1=oblique shock angle (thetaS)].
 	*  @return  Static pressure ratio (cone surface to free-stream -- Pc/P0).
 	**/
-	public float calc(float[] inputs) throws Exception {
-		float Mach = inputs[0];
-		float thetaS = inputs[1];
+	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
+		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
+		double thetaS = inputs[1].doubleValue(Angle.UNIT);
 		
-		float result = (float)conicalShock.coneP_P0(Mach, thetaS);
+		double result = conicalShock.coneP_P0(Mach, thetaS);
 		
-		return result;
+		return Parameter.valueOf(result, Dimensionless.UNIT);
 	}
 
 }

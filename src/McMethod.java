@@ -12,7 +12,11 @@
 *      --- Joseph A. Huwaldt
 **/
 
-import jahuwaldt.tools.ParamTools.*;
+import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Angle;
+
+import jahuwaldt.js.param.Parameter;
+import jahuwaldt.js.ParamTools.*;
 
 
 /**
@@ -22,9 +26,9 @@ import jahuwaldt.tools.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 2, 2004
-*  @version  November 7, 2004
+*  @version  July 25, 2011
 **/
-public class McMethod extends ParamMethod implements SharedData {
+public class McMethod extends AbstractParamMethod<Dimensionless> implements SharedData {
 	
 	/**
 	*  Constructor for this method.
@@ -33,9 +37,9 @@ public class McMethod extends ParamMethod implements SharedData {
 	*  @param   thetaS  Label for the "shock angle" parameter.
 	**/
 	public McMethod(String Mach, String thetaS) {
-		inputLabels = new String[2];
-		inputLabels[0] = Mach;
-		inputLabels[1] = thetaS;
+		_inputLabels = new String[2];
+		_inputLabels[0] = Mach;
+		_inputLabels[1] = thetaS;
 	}
 	
 	
@@ -47,13 +51,13 @@ public class McMethod extends ParamMethod implements SharedData {
 	*                   [0=free-stream Mach number (Mach), 1=oblique shock angle (thetaS)].
 	*  @return  Mach number at the cone surface (Mc).
 	**/
-	public float calc(float[] inputs) throws Exception {
-		float Mach = inputs[0];
-		float thetaS = inputs[1];
+	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
+		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
+		double thetaS = inputs[1].doubleValue(Angle.UNIT);
 		
-		float Mc = (float)conicalShock.coneMach(Mach, thetaS);
+		double Mc = conicalShock.coneMach(Mach, thetaS);
 		
-		return Mc;
+		return Parameter.valueOf(Mc, Dimensionless.UNIT);
 	}
 
 }

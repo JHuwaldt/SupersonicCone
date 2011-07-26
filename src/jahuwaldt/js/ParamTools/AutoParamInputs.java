@@ -1,42 +1,43 @@
 /*
 *   AutoParamInputs - A container of all the possible inputs to an AutoParam object.
 *
-*   Copyright (C) 1998-2004 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2009 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Lesser General Public License for more details.
+*   Library General Public License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
-package jahuwaldt.tools.ParamTools;
+package jahuwaldt.js.ParamTools;
 
 import java.net.URL;
 import java.text.NumberFormat;
 
-import jahuwaldt.tools.units.Unit;
+import javax.measure.unit.Unit;
+import javax.measure.quantity.Quantity;
 
 
 /**
-*  Serves as a collection of inputs for creating a new
-*  AutoParam object.
+*  <p>  Serves as a collection of inputs for creating a new
+*       AutoParam object.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 3, 2000
-*  @version November 6, 2004
+*  @version April 25, 2009
 **/
-public class AutoParamInputs {
+public class AutoParamInputs<Q extends Quantity> {
 
 	/**
 	*  The parameter database this parameter should
@@ -63,13 +64,13 @@ public class AutoParamInputs {
 	/**
 	*  The current units associated with this parameter.
 	**/
-	public Unit theUnits;
+	public Unit<Q> theUnits;
 	
 	/**
 	*  A list of available units that this parameter can
 	*  use.
 	**/
-	public Unit[] availUnits;
+	public Unit<Q>[] availUnits;
 	
 	/**
 	*  Reference to a ParamMethod object to calculate this

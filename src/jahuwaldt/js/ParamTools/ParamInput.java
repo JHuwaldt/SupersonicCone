@@ -1,92 +1,104 @@
 /*
 *   ParamInput - Panel used for entering Param values using a text field.
 *
-*   Copyright (C) 1998-2004 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Lesser General Public License for more details.
+*   Library General Public License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
-package jahuwaldt.tools.ParamTools;
+package jahuwaldt.js.ParamTools;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Insets;
+import java.awt.Font;
+import java.awt.LayoutManager;
+import java.awt.BorderLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.awt.event.FocusListener;
 import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.event.FocusAdapter;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 
-import jahuwaldt.tools.units.Unit;
-import jahuwaldt.tools.units.CannotConvertException;
+import javax.swing.*;
+import javax.measure.unit.Unit;
+import javax.measure.converter.ConversionException;
+import javax.measure.quantity.Quantity;
+
 import jahuwaldt.swing.DecimalField;
+import jahuwaldt.js.param.Parameter;
 
 
 /**
-*  Defines an Swing JPanel object that is used for entering
-*  Param type parameter values (using a text field).
-*  ParamInput provides a user interface for interacting
-*  with parameter objects.
+*  <p>  Defines an Swing JPanel object that is used for entering
+*       {@link Param} type parameter values (using a text field).
+*       ParamInput provides a user interface for interacting
+*       with parameter objects.  </p>
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version November 6, 2004
+*  @version July 24, 2011
 **/
-public class ParamInput extends JPanel {
+public class ParamInput<Q extends Quantity> extends JPanel {
 
 	/**
-	*  References to event listeners used by this panel's text field.
+	*  References to the focus listener used by this panel's text field.
 	**/
-	protected FocusListener tfFocusListener;
-	protected ActionListener tfActionListener;
+	protected FocusListener _tfFocusListener;
+
+	/**
+	*  References to the action listener used by this panel's text field.
+	**/
+	protected ActionListener _tfActionListener;
 	
 	/**
-	*  Value param had before becoming input focus (in ref units).
+	*  Value param had before becoming the input focus.
 	**/
-	protected float oldValue;
+	protected double _oldValue;
 
 	/**
 	*  TextField for inputting a value to this parameter.
 	**/
-	protected DecimalField theTField;
+	protected DecimalField _theTField;
 	
 	/**
 	*  The combo-box displaying the current units (when there are more than one).
 	*  This variable has a value of null if there are no units or only 1 unit.
 	**/
-	private JComboBox unitList = null;
+	private JComboBox _unitList = null;
 	
 	/**
 	*  The label used to display the units of this parameter when there is
 	*  only one unit.  If this variable is null, then there are either no
 	*  units at all or a list of units (more than one).
 	**/
-	private JLabel unitLabel = null;
+	private JLabel _unitLabel = null;
 	
 	/**
 	*  The number format object used to format numbers
 	**/
-	protected NumberFormat nf;
+	protected NumberFormat _nf;
 
 	/**
 	* The parameter that this input panel refers to.
 	**/
-	protected Param theParam;
+	protected Param<Q> _theParam;
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -94,63 +106,67 @@ public class ParamInput extends JPanel {
 	**/
 	protected ParamInput() { }
 
+	protected ParamInput(LayoutManager layout) {
+		super(layout);
+	}
+
 	/**
 	*  Constructs a ParamInput class that accepts a Param object for input.
 	*
-	*  @param  The Param object that this input field should be associated with.
+	*  @param  param The Param object that this input field should be associated with.
 	**/
-	public ParamInput( Param param ) {
+	public ParamInput( Param<Q> param ) {
 
-		theParam = param;
+		_theParam = param;
 
 		//	Create layout
 		setLayout( new BorderLayout() );
 			
 		//	Create text input field for this parameter.
-		nf = param.getNumberFormat();
-		if (nf == null)
-			nf = (DecimalFormat)NumberFormat.getInstance();
+		_nf = param.getNumberFormat();
+		if (_nf == null)
+			_nf = (DecimalFormat)NumberFormat.getInstance();
 		
 		if ( param.isDefined() )
-			theTField = new DecimalField( param.getValue(), 10, nf );
+			_theTField = new DecimalField( param.getValue(), 10, _nf );
 		else
-			theTField = new DecimalField( 10, nf );
+			_theTField = new DecimalField( 10, _nf );
 		
-		tfActionListener = new TextFieldListener();
-		tfFocusListener = new TextFieldFocusL();
-		theTField.addActionListener( tfActionListener );
-		theTField.addFocusListener( tfFocusListener );
-		add( "Center", theTField );
+		_tfActionListener = new TextFieldListener();
+		_tfFocusListener = new TextFieldFocusL();
+		_theTField.addActionListener( _tfActionListener );
+		_theTField.addFocusListener( _tfFocusListener );
+		add( _theTField, BorderLayout.CENTER );
 		
 		//	Create the label for this parameter.
 		JLabel theLabel = new JLabel( param.getLabel() + " =", JLabel.RIGHT );
 		theLabel.setFont(new Font("Serif", Font.PLAIN, 12));
-		theLabel.setLabelFor(theTField);
-		add( "West", theLabel );
+		theLabel.setLabelFor(_theTField);
+		add( theLabel, BorderLayout.WEST );
 			
 		//	Create the units label or choice menu for this parameter.
-		if ( param.availUnits != null && param.availUnits.length > 1 ) {
+		if ( param._availUnits != null && param._availUnits.length > 1 ) {
 		
 			//	Many units are available, create a menu of them.
-			unitList = new JComboBox(param.getAvailUnits());
-			unitList.addActionListener(new UnitMenuListener());
-			unitList.setToolTipText("Used to change parameter units.");
+			_unitList = new JComboBox(param.getAvailUnits());
+			_unitList.addActionListener(new UnitMenuListener());
+			_unitList.setToolTipText("Used to change parameter units.");
 			
 			//	Select the current units.
-			unitList.setSelectedItem( param.getUnits() );
-			add( "East", unitList );
+			_unitList.setSelectedItem( param.getUnit() );
+			add( _unitList, BorderLayout.EAST );
 			
 		} else {
 			//	Only 1 unit available, display as static string.
 			String unitStr = " ";
-			Unit theUnits = param.getUnits();
+			Unit theUnits = param.getUnit();
 			if ( theUnits != null ) {
 				unitStr += theUnits.toString();
 			}
 			unitStr += " ";
 			
-			unitLabel = new JLabel( unitStr, JLabel.LEFT );
-			add( "East", unitLabel );
+			_unitLabel = new JLabel( unitStr, JLabel.LEFT );
+			add( _unitLabel, BorderLayout.EAST );
 		}
 		
 	}
@@ -172,18 +188,33 @@ public class ParamInput extends JPanel {
 	*  the parameter is made undefined.
 	**/
 	public void getInput() {
-		double newValue = theTField.getValue();
+		double newValue = _theTField.getValue();
 		
 		if (Double.isNaN(newValue))
-			theParam.makeUndefined();
+			_theParam.makeUndefined();
 		
 		else {
 			//	If the value has changed, reset the parameter.
-			if ( (float)newValue != oldValue )
+			if ( newValue != _oldValue )
 				//	Value changed by user, so reset it.
-				theParam.setValue( (float)newValue );
+				_theParam.setValue( newValue );
 		}
 		
+	}
+
+	/**
+	*  Method to return the current value of the parameter associated with
+	*  this ParamInput object.
+	*
+	*  @return  The value of the parameter associated with this
+	*           ParamInput object.
+	**/
+	public Parameter<Q> get() {
+		//	First retrieve any user inputs.
+		this.getInput();
+		
+		//	Now return the parameter value.
+		return _theParam.get();
 	}
 
 	/**
@@ -191,29 +222,15 @@ public class ParamInput extends JPanel {
 	*  this ParamInput object.  The value is returned in the
 	*  current units.
 	*
-	*  @return  The float value of the parameter associated with this
+	*  @return  The value of the parameter associated with this
 	*           ParamInput object in the current units is returned.
 	**/
-	public final float getValue() {
+	public double getValue() {
 		//	First retrieve any user inputs.
 		this.getInput();
 		
 		//	Now return the parameter value.
-		return theParam.getValue();
-	}
-
-	/**
-	*  Method to return the current value of the parameter associated with
-	*  this ParamInput object.  The value is returned in the reference units
-	*  (if the parameter has been assigned a unit type).
-	*
-	*  @return  The float value of the parameter associated with this ParamInput
-	*           object in reference units is returned.
-	**/
-	public final float getValueRU() {
-		//	First retrieve any user inputs.
-		this.getInput();
-		return theParam.getValueRU();
+		return _theParam.getValue();
 	}
 
 	/**
@@ -224,19 +241,19 @@ public class ParamInput extends JPanel {
 	**/
 	public void resetText() {
 	
-		if ( theParam.isDefined() )
-			theTField.setValue( theParam.getValue() );
+		if ( _theParam.isDefined() )
+			_theTField.setValue( _theParam.getValue() );
 		else
-			theTField.setText( "" );
+			_theTField.setText( "" );
 		
 		//	If there are a list of units, make sure the combo box is
 		//	displaying the correct one.
-		if (unitList != null)
-			unitList.setSelectedItem( theParam.getUnits() );
+		if (_unitList != null)
+			_unitList.setSelectedItem( _theParam.getUnit() );
 			
 		//	If there is only a single unit, make sure it is correct.
-		else if (unitLabel != null)
-			unitLabel.setText(theParam.getUnits().toString());	
+		else if (_unitLabel != null)
+			_unitLabel.setText(_theParam.getUnit().toString());	
 			
 		setOldValue();
 	}
@@ -246,7 +263,7 @@ public class ParamInput extends JPanel {
     *  ParamInput should be editable.
     **/
     public void setEditable(boolean b) {
-        theTField.setEditable(b);
+        _theTField.setEditable(b);
     }
     
     /**
@@ -254,7 +271,7 @@ public class ParamInput extends JPanel {
     *  is editable or not.
     **/
     public boolean isEditable() {
-        return theTField.isEditable();
+        return _theTField.isEditable();
     }
     
 	/**
@@ -267,15 +284,17 @@ public class ParamInput extends JPanel {
 	protected void setOldValue() {
 		try  {
 		
-			if ( theParam.isDefined() ) {
-				oldValue = theParam.getValue();
+			if ( _theParam.isDefined() ) {
+				_oldValue = _theParam.getValue();
 				
 				// Round off the value to the current display format.
-				String text = nf.format(oldValue);
-				oldValue = nf.parse(text).floatValue();
+				if (_nf != null) {
+					String text = _nf.format(_oldValue);
+					_oldValue = _nf.parse(text).doubleValue();
+				}
 				
 			} else
-				oldValue = Float.NaN;
+				_oldValue = Double.NaN;
 			
 		} catch( ParseException err ) {
 			// Shouldn't be possible.
@@ -291,8 +310,8 @@ public class ParamInput extends JPanel {
 	*          parameter.
 	**/
 	public String toString() {
-		if (nf != null && theParam != null)
-			return nf.format(theParam.getValue());
+		if (_nf != null && _theParam != null)
+			return _nf.format(_theParam.getValue());
 		return super.toString();
 	}
 
@@ -300,22 +319,22 @@ public class ParamInput extends JPanel {
 	/**
 	*  Defines a listener for our unit menu combo box.
 	**/
-	protected class UnitMenuListener extends Object implements ActionListener {
+	protected class UnitMenuListener implements ActionListener {
 
 		public void actionPerformed( ActionEvent evt ) {
 			
 			JComboBox unitList = (JComboBox)evt.getSource();
 			Unit selectedUnit = (Unit)unitList.getSelectedItem();
 			
-			if ( !selectedUnit.equals(theParam.getUnits()) ) {
+			if ( !selectedUnit.equals(_theParam.getUnit()) ) {
 			
 				//	Change units to whatever the user selected.
 				try {
 				
-					theParam.changeUnits(selectedUnit);
+					_theParam.changeUnits(selectedUnit);
 					ParamInput.this.resetText();
 					
-				} catch( CannotConvertException e ) {
+				} catch( ConversionException e ) {
 					/* Can't happen if availUnits are good! */
 				}
 			}
@@ -329,9 +348,9 @@ public class ParamInput extends JPanel {
 	*  Defines a listener for our text field that is called whenever the user
 	*  types in a new number and presses enter.
 	**/
-	protected class TextFieldListener extends Object implements ActionListener {
+	protected class TextFieldListener implements ActionListener {
 
-		public  void actionPerformed( ActionEvent e ) {
+		public void actionPerformed( ActionEvent e ) {
 			ParamInput.this.getInput();
 		}
 	}
@@ -341,11 +360,9 @@ public class ParamInput extends JPanel {
 	*  Defines a listener for our text field that is called whenever the
 	*  focus changes off a particular text field.
 	**/
-	protected class TextFieldFocusL extends Object implements FocusListener {
+	protected class TextFieldFocusL extends FocusAdapter {
 
-		public  void focusGained( FocusEvent e ) { }
-
-		public  void focusLost( FocusEvent e ) {
+		public void focusLost( FocusEvent e ) {
 			ParamInput.this.getInput();
 		}
 

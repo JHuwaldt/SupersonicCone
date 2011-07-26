@@ -1,37 +1,35 @@
 /*
 *   ParamDatabase - A database or collection of Param objects.
 *
-*   Copyright (C) 1998-2008 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 2.1 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 *   Library General Public License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
-package jahuwaldt.tools.ParamTools;
+package jahuwaldt.js.ParamTools;
 
-import java.util.Hashtable;
-import java.util.Enumeration;
-import java.util.Iterator;
-import java.io.IOException;
+import java.util.*;
 import java.io.Serializable;
+import java.io.IOException;
 
 
 /**
-*  <p>  A database of Param objects for use in my engineering programs.  </p>
+*  <p>  A database of {@link Param} objects for use in my engineering programs.  </p>
 *
-*  <p>  This database or collection can be used to store Param objects used
+*  <p>  This database or collection can be used to store parameter objects used
 *       by a program.  The database is keyed off the parameter label.
 *       Therefore, all parameter labels must be unique or new ones will
 *       overwrite old ones of the same name.  Also, once you've placed a
@@ -41,18 +39,18 @@ import java.io.Serializable;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt	Date:	January 10, 1998
-*  @version  January 27, 2008
+*  @version  April 24, 2009
 **/
-public final class ParamDatabase implements Serializable {
+public class ParamDatabase implements Iterable<Param>, Serializable {
 
 	/**
 	*  The database is in a Hashtable.
 	**/
-	private transient Hashtable theDB = new Hashtable();
+	private transient HashMap<String,Param> theDB = new HashMap();
 
 	//-----------------------------------------------------------------------------
 	/**
-	*  Default constructor to return a reference to the parameter database.
+	*  Default constructor to return a reference to a parameter database.
 	**/
 	public ParamDatabase() { }
 
@@ -95,7 +93,7 @@ public final class ParamDatabase implements Serializable {
 	*  @see     ParamDatabase#put
 	**/
 	public Param get( String label ) {
-		return (Param) (theDB.get( label ));
+		return theDB.get( label );
 	}
 
 	/**
@@ -111,7 +109,7 @@ public final class ParamDatabase implements Serializable {
 	*  @see        ParamDatabase#get
 	**/
 	public Param put( String label, Param value ) {
-		return (Param) (theDB.put( label, value ));
+		return theDB.put( label, value );
 	}
 
 	/**
@@ -130,7 +128,7 @@ public final class ParamDatabase implements Serializable {
 	*  @return  The value of label, or null if the label was not found.
 	**/
 	public Param remove( String label ) {
-		return (Param) (theDB.remove( label ));
+		return theDB.remove( label );
 	}
 
 	/**
@@ -141,22 +139,9 @@ public final class ParamDatabase implements Serializable {
 	}
 
 	/**
-	*  Returns an enumeration of the elements. Use the Enumeration methods
-	*  on the returned object to fetch the elements sequentially.
-	*
-	*  @return  An enumeration of the elements in the database returned sequentially.
+	*  Returns an iteration of the elements.
 	**/
-	public Enumeration elements() {
-		return theDB.elements();
-	}
-
-	/**
-	*  Returns an iterator of the elements. Use the Iterator methods
-	*  on the returned object to fetch the elements sequentially.
-	*
-	*  @return  An iterator of the elements in the database returned sequentially.
-	**/
-	public Iterator iterator() {
+	public Iterator<Param> iterator() {
 		return theDB.values().iterator();
 	}
 
@@ -185,9 +170,7 @@ public final class ParamDatabase implements Serializable {
 		out.writeInt( size );
 
 		// Now loop over all the methods and write out each one.
-		Enumeration e = theDB.elements();
-		while ( e.hasMoreElements() ) {
-			Param theParam = (Param) e.nextElement();
+		for (Param theParam : this) {
 			out.writeObject( theParam );
 		}
 
@@ -204,14 +187,14 @@ public final class ParamDatabase implements Serializable {
 		in.defaultReadObject();
 
 		// Create a new database.
-		theDB = new Hashtable();
+		theDB = new HashMap();
 		
 		// Read in the number of methods in the file.
 		int size = in.readInt();
 
 		// Loop over each method and read it in.
 		for ( int i = 0; i < size; ++i ) {
-			Param theParam = (Param) in.readObject();
+			Param theParam = (Param)in.readObject();
 			
 			// Add the new method to the method list.
 			theDB.put( theParam.getLabel(), theParam );
