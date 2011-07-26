@@ -1,48 +1,53 @@
 README for:  Supersonic Cone
-Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.0.2
-Date:  October 29, 2008
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.1.0
+Date:  July 26, 2011
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/SupersonicCone/
 
 
 Supersonic Cone is a Java program that allows you to easily compute some of the properties related to a cone moving through air at supersonic speeds.  The user needs to input any two (of three) inputs and all the other properties will be computed automatically.  For example, if you know the Mach number and cone half-angle, enter those, and the conical shock angle (along with a number of other properties) will be calculated automatically.  Or, you can enter the conical shock angle and the cone angle and the required free-stream Mach number will be calculated.
 
-Technically, this program uses the technique of numerically solving the Taylor-Maccoll Ordinary Differential Equation (ODE) for supersonic flow past a semi-infinite cone as described in:  Anderson, J., "Modern Compressible Flow with Historical Perspective", McGraw-Hill Publishing Co., 1990, pg. 301.  A 1D root solver is used to back-solve for the input parameters to the Taylor-Maccoll equation.
+Technically, this program uses the technique of numerically integrating the Taylor-Maccoll Ordinary Differential Equation (ODE) for supersonic flow past a semi-infinite cone as described in:  Anderson, J., "Modern Compressible Flow with Historical Perspective", McGraw-Hill Publishing Co., 1990, pg. 301.  A 1D root solver is used to back-solve for the input parameters to the Taylor-Maccoll equation.
 
 
 Installation Instructions:
 
 MacOS X:
-You should have received this application as a compressed disk image file (SuperSonicCone_#.#.#_MacOSX.dmg).Ê This disk image file, when mounted (by double-clicking on it), should contain the application icon (Supersonic Cone.app, this readme file (README.txt), and some legal documents explaining the LGPL.
+You should have received this application as a compressed disk image file (SupersonicCone_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Supersonic Cone), this read me file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Supersonic Cone.app icon to a convenient location on your hard drive.Ê In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want (aren't Macs great!).
+To install this program, simply drag the Supersonic Cone icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.2 or later right out of the box.Ê No additional software required.
+The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
 
 
 Windows:
-You will first have to make sure that you have the J2SE 1.3 or later installed on your computer.  If you do not, you can get it from:
-http://java.sun.com
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
 
-You should have received this application as a executable installer  file (SupersonicCone_#.#.#_Windows_installer.exe).Ê Run this installer.Ê It will make sure that everything gets put where it belongs.Ê If you have a previous version of this program installed, you need to "uninstall" the old version first.Ê You can find the uninstaller program in the same directory that you originally installed the program into or you can use "Start-Settings-Control Panels-Add/Remove Programs.
+You should have received this application as a ZIP archive file (SupersonicCone_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named SupersonicCone.jar, this read me file and some license information.
+
+To install this program, simply drag the SupersonicCone.jar icon to a convenient location on your hard drive.  It should work from anywhere just by double-clicking on it.
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have the J2SE 1.3 or later installed on your computer and on your search path.Ê If you do not, you can get it from:
-http://java.sun.com
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
 
-You should have received this application as a executable shell script installer file (SupersonicCone_#.#.#_Linux_installer.bin).Ê After you have downloaded the installer, you will need to make it executable by changing it's permissions:
+You should have received this application as a compressed archive file (SupersonicCone_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf SupersonicCone_#.#.#_Linux_and_Others.tgz", you will get a file named SupersonicCone.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
-chmod a+x SupersonicCone_*_Linux_installer.bin
+java -jar SupersonicCone.jar
 
-If you have a previous version of this program installed, you need to "uninstall" the old version first.Ê You can find the uninstaller program in the same directory that you originally installed the program into.
-
-If you want to install Supersonic Cone into your account only, simply run the installer script.Ê It will make sure that everything gets put where it belongs.Ê If you want to install this program outside of your account, you can use the su utility to get super-user access:
-
-su ./SupersonicCone_*_Linux_installer.bin
+You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.1.0    26-JUL-2011
+* Corrected a roundoff error.
+* Updated to the latest versions of the underlying libraries.
+* Replaced Ostermiller Utils with Bare Bones Browser Launch.  Much smaller footprint for the one feature I was using (launching a web browser).
+* Ported the program over to the JScience package.
+* Modernized the code and improved error messages.
+* Developed a new application icon.
+* Program no longer requires an installer on Windows or Linux.
+* Program now requires Java 1.5 or later.
 
 Version: 1.0.2    29-OCT-2008
 Fixed a bug that prevented the program from running on newer versions of MacOS X.  Increased the accuracy of the shock angle solutions output (by tightening the tolerance on the equation solvers used).
