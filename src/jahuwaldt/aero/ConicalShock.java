@@ -21,6 +21,8 @@
 **/
 package jahuwaldt.aero;
 
+import static java.lang.Math.*;
+
 import jahuwaldt.tools.math.Derivatives;
 import jahuwaldt.tools.math.StoppingCondition;
 import jahuwaldt.tools.math.IntegratorException;
@@ -33,7 +35,7 @@ import jahuwaldt.tools.math.MathTools;
 
 /**
 *  A class that computes the properties of a semi-infinite cone in
-*  supersonic flow.  Uses the technique of solving the Taylor-Maccoll
+*  supersonic flow.  Uses the technique of numerically integrating the Taylor-Maccoll
 *  equation for supersonic flow past a semi-infinite cone as described in:
 *  Anderson, J., "Modern Compressible Flow With Historical Perspective",
 *  McGraw-Hill Publishing Co., 1990, pg. 301.
@@ -41,7 +43,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version July 25, 2011
+*  @version July 26, 2011
 **/
 public class ConicalShock {
 
@@ -66,17 +68,14 @@ public class ConicalShock {
 	//  The step size (in radians) used in the ODE integrator.
 	private static final double kStepSize = 1e-6;
 	
-	//  Conversion from radians to degrees.
-	private static final double kRadToDeg = 180.0/Math.PI;
-	
 	//  Conversion from degrees to radians.
-	private static final double kDegToRad = 1./kRadToDeg;
+	private static final double kDegToRad = PI/180.;
 	
 	//  PI/2.
-	private static final double kPiOver2 = Math.PI*0.5;
+	private static final double kPiOver2 = PI*0.5;
 	
 	//  One degree in radians.
-	private static final double kRad1D = Math.PI/180.0;
+	private static final double kRad1D = PI/180.;
 	
 	//  Tolerance on solvers.
 	private static final double kTol = 1e-9;
@@ -93,10 +92,10 @@ public class ConicalShock {
 	private final RungeKutta45 rk = new RungeKutta45();
 	
 	//  Used by shockAngle() root solver.
-	private final ThetaSEvaluator thetaSfn = new ThetaSEvaluator();
+	private final ThetaSEvaluator thetaSfn = new ThetaSEvaluator(this);
 	
 	//  Used by freeStreamMach() root solver.
-	private final MachEvaluator machfn = new MachEvaluator();
+	private final MachEvaluator machfn = new MachEvaluator(this);
 	
 	//  Specific heat ratio for the gas we are analyzing.
 	private double gam = 1.4;
@@ -190,10 +189,10 @@ public class ConicalShock {
 		//  Compute the cone angle (and everything else).
 		coneAngle(M1, thetaS);
 		
-		double TT0_T0 = Isentropic.TT_T(M1, gam);
-		double TTc_Tc = Isentropic.TT_T(Mc, gam);
+		double TT0_T0 = Isentropic.TT_T(M1, gam);	//	Total temperature ratio upstream of shock.
+		double TTc_Tc = Isentropic.TT_T(Mc, gam);	//	Total temperature ratio at the cone surface.
 		
-		return (TT0_T0/TTc_Tc);
+		return (TT0_T0/TTc_Tc);			//	Total temperature (TT) is constant across shock and cancels.
 	}
 	
 	/**
@@ -228,10 +227,10 @@ public class ConicalShock {
 		//  Compute the cone angle (and everything else including PTc_PT0).
 		coneAngle(M1, thetaS);
 		
-		double PT0_P0 = Isentropic.PT_P(M1, gam);
-		double PTc_Pc = Isentropic.PT_P(Mc, gam);
+		double PT0_P0 = Isentropic.PT_P(M1, gam);	//	Total pressure ratio upstream of shock.
+		double PTc_Pc = Isentropic.PT_P(Mc, gam);	//	Total pressure ratio at cone surface.
 		
-		return (PT0_P0*PTc_PT0/PTc_Pc);
+		return (PT0_P0*PTc_PT0/PTc_Pc);	//	Total pressure (PT) is NOT constant across shock, but calculated by coneAngle().
 	}
 	
 	/**
@@ -241,14 +240,14 @@ public class ConicalShock {
 	*
 	*  @param  M1         The Mach number upstream of the oblique shock.
 	*  @param  thetaS     The shock angle in radians (0 < thetaS <= PI/2).
-	*  @return The ratio of total and static density rhoT/rho at the surface of the cone.
+	*  @return The ratio of total and static density rhoT/rhoc at the surface of the cone.
 	**/
 	public double coneRhoT_Rho(double M1, double thetaS) {
 	
 		//  Compute the cone angle (and everything else).
 		coneAngle(M1, thetaS);
 		
-		return Isentropic.rhoT_rho(Mc, gam);
+		return Isentropic.rhoT_rho(Mc, gam);	//	rhoT is constant across shock, so this works.
 	}
 	
 	/**
@@ -266,10 +265,10 @@ public class ConicalShock {
 		//  Compute the cone angle (and everything else).
 		coneAngle(M1, thetaS);
 		
-		double rhoT0_rho0 = Isentropic.rhoT_rho(M1, gam);
-		double rhoTc_rhoc = Isentropic.rhoT_rho(Mc, gam);
+		double rhoT0_rho0 = Isentropic.rhoT_rho(M1, gam);	//	Total density ratio upstream of shock.
+		double rhoTc_rhoc = Isentropic.rhoT_rho(Mc, gam);	//	Total density ratio at cone surface.
 		
-		return (rhoT0_rho0/rhoTc_rhoc);
+		return (rhoT0_rho0/rhoTc_rhoc);		//	Total density (rhoT) is constant across shock and cancels.
 	}
 	
 	/**
@@ -300,7 +299,7 @@ public class ConicalShock {
 	public double coneAngle(double M1, double thetaS) {
 		
 		//  If the same values have been passed in twice in a row, don't re-calculate.
-		if (Math.abs(M1 - oldM1) < MathTools.EPS && Math.abs(thetaS - oldThetaS) < MathTools.EPS)
+		if (abs(M1 - oldM1) < kTol && abs(thetaS - oldThetaS) < kTol)
 			return oldThetaC;
 		
 		//  Check for illegal inputs.
@@ -315,7 +314,7 @@ public class ConicalShock {
 			
 		//  Check for special cases.
 		//  Normal Shock = Pi/2
-		if (Math.abs(thetaS - kPiOver2) < kTol) {
+		if (abs(thetaS - kPiOver2) < kTol) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
 			oldThetaC = 0;
@@ -324,7 +323,7 @@ public class ConicalShock {
 			return 0;
 		}
 		//  Mach wave
-		if (Math.abs(thetaS - mu) < kTol) {
+		if (abs(thetaS - mu) < kTol) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
 			oldThetaC = 0;
@@ -338,14 +337,14 @@ public class ConicalShock {
 		
 		//  Find the Mach number downstream of the oblique shock.
 		double Mn1 = ShockMethods.os_Mn1(M1,thetaS);		//  Component of M1 normal to shock.
-		double Mn2 = ShockMethods.ns_M2(Mn1, gam);			//  Component of M2 normal to shock.
+		double Mn2 = ShockMethods.ns_M2(Mn1, gam);			//  Cross normal-shock, get component of M2 normal to shock.
 		double M2 = ShockMethods.os_M2(Mn2, thetaS, delta); //  Total Mach number after shock.
-		PTc_PT0 = ShockMethods.ns_PT2PT1(Mn1,Mn2,gam);		//  Total pressure ratio across shock.
+		PTc_PT0 = ShockMethods.ns_PT2PT1(Mn1,Mn2,gam);		//  Total pressure ratio across normal shock.
 		
 		//  Obtain V2', Vr2', Vtheta2'
-		double V2p = 1.0/Math.sqrt(1.0 + 2.0/(M2*M2)/(gam - 1.0));
-		double Vr2p = V2p*Math.cos(thetaS - delta);
-		double Vt2p = -V2p*Math.sin(thetaS - delta);
+		double V2p = 1.0/sqrt(1 + 2./(M2*M2)/(gam - 1));
+		double Vr2p = V2p*cos(thetaS - delta);
+		double Vt2p = -V2p*sin(thetaS - delta);
 		
 		//  Set initial (start) values of variables.
 		y0[0] = Vr2p;	y0[1] = Vt2p;
@@ -359,11 +358,11 @@ public class ConicalShock {
 		//  Integrate the Taylor-Maccoll equations from thetaS to thetaC.
 		int nstep = 0;
 		try {
-			nstep = rk.integrate(thetaS, y0, rkInt, kTol/10, -kStepSize, kStepSize/100, rkInt, xout, yout, kStepSize);
+			nstep = rk.integrate(thetaS, y0, rkInt, kTol/10, -kStepSize, kStepSize/1000, rkInt, xout, yout, kStepSize);
 		} catch (IntegratorException e) {
 			e.printStackTrace();
 		}
-		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)(thetaS*kRadToDeg));
+		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)toDegrees(thetaS));
 		
 		//  Find where zero was crossed.
 		int j=0;
@@ -383,9 +382,9 @@ public class ConicalShock {
 		
 		//  Compute the Mach number at the cone.
 		double Vp2 = Vp*Vp;
-		this.Mc = Math.sqrt(2*Vp2/(gam-1)/(1-Vp2));
+		this.Mc = sqrt(2*Vp2/(gam-1)/(1-Vp2));
 		
-		//  Store old values.
+		//  Store the current values for next time.
 		oldM1 = M1;
 		oldThetaS = thetaS;
 		oldThetaC = thetaC;
@@ -414,7 +413,7 @@ public class ConicalShock {
 			throw new IllegalArgumentException(kMachSubsonicErr);
 		
 		// Is theta == 0?
-		if (Math.abs(thetaC) <= MathTools.EPS) {
+		if (abs(thetaC) <= kTol/10) {
 			if (type == kWeak) {
 				// We have a Mach wave (beta == mu).
 				oldM1 = M1;
@@ -435,7 +434,6 @@ public class ConicalShock {
 		}
 		
 		// Initialize the evaluatable function for our root solver.
-		thetaSfn.cs = this;
 		thetaSfn.M = M1;
 		thetaSfn.setInitialValue(thetaC);
 		
@@ -484,9 +482,9 @@ public class ConicalShock {
 		// First, deal with special cases.
 		
 		// Is thetaC == 0?
-		if (Math.abs(thetaC) <= MathTools.EPS) {
+		if (abs(thetaC) <= kTol/10) {
 			// We have a Mach wave (beta == mu).
-			oldM1 = 1.0/Math.sin(thetaS);
+			oldM1 = 1.0/sin(thetaS);
 			Mc = oldM1;
 			oldThetaC = thetaC;
 			oldThetaS = thetaS;
@@ -499,12 +497,11 @@ public class ConicalShock {
 			throw new IllegalArgumentException(kThetaToLargeErr);
 
 		// Initialize the evaluatable function for our root solver.
-		machfn.cs = this;
 		machfn.thetaS = thetaS;
 		machfn.setInitialValue(thetaC);
 		
 		// Use a root solver to find Mach number.
-		double mach = Roots.findRoot1D(machfn, 1.0/Math.sin(thetaS), kMaxMach, kTol);
+		double mach = Roots.findRoot1D(machfn, 1.0/sin(thetaS), kMaxMach, kTol);
 		
 		return mach;
 	}
@@ -522,8 +519,8 @@ public class ConicalShock {
 		*  Anderson, J., "Modern Compressible Flow With Historical Perspective",
 		*  McGraw-Hill Publishing Co., 1990, pg. 301.
 		*
-		*  Compute the derivatives, "ydot", at independent variable "t", with variables
-		*  "x[]", of a set of coupled equations modeled by this class.
+		*  Compute the derivatives, "ydot", at independent variable "theta" (x), with variables
+		*  "y[]", of a set of coupled equations modeled by this class.
 		*
 		* @params ydot Existing array to be filled with derivatives.
 		* @params x    double containing the independent variable (theta).
@@ -532,17 +529,17 @@ public class ConicalShock {
 		**/
 		public double[] derivs(double[] ydot, double x, double[] y) {
 		
-			double y1 = y[0];			/*	y(0) = y1 = Vr'	*/
-			double y2 = y[1];			/*	y(1) = y2 = Vt'	*/
+			double Vrp = y[0];			/*	y(0) = Vr'	*/
+			double Vtp = y[1];			/*	y(1) = Vt'	*/
 			
-			ydot[0] = y2;				/*	ydot(0) = ydot1 = y2	*/
+			ydot[0] = Vtp;				/*	ydot(0) = ydot1 = Vtp	*/
 			
-			/*	ydot(1) = ydot2 = ∆í(x, y1, y2, gam)		*/
+			/*	ydot(1) = ydot2 = ∆í(x, Vrp, Vtp, gam)		*/
 			double gamm1o2 = (gam-1)*0.5;
-			double y22 = y2*y2;
-			double term = 1 - y1*y1 - y22;
-			double g1 = y1*y22 - gamm1o2*(2*y1 + y2/Math.tan(x))*term;
-			double g2 = gamm1o2*term - y22;
+			double Vtp2 = Vtp*Vtp;
+			double term = 1 - Vrp*Vrp - Vtp2;
+			double g1 = Vrp*Vtp2 - gamm1o2*(2*Vrp + Vtp/tan(x))*term;
+			double g2 = gamm1o2*term - Vtp2;
 			ydot[1] = g1/g2;
 
 			return ydot;
@@ -559,7 +556,8 @@ public class ConicalShock {
 		*  @param  step The current step count (step >= 1).
 		**/
 		public boolean stop(double x, double[] y, int step) {
-			if (y[1] >= 0 || x <= 0)
+			double theta = y[1];
+			if (theta >= 0 || x <= 0)
 				return true;
 			return false;
 		}
@@ -573,8 +571,13 @@ public class ConicalShock {
     *  thetaS is found, this difference will be zero.
     **/
     private static class ThetaSEvaluator extends Evaluatable1D {
-    	private double M;
+    	public double M;
 		private ConicalShock cs;
+		
+		public ThetaSEvaluator(ConicalShock cs) {
+			this.cs = cs;
+		}
+		
     	public double function (double thetaS) {
 			double thetaC = cs.coneAngle(M, thetaS);
     		double value = thetaC - getInitialValue();
@@ -592,12 +595,17 @@ public class ConicalShock {
     *  Mach number is found, this difference will be zero.
     **/
     private static class MachEvaluator extends Evaluatable1D {
-    	private double thetaS;
+    	public double thetaS;
 		private ConicalShock cs;
+		
+		public MachEvaluator(ConicalShock cs) {
+			this.cs = cs;
+		}
+		
     	public double function (double mach) {
 			double thetaC = cs.coneAngle(mach, thetaS);
     		double value = thetaC - getInitialValue();
-			//System.out.println("thetaS = " + (float)(thetaS*kRadToDeg) + ", mach = " + mach + ", thetaC = " + (float)(thetaC*kRadToDeg));
+			//System.out.println("thetaS = " + (float)toDegrees(thetaS) + ", mach = " + mach + ", thetaC = " + (float)toDegrees(thetaC));
     		return value;
     	}
 	
@@ -632,7 +640,7 @@ public class ConicalShock {
 			
 			//  Output data.
 			System.out.println("\n\tM1\t\tmu (deg)");
-			System.out.println("\t" + M1 + "\t\t" + (float)(thetaS*kRadToDeg));
+			System.out.println("\t" + M1 + "\t\t" + (float)toDegrees(thetaS));
 			System.out.println("\tthetaS\t\tthetaC\t\tMc");
 			
 			//  Begin looping through conical shock angles.
@@ -641,7 +649,7 @@ public class ConicalShock {
 				thetaC = cs.coneAngle(M1, thetaS);
 				
 				//  Output data.
-				System.out.println("\t" + (float)(thetaS*kRadToDeg) + "\t" + (float)(thetaC*kRadToDeg) +
+				System.out.println("\t" + (float)toDegrees(thetaS) + "\t" + (float)toDegrees(thetaC) +
 										"\t" + (float)(cs.coneMach(M1, thetaS)));
 				
 				//	thetaS is incremented by 1 degree in radians.
@@ -652,19 +660,19 @@ public class ConicalShock {
 		try {
 			System.out.println("\n    Test shock angle given cone half-angle and Mach number."); 
 			double M1 = 2.0;
-			double thetaC = 20.*kDegToRad;
+			double thetaC = toRadians(20);
 			double thetaS = cs.shockAngle(M1, thetaC, false);
 			System.out.println("    M1 = " + (float)M1 + ", thetaC = " +
-									(float)(thetaC*kRadToDeg) +
-									", thetaS = " + (float)(thetaS*kRadToDeg));
+									(float)toDegrees(thetaC) +
+									", thetaS = " + (float)toDegrees(thetaS));
 			
 			System.out.println("\n    Test free-stream Mach number given cone half-angle and shock angle."); 
-			thetaC = 20.*kDegToRad;
-			thetaS = 30.*kDegToRad;
+			thetaC = toRadians(20);
+			thetaS = toRadians(30);
 			M1 = cs.freeStreamMach(thetaC, thetaS);
 			System.out.println("    M1 = " + (float)M1 + ", thetaC = " +
-									(float)(thetaC*kRadToDeg) +
-									", thetaS = " + (float)(thetaS*kRadToDeg));
+									(float)toDegrees(thetaC) +
+									", thetaS = " + (float)toDegrees(thetaS));
 			
 		
 		} catch (RootException e) {

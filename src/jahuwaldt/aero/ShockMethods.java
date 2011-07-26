@@ -1,7 +1,7 @@
 /*
 *   ShockMethods -- Utility methods for calculating the properties across shock waves.
 *   
-*   Copyright (C) 2000-2005 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,6 +21,7 @@
 **/
 package jahuwaldt.aero;
 
+import static java.lang.Math.*;
 
 import jahuwaldt.tools.math.Roots;
 import jahuwaldt.tools.math.RootException;
@@ -34,7 +35,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  June 21, 2000
-*  @version April 30, 2005
+*  @version July 26, 2011
 **/
 public class ShockMethods {
 
@@ -78,13 +79,12 @@ public class ShockMethods {
 	*  @return The Mach number downstream of the normal shock.
 	**/
 	public static final double ns_M2(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double M12 = M1*M1;
 		double gm1o2 = (gam - 1)*0.5;
 		double TT_T1 = 1 + gm1o2*M12;
 		double denominator = gam*M12 - gm1o2;
-		double M2 = Math.sqrt(TT_T1/denominator);
+		double M2 = sqrt(TT_T1/denominator);
 		return M2;
 	}
 	
@@ -99,8 +99,7 @@ public class ShockMethods {
 	*          normal shock.
 	**/
 	public static final double ns_rho2rho1(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double M12 = M1*M1;
 		return ( (gam + 1)*M12/(2 + (gam - 1)*M12) );
 	}
@@ -116,8 +115,7 @@ public class ShockMethods {
 	*          normal shock.
 	**/
 	public static final double ns_P2P1(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		return ( 1 + 2*gam/(gam + 1)*(M1*M1 - 1) );
 	}
 	
@@ -132,8 +130,7 @@ public class ShockMethods {
 	*          normal shock.
 	**/
 	public static final double ns_T2T1(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		return ( ns_P2P1(M1, gam) / ns_rho2rho1(M1, gam) );
 	}
 	
@@ -149,8 +146,7 @@ public class ShockMethods {
 	*          normal shock.
 	**/
 	public static final double ns_PT2PT1(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double M2 = ns_M2(M1, gam);
 		return ns_PT2PT1(M1, M2, gam);
 	}
@@ -168,15 +164,13 @@ public class ShockMethods {
 	*          normal shock.
 	**/
 	public static final double ns_PT2PT1(double M1, double M2, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
-		if (M2 > M1)
-			throw new IllegalArgumentException("M2 must be <= M1.");
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M2 > M1)	throw new IllegalArgumentException("M2 must be <= M1.");
 		double gamM1 = gam - 1;
 		double TT_T1 = 1 + 0.5*gamM1*M1*M1;
 		double TT_T2 = 1 + 0.5*gamM1*M2*M2;
 		double P2P1 = ns_P2P1(M1, gam);
-		double PT2PT1 = P2P1*Math.pow(TT_T2/TT_T1, gam/gamM1);
+		double PT2PT1 = P2P1*pow(TT_T2/TT_T1, gam/gamM1);
 		return PT2PT1;
 	}
 	
@@ -194,14 +188,13 @@ public class ShockMethods {
 	*          shock to the static pressure upstream (PT2/P1).
 	**/
 	public static final double ns_PT2P1(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double M12 = M1*M1;
 		double gamP1 = gam + 1;
 		double gamm1 = gam - 1;
 		double term1 = (-gamm1 + 2*gam*M12)/gamP1;
 		double term2 = gamP1*gamP1*M12/(4*gam*M12 - 2*gamm1);
-		double PT2P1 = term1*Math.pow(term2, gam/gamm1);
+		double PT2P1 = term1*pow(term2, gam/gamm1);
 		return PT2P1;
 	}
 	
@@ -220,8 +213,7 @@ public class ShockMethods {
 	*          flight.
 	**/
 	public static final double CpMax(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double PT2P1 = ns_PT2P1(M1, gam);
 		double CpMax = 2/(gam*M1*M1)*(PT2P1 - 1);
 		return CpMax;
@@ -235,9 +227,8 @@ public class ShockMethods {
 	*  @return The Mach angle in radians.
 	**/
 	public static final double machAngle(double M) {
-		if (M < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
-		return ( Math.asin(1/M) );
+		if (M < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
+		return ( asin(1./M) );
 	}
 	
 	/**
@@ -252,9 +243,8 @@ public class ShockMethods {
 	*          to the shock.
 	**/
 	public static final double os_Mn1(double M1, double beta) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
-		return ( M1*Math.sin(beta) );
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
+		return ( M1*sin(beta) );
 	}
 	
 	/**
@@ -269,7 +259,7 @@ public class ShockMethods {
 	*  @return The Mach number downstream of an oblique shock.
 	**/
 	public static final double os_M2(double Mn2, double beta, double theta) {
-		return ( Mn2/Math.sin(beta-theta) );
+		return ( Mn2/sin(beta-theta) );
 	}
 	
 
@@ -284,17 +274,42 @@ public class ShockMethods {
 	*  @return Incline angle (theta) in radians.
 	**/
 	public static final double os_theta(double M1, double beta, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
-		double sinB = Math.sin(beta);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
+		double sinB = sin(beta);
 		double Msq = M1*M1;
 		double numerator = Msq*sinB*sinB - 1;
-		double denominator = Msq*(gam + Math.cos(2*beta)) + 2;
-		double theta = Math.atan(2/Math.tan(beta)*numerator/denominator);
+		double denominator = Msq*(gam + cos(2*beta)) + 2;
+		double theta = atan(2/tan(beta)*numerator/denominator);
 		return theta;
 	}
 	
 
+	/**
+	*  Calculate the change in incline angle (theta) with 
+	*  a change in upstream Mach number: dtheta(M1)/dM1.
+	*  This is the slope of the theta-beta-M equation, solved for theta,
+	*  with respect to M.
+	*
+	*  @param  M1   The Mach number upstream of the shock.
+	*  @param  beta The shock angle in radians.
+	*  @param  gam  The specific heat ratio of the gas. The
+	*               value used for air is 1.4.
+	*  @return Derivative of the incline angle (theta) with Mach number, dtheta/dM1, in radians.
+	**/
+	private static final double os_dthetadM1(double M1, double beta, double gam) {
+		double sinB = sin(beta);
+		double sinB2 = sinB*sinB;
+		double cos2B = cos(2*beta);
+		double Msq = M1*M1;
+		double gampc2b = gam + cos2B;
+		double AA = Msq*gampc2b+2;
+		double BB = Msq*sinB2 - 1;
+		double numerator = sinB2 - BB/AA*gampc2b;
+		double denominator = AA*tan(beta) + 4./AA*BB*BB;
+		double dthetadM = 4*M1*numerator/denominator;
+		return dthetadM;
+	}
+	
 	/**
 	*  Calculates the critical shock angle which divides
 	*  strong shocks from weak shocks.
@@ -305,14 +320,13 @@ public class ShockMethods {
 	*  @return The critical shock angle in radians.
 	**/
 	public static final double os_betaCrit(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		
 		double gamp1 = gam + 1;
 		double Msq = M1*M1;
-		double term1 = Msq*gamp1 - 4 + Math.sqrt(gamp1*(Msq*Msq*gamp1 +
+		double term1 = Msq*gamp1 - 4 + sqrt(gamp1*(Msq*Msq*gamp1 +
 							8*Msq*(gam - 1) + 16));
-		double beta = Math.asin(Math.sqrt(term1/gam)/2/M1);
+		double beta = asin(sqrt(term1/gam)/2/M1);
 		
 		return beta;
 	}
@@ -329,8 +343,7 @@ public class ShockMethods {
 	*  @return The maximum attached shock incline in radians.
 	**/
 	public static final double os_maxTheta(double M1, double gam) {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double betaCrit = os_betaCrit(M1, gam);
 		double thetaMax = os_theta(M1, betaCrit, gam);
 		return thetaMax;
@@ -361,7 +374,6 @@ public class ShockMethods {
 		return os_beta(M1,theta,gam,tol,type, new ShockBetaEvaluator());
 	}
 	
-	
 	/**
 	*  Calculate the shock angle (beta) given the incline
 	*  angle and Mach number upstream of the shock.
@@ -380,20 +392,19 @@ public class ShockMethods {
 	**/
 	public static final double os_beta(double M1, double theta, double gam,
 									double tol, boolean type, ShockBetaEvaluator betafn) throws RootException {
-		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M1 < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 	
 		// First, deal with special cases.
 		
 		// Is theta == 0?
-		if (Math.abs(theta) <= tol) {
+		if (abs(theta) <= tol) {
 			if (type == kWeak)
 				// We have a Mach wave (beta == mu).
 				return machAngle(M1);
 				
 			else
 				// We have a normal shock.
-				return Math.PI/2;
+				return PI/2;
 		}
 		
 		// Is theta > theta max?
@@ -420,7 +431,7 @@ public class ShockMethods {
 		
 		else
 			// Find strong solution.
-			beta = Roots.findRoot1D(betafn, betaCrit, Math.PI/2, tol);
+			beta = Roots.findRoot1D(betafn, betaCrit, PI/2, tol);
 		
 		return beta;
 	}
@@ -471,9 +482,12 @@ public class ShockMethods {
 		// First, deal with special cases.
 		
 		// Is theta == 0?
-		if (Math.abs(theta) <= tol) {
+		double Mmu = 1./sin(beta);
+		double dthetadM = os_dthetadM1(Mmu, beta, gam);	//	Estimate the local theta slope with Mach number near Mmu.
+		double tol_t = tol*dthetadM;					//	Come up with a tolerance for theta that is consistant with Mmu.
+		if (abs(theta) <= tol_t) {
 			// We have a Mach wave (beta == mu).
-			return 1/Math.sin(beta);
+			return Mmu;
 		}
 		
 		// Is theta > theta max?
@@ -488,7 +502,7 @@ public class ShockMethods {
 		machfn.setInitialValue(theta);
 		
 		// Use a root solver to find Mach number.
-		double mach = Roots.findRoot1D(machfn, 1/Math.sin(beta), kMaxMach, tol);
+		double mach = Roots.findRoot1D(machfn, Mmu, kMaxMach, tol);
 		
 		return mach;
 	}
@@ -505,14 +519,12 @@ public class ShockMethods {
 	*          for the given M.
 	**/
 	public static final double pm_func(double M, double gam) {
-		if (M < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+		if (M < 1.0)	throw new IllegalArgumentException(kMachSubsonicErr);
 		double gamR = (gam+1)/(gam-1);
 		double M2m1 = M*M - 1;
-		double term1 = Math.atan(Math.sqrt(M2m1/gamR));
-		double term2 = Math.atan(Math.sqrt(M2m1));
-		
-		return ( Math.sqrt(gamR)*term1 - term2 );
+		double term1 = atan(sqrt(M2m1/gamR));
+		double term2 = atan(sqrt(M2m1));
+		return sqrt(gamR)*term1 - term2;
 	}
 	
 	/**
@@ -580,36 +592,33 @@ public class ShockMethods {
 		System.out.println("    M1 = " + M1 + ", M2 = " + (float)M2);
 		
 		System.out.println("    Test incline angle given shock angle and Mach number.");
-		double beta = 30.*Math.PI/180.;
+		double beta = toRadians(30);
 		double theta = os_theta(M1, beta, gamma);
-		System.out.println("    M1 = " + M1 + ", beta = " + (float)(beta*180/Math.PI) +
-							", theta = " + (float)(theta*180/Math.PI));
+		System.out.println("    M1 = " + M1 + ", beta = " + (float)toDegrees(beta) +
+							", theta = " + (float)toDegrees(theta));
 		System.out.println("    Test the maximum incline angle for this Mach number.");
-		System.out.println("    thetaMax = " +
-								(float)(os_maxTheta(M1, gamma)*180/Math.PI));
+		System.out.println("    thetaMax = " + (float)toDegrees(os_maxTheta(M1, gamma)));
 		
 		try {
 			System.out.println("    Test shock angle given incline angle and Mach number."); 
-			theta = 20.*Math.PI/180.;
+			theta = toRadians(20);
 			beta = os_beta(M1, theta, gamma, 0.0001, false);
-			System.out.println("    M1 = " + M1 + ", beta = " +
-									(float)(beta*180/Math.PI) +
-									", theta = " + (float)(theta*180/Math.PI));
+			System.out.println("    M1 = " + M1 + ", beta = " + (float)toDegrees(beta) +
+									", theta = " + (float)toDegrees(theta));
 			
 			System.out.println("    Test Mach number as function of incline & shock angle."); 
 			M1 = os_Mach(theta, beta, gamma, 0.0001);
-			System.out.println("    M1 = " + (float)M1 + ", beta = " +
-									(float)(beta*180/Math.PI) +
-									", theta = " + (float)(theta*180/Math.PI));
+			System.out.println("    M1 = " + (float)M1 + ", beta = " + (float)toDegrees(beta) +
+									", theta = " + (float)toDegrees(theta));
 			
 			System.out.println("    Test PM value as a function of Mach number."); 
 			M1 = 1.5;
 			double nu = pm_func(M1, gamma);
-			System.out.println("    M1 = " + M1 + ", nu = " + (float)(nu*180/Math.PI));
+			System.out.println("    M1 = " + M1 + ", nu = " + (float)toDegrees(nu));
 			
 			System.out.println("    Test Mach number as function of PM value."); 
 			M2 = pm_Mach(nu, gamma, 0.0001);
-			System.out.println("    nu = " + (float)(nu*180/Math.PI) +
+			System.out.println("    nu = " + (float)toDegrees(nu) +
 									", M = " + (float)M2);
 			
 		} catch (RootException e) {

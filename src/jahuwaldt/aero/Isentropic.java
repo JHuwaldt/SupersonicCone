@@ -1,7 +1,7 @@
 /*
 *   Isentropic -- Utility methods for calculating isentropic flow properties of a gas.
 *   
-*   Copyright (C) 2000-2004 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,6 +21,7 @@
 **/
 package jahuwaldt.aero;
 
+import static java.lang.Math.*;
 
 import jahuwaldt.tools.math.Roots;
 import jahuwaldt.tools.math.RootException;
@@ -37,7 +38,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 23, 2000
-*  @version November 7, 2004
+*  @version July 26, 2011
 **/
 public class Isentropic {
 
@@ -82,7 +83,7 @@ public class Isentropic {
 	*                 in isentropic flow.
 	**/
 	public static final double T2_T1(double P2_P1, double gam) {
-		return Math.pow(P2_P1, (gam - 1)/gam);
+		return pow(P2_P1, (gam - 1)/gam);
 	}
 	
 	/**
@@ -98,7 +99,7 @@ public class Isentropic {
 	*                 in isentropic flow.
 	**/
 	public static final double P2_P1(double T2_T1, double gam) {
-		return Math.pow(T2_T1, gam/(gam - 1));
+		return pow(T2_T1, gam/(gam - 1));
 	}
 	
 	/**
@@ -114,7 +115,7 @@ public class Isentropic {
 	*                    in isentropic flow.
 	**/
 	public static final double rho2_rho1(double T2_T1, double gam) {
-		return Math.pow(T2_T1, 1./(gam - 1));
+		return pow(T2_T1, 1./(gam - 1));
 	}
 	
 	/**
@@ -144,7 +145,7 @@ public class Isentropic {
 	*          PT/P at a point in the flow.
 	**/
 	public static final double PT_P(double M, double gam) {
-		return ( Math.pow(TT_T(M, gam), gam/(gam - 1)) );
+		return pow(TT_T(M, gam), gam/(gam - 1));
 	}
 
 	/**
@@ -159,7 +160,7 @@ public class Isentropic {
 	*          rhoT/rho at a point in the flow.
 	**/
 	public static final double rhoT_rho(double M, double gam) {
-		return ( Math.pow(TT_T(M, gam), 1/(gam - 1)) );
+		return pow(TT_T(M, gam), 1/(gam - 1));
 	}
 
 	/**
@@ -178,7 +179,7 @@ public class Isentropic {
 	public static final double A_Astar(double M, double gam) {
 		double gamP1 = gam + 1;
 		double term1 = 2*TT_T(M, gam)/gamP1;
-		return ( Math.pow(term1, gamP1/(gam - 1))/(M*M) );
+		return pow(term1, gamP1/(gam - 1))/(M*M);
 	}
 
 	/**
