@@ -59,8 +59,8 @@ public class ShockMethods {
 	/**
 	*  Error Messages.
 	**/
-	private static final String kMachSubsonicErr = "Mach number must be supersonic!";
-	private static final String kThetaToLargeErr = "Incline angle indicates detatched shock!";
+	private static final String kMachSubsonicErr = "Mach number must be supersonic.";
+	private static final String kThetaToLargeErr = "Incline angle indicates a detatched shock.";
 
 
 	/**

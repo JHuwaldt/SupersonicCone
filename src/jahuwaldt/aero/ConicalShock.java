@@ -62,8 +62,8 @@ public class ConicalShock {
 	/**
 	*  Error Messages.
 	**/
-	private static final String kMachSubsonicErr = "Mach number must be supersonic";
-	private static final String kThetaToLargeErr = "Cone half-angle indicates detatched shock";
+	private static final String kMachSubsonicErr = "Mach number must be supersonic.";
+	private static final String kThetaToLargeErr = "Cone half-angle indicates detatched shock.";
 
 	//  The step size (in radians) used in the ODE integrator.
 	private static final double kStepSize = 1e-6;
@@ -310,7 +310,8 @@ public class ConicalShock {
 			
 		double mu = ShockMethods.machAngle(M1);
 		if (thetaS+kTol < mu)
-			throw new IllegalArgumentException("Shock angle can not be less than Mach wave angle");
+			throw new IllegalArgumentException("Shock angle can not be less than Mach wave angle (" +
+						(float)toDegrees(mu) + " deg for M1 = " + (float)M1 + ").");
 			
 		//  Check for special cases.
 		//  Normal Shock = Pi/2

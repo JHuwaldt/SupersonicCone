@@ -55,7 +55,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version July 24, 2011
+*  @version July 26, 2011
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
@@ -250,8 +250,10 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				
 			} catch (Exception err) {
 				err.printStackTrace();
-				JOptionPane.showMessageDialog ( this, "The value entered caused an error in calculating "
-								+ err.getMessage() + ".",
+				Throwable cause = err.getCause();
+				if (cause == null)	cause = err;
+				JOptionPane.showMessageDialog ( this, "<html>The value entered caused an error:<br>"
+								+ cause.getMessage() + "</html>",
 								"Update Error",
 								JOptionPane.ERROR_MESSAGE );
 				theAutoParam.makeUndefined();
