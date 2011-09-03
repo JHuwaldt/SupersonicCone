@@ -1,7 +1,7 @@
 /*
 *   AbstractParamVector -- A partial implementation of a vector of Parameter objects.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -20,6 +20,8 @@
 *   Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
 package jahuwaldt.js.param;
+
+import java.util.ResourceBundle;
 
 import javax.measure.Measurable;
 import javax.measure.unit.Unit;
@@ -40,12 +42,18 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version October 29, 2009
+*  @version August 9, 2011
 **/
 public abstract class AbstractParamVector<Q extends Quantity, T extends AbstractParamVector<Q,T>> extends
 		Vector<Parameter<Q>> implements
 		VectorSpaceNormed<Vector<Parameter<Q>>, Parameter<Q>>, Measurable<Q>, Realtime {
 
+	/**
+	*  The resource bundle for this package.
+	**/
+	protected static final ResourceBundle RESOURCES = Parameter.RESOURCES;
+	
+	
 	/**
 	*  Returns a Vector3D representation of this vector if possible.
 	*
@@ -242,7 +250,8 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 		double doubleValue = this.normValue();
 		if ((doubleValue >= Long.MIN_VALUE) && (doubleValue <= Long.MAX_VALUE))
 			return Math.round(doubleValue);
-		throw new ArithmeticException(doubleValue + " " + getUnit() + " cannot be represented as long");
+		throw new ArithmeticException( RESOURCES.getString("canNotBeLong").
+						replace("<VAL/>", doubleValue + " " + getUnit()) );
 	}
 
 	

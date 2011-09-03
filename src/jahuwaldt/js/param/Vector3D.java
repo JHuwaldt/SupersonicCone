@@ -2,7 +2,7 @@
 *   Vector3D -- A three element vector of Parameter objects that may represent
 *               a cartesian coordinate.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -46,7 +46,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version October 29, 2009
+*  @version August 11, 2011
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -211,7 +211,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	*/
 	public static <Q extends Quantity> Vector3D<Q> valueOf(Vector<Float64> vector, Unit<Q> unit) {
 		if (vector.getDimension() != 3)
-			throw new DimensionException("3-dimensional vector expected");
+			throw new DimensionException( RESOURCES.getString("v3dBadDimErr") );
 		
 		Vector3D V = Vector3D.newInstance(unit);
 		V._data = Float64Vector.valueOf(vector);
@@ -234,7 +234,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 			return ((AbstractParamVector)vector).toVector3D();
 			
 		if (vector.getDimension() != 3)
-			throw new DimensionException("3-dimensional vector expected");
+			throw new DimensionException( RESOURCES.getString("v3dBadDimErr") );
 		
 		return Vector3D.valueOf((Parameter)vector.get(X), (Parameter)vector.get(Y), (Parameter)vector.get(Z));
 	}
@@ -691,7 +691,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	private <Q extends Quantity> Float64Vector toFloat64Vector(Vector<Parameter<Q>> that, Unit unit) {
 		
 		//	Make sure input is a Vector3D instance.
-		if (!(that instanceof Coordinate3D))	throw new ClassCastException("Vector is not a Coordinate3D instance");
+		if (!(that instanceof Coordinate3D))
+			throw new ClassCastException( RESOURCES.getString("notCoordinate3D") );
 		
 		Vector3D T = ((Coordinate3D)that).toVector3D();						//	Convert to a Vector3D.
 				
@@ -777,7 +778,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 			V._data = Float64Vector.valueOf(x.doubleValue(),y.doubleValue(),z.doubleValue());
 			
 			if (xml.hasNext()) 
-				throw new XMLStreamException("Too many elements");
+				throw new XMLStreamException( RESOURCES.getString("toManyXMLElementsErr") );
 		}
 
 		@Override

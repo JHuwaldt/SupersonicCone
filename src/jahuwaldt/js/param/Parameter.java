@@ -1,4 +1,4 @@
-/*
+/**
 *   Parameter -- An amount represented by a number and a unit of measure.
 *
 *   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
@@ -20,6 +20,8 @@
 *   Or visit:  http://www.gnu.org/licenses/lgpl.html
 **/
 package jahuwaldt.js.param;
+
+import java.util.ResourceBundle;
 
 import javolution.context.ObjectFactory;
 import javolution.lang.MathLib;
@@ -63,11 +65,17 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version July 24, 2011
+*  @version August 9, 2011
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
 
+	/**
+	*  The resource bundle for this package.
+	**/
+	static final ResourceBundle RESOURCES =
+				ResourceBundle.getBundle("jahuwaldt.js.param.ParameterResources", java.util.Locale.getDefault());
+	
 	/**
  	* Holds a dimensionless measure of zero.
  	**/
@@ -206,7 +214,8 @@ public final class Parameter<Q extends Quantity> implements
  	* @return the corresponding measure object.
  	*/
 	public static <Q extends Quantity> Parameter<Q> valueOf(double value, Unit<Q> unit) {
-		if (unit == null)	throw new NullPointerException("unit may not be null");
+		if (unit == null)
+			throw new NullPointerException( RESOURCES.getString("paramNullErr").replace("<NAME/>","unit") );
 		Parameter<Q> m = Parameter.newInstance(unit);
 		m._value = value;
 		return m;
@@ -435,7 +444,7 @@ public final class Parameter<Q extends Quantity> implements
  	*/
 	public Parameter<? extends Quantity> root(int n) {
 		if (n == 0)
-			throw new ArithmeticException("Root's order of zero");
+			throw new ArithmeticException( RESOURCES.getString("badRootOrder") );
 		if (n < 0)
 			return this.root(-n).inverse();
 		if (n == 2)
@@ -693,8 +702,8 @@ public final class Parameter<Q extends Quantity> implements
 		double doubleValue = this.getValue();
 		if ((doubleValue >= Long.MIN_VALUE) && (doubleValue <= Long.MAX_VALUE))
 			return Math.round(doubleValue);
-		throw new ArithmeticException(doubleValue + " " + _unit
-				+ " cannot be represented as long");
+		throw new ArithmeticException( RESOURCES.getString("canNotBeLong").
+						replace("<VAL/>", doubleValue + " " + _unit) );
 	}
 
 	/**

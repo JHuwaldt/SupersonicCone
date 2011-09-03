@@ -21,6 +21,7 @@
 **/
 package jahuwaldt.js.ParamTools;
 
+import java.util.ResourceBundle;
 import java.awt.Component;
 import java.awt.Insets;
 import java.awt.Font;
@@ -53,10 +54,15 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version July 24, 2011
+*  @version August 11, 2011
 **/
 public class ParamInput<Q extends Quantity> extends JPanel {
 
+	/**
+	*  The resource bundle for this package.
+	**/
+	protected static final ResourceBundle RESOURCES = Param.RESOURCES;
+	
 	/**
 	*  References to the focus listener used by this panel's text field.
 	**/
@@ -150,7 +156,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 			//	Many units are available, create a menu of them.
 			_unitList = new JComboBox(param.getAvailUnits());
 			_unitList.addActionListener(new UnitMenuListener());
-			_unitList.setToolTipText("Used to change parameter units.");
+			_unitList.setToolTipText( RESOURCES.getString("availUnitsToolTip") );
 			
 			//	Select the current units.
 			_unitList.setSelectedItem( param.getUnit() );

@@ -50,7 +50,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version July 24, 2011
+*  @version August 11, 2011
 *  @see ParamDatabase
 **/
 public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observer {
@@ -200,7 +200,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 		super( inputs.label, inputs.symbolURL, inputs.theUnits );
 
 		if (inputs.label == null || inputs.label.length() == 0)
-			throw new IllegalArgumentException("AutoParam objects require a label.");
+			throw new IllegalArgumentException( RESOURCES.getString("noLabelErr") );
 		
 		if (inputs.methodLst != null) {
 			int length = inputs.methodLst.length;
@@ -246,9 +246,10 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 		
 		for ( int i = 0; i < length; ++i ) {
 			if ( theMethod.getInputLabel( i ) == null ) {
-				throw new IllegalArgumentException( "Exception: AutoParam("
-						+ this.getLabel() + ") ParamMethod(" + theMethod.getClass().getName()
-						+ ") input label #" + i + " is null!" );
+				String idStr = "AutoParam(" + getLabel() + ") ParamMethod("
+						+ theMethod.getClass().getName() + ") input label #" + i;
+				throw new IllegalArgumentException(
+								RESOURCES.getString("paramNullErr").replace("<NAME/>",idStr) );
 			}
 		}
 	}
@@ -681,8 +682,9 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 				Param methodParam = _pdb.get(input);
 				if (methodParam == null) {
 					String methodName = method.getClass().getName();
-					throw new ParamException("Input \"" + input + "\" of method \"" +
-									methodName + "\" of param \"" + this.getLabel() + "\" not found.");
+					throw new ParamException( RESOURCES.getString("inputParamNotFound").
+						replace("<INPUT/>",input).replace("<METH/>",methodName).
+						replace("<PARAM/>",this.getLabel()) );
 				}
 			}
 		}

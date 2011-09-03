@@ -1,7 +1,7 @@
 /*
 *   Matrix3D -- A 3x3 matrix of Parameter objects.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,6 +22,7 @@
 package jahuwaldt.js.param;
 
 import java.util.List;
+import java.util.ResourceBundle;
 
 import javax.measure.unit.Unit;
 import javax.measure.unit.SI;
@@ -55,10 +56,15 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 26, 2008
-*  @version March 8, 2010
+*  @version August 11, 2011
 **/
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
 
+	/**
+	*  The resource bundle for this package.
+	**/
+	protected static final ResourceBundle RESOURCES = Parameter.RESOURCES;
+	
 	/**
  	* The eleemnts stored in this matrix.
 	*  Serialization is handled by this class since Float64Matrix is not Serializable.
@@ -159,7 +165,8 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	*/
 	public static <Q extends Quantity> Matrix3D<Q> valueOf(List<Vector3D<Q>> rows) {
 		if (rows.size() != 3)
-			throw new DimensionException("3-vector's expected");
+			throw new DimensionException(
+				RESOURCES.getString("3vectorsExpectedErr").replace("<NUM/>", String.valueOf(rows.size())) );
 		
 		return Matrix3D.valueOf((Vector3D)rows.get(0), (Vector3D)rows.get(1), (Vector3D)rows.get(2));
 	}
@@ -174,7 +181,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	*/
 	public static <Q extends Quantity> Matrix3D<Q> valueOf(Matrix<Float64> matrix, Unit<Q> unit) {
 		if (matrix.getNumberOfColumns() != 3 || matrix.getNumberOfRows() != 3)
-			throw new DimensionException("3x3 matrix expected");
+			throw new DimensionException( RESOURCES.getString("3x3MatrixExpectedErr").
+				replace("<ROWS/>",String.valueOf(matrix.getNumberOfRows())).
+				replace("<COLS/>",String.valueOf(matrix.getNumberOfColumns())) );
 		
 		Matrix3D M = Matrix3D.newInstance(unit);
 		M._data = Float64Matrix.valueOf(matrix);
@@ -195,7 +204,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 			return (Matrix3D) that;
 			
 		if (that.getNumberOfColumns() != 3 || that.getNumberOfRows() != 3)
-			throw new DimensionException("3x3 matrix expected");
+			throw new DimensionException( RESOURCES.getString("3x3MatrixExpectedErr").
+				replace("<ROWS/>",String.valueOf(that.getNumberOfRows())).
+				replace("<COLS/>",String.valueOf(that.getNumberOfColumns())) );
 		
 		Vector3D row0 = Vector3D.valueOf(that.getRow(0));
 		Vector3D row1 = Vector3D.valueOf(that.getRow(1));
