@@ -1,7 +1,7 @@
 /*
 *   AdvParamInput - Object used for entering AdvParam values using a text field.
 *
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -50,7 +50,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 14, 1999
-*  @version August 11, 2011
+*  @version July 19, 2010
 **/
 public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 
@@ -120,7 +120,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 			//	Many units are available.
 			JComboBox unitList = new JComboBox(param.getAvailUnits());
 			unitList.addActionListener(new UnitMenuListener());
-			unitList.setToolTipText( RESOURCES.getString("availUnitsToolTip") );
+			unitList.setToolTipText("Used to change parameter units.");
 			
 			//	Select the current units.
 			Unit currentUnit = param.getUnit();
@@ -155,13 +155,13 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 				helpButton = new JButton( new ImageIcon(helpIconURL) );
 				helpButton.setBorderPainted(false);
 			} else
-				helpButton = new JButton( RESOURCES.getString("helpBtnText") );
+				helpButton = new JButton( "Help" );
 			
 			helpButton.setAlignmentX( JToggleButton.CENTER_ALIGNMENT );
 			helpButton.setAlignmentY( JToggleButton.CENTER_ALIGNMENT );
 			helpButton.setMargin( new Insets( 0, 0, 0, 0 ) );
 			helpButton.addActionListener(new ButtonL());
-			helpButton.setToolTipText( RESOURCES.getString("helpBtnToolTip") );
+			helpButton.setToolTipText("Displays information/help on this parameter.");
 			_bottomPanel.add( helpButton );
 			
 		}
