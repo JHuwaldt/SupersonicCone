@@ -1,7 +1,7 @@
 /*
 *   Roots  -- A collection of static methods for finding the roots of functions.
 *
-*   Copyright (C) 1999-2010 by Joseph A. Huwaldt.
+*   Copyright (C) 1999-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  July 13, 2010
+*  @version  November 12, 2011
 **/
 public class Roots {
 
@@ -729,7 +729,7 @@ public class Roots {
 	*  @author   Joseph A. Huwaldt   Date:  July 13, 2000
 	*  @version  July 4, 2010
 	**/
-	private static class DemoFunction1D extends Evaluatable1D {
+	private static class DemoFunction1D implements Evaluatable1D {
 
 		/**
 		*  User supplied method that calculates the function y = fn(x).

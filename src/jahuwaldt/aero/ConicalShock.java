@@ -29,7 +29,7 @@ import jahuwaldt.tools.math.IntegratorException;
 import jahuwaldt.tools.math.RungeKutta45;
 import jahuwaldt.tools.math.Roots;
 import jahuwaldt.tools.math.RootException;
-import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.AbstractEvaluatable1D;
 import jahuwaldt.tools.math.MathTools;
 
 
@@ -43,7 +43,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version July 26, 2011
+*  @version November 13, 2011
 **/
 public class ConicalShock {
 
@@ -571,7 +571,7 @@ public class ConicalShock {
     *  current guess at thetaS and the thetaC requested.  When
     *  thetaS is found, this difference will be zero.
     **/
-    private static class ThetaSEvaluator extends Evaluatable1D {
+    private static class ThetaSEvaluator extends AbstractEvaluatable1D {
     	public double M;
 		private ConicalShock cs;
 		
@@ -595,7 +595,7 @@ public class ConicalShock {
     *  current guess at Mach number and the thetaC requested.  When
     *  Mach number is found, this difference will be zero.
     **/
-    private static class MachEvaluator extends Evaluatable1D {
+    private static class MachEvaluator extends AbstractEvaluatable1D {
     	public double thetaS;
 		private ConicalShock cs;
 		

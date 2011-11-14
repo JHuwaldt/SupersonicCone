@@ -1,7 +1,7 @@
 /*
 *   ShockMachNuEvaluator -- Used by root finder to solve for Mach number in ShockMethods.pm_Mach().
 *   
-*   Copyright (C) 2000-2004 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,7 +22,7 @@
 package jahuwaldt.aero;
 
 
-import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.AbstractEvaluatable1D;
 
 
 /**
@@ -35,9 +35,9 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  June 21, 2000
-*  @version November 7, 2004
+*  @version November 13, 2011
 **/
-public class ShockMachNuEvaluator extends Evaluatable1D {
+public class ShockMachNuEvaluator extends AbstractEvaluatable1D {
 
 	/**
 	*  The specific heat ratio for the gas the shock wave is in.  Use 1.4 for air.
