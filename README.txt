@@ -1,8 +1,8 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.1.0
-Date:  July 26, 2011
-Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/SupersonicCone/
+Version:  1.2.0
+Date:  February 18, 2012
+Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
 Supersonic Cone is a Java program that allows you to easily compute some of the properties related to a cone moving through air at supersonic speeds.  The user needs to input any two (of three) inputs and all the other properties will be computed automatically.  For example, if you know the Mach number and cone half-angle, enter those, and the conical shock angle (along with a number of other properties) will be calculated automatically.  Or, you can enter the conical shock angle and the cone angle and the required free-stream Mach number will be calculated.
@@ -39,6 +39,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.0    18-FEB-2012
+Modified to allow the user to input the specific heat ratio of the gas in question (gamma).
+
 Version: 1.1.0    26-JUL-2011
 * Corrected a roundoff error.
 * Updated to the latest versions of the underlying libraries.
@@ -69,7 +72,7 @@ This code is distributed in the hope that it will be useful, but WITHOUT ANY WAR
 Portions of this program are protected by the GNU Lesser General Public License.  Please check the top of each source file for it's legal status.
 
 Source code for this program is available from the following web site:
-http://homepage.mac.com/jhuwaldt/java/Applications/SupersonicCone/
+http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 Feel free to contact me if you have any problems or questions about this program.
 
