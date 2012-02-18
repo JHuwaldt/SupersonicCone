@@ -40,7 +40,7 @@ import jahuwaldt.swing.undo.ExtendedUndoManager;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version July 16, 2011
+*  @version August 11, 2011
 **/
 public class ParamDBInputPanel extends JPanel {
 
@@ -52,7 +52,8 @@ public class ParamDBInputPanel extends JPanel {
 	*                 If <code>null</code> is passed, then the parameters are displayed in the order
 	*                 that they appear in the parameter database.
 	*  @param columns The number of columns to use when displaying the input boxes.
-	*  @param resBundle The resource bundle for this application's strings.
+	*  @param resBundle The resource bundle for this application's strings.  Must include "paramNotFoundMsg1"
+	*                   and "paramNotFoundMsg2".
 	*  @param undo    Support for undo/redo.  If <code>null</code> is passed, then there will be no undo/redo support.
 	**/
 	public ParamDBInputPanel(ParamDatabase pdb, List<String> pLabels, int columns, ResourceBundle resBundle,

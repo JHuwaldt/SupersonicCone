@@ -55,7 +55,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version July 24, 2011
+*  @version August 11, 2011
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
@@ -87,10 +87,10 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 		_theTField.addActionListener( _tfActionListener );
 
 		//	Add a checkbox item that indicates if the object is manually input.
-		_manInputCB = new JCheckBox( "Manually Input", param.isManuallyInput() );
+		_manInputCB = new JCheckBox( RESOURCES.getString("manBtnText"), param.isManuallyInput() );
 		_manInputCB.addActionListener(new CheckboxListener());
 		_manInputCB.setFont( new Font( "SansSerif", Font.PLAIN, 9 ) );
-		_manInputCB.setToolTipText("Parameter is not auto-calculated if checked.");
+		_manInputCB.setToolTipText( RESOURCES.getString("manBtnToolTip") );
 		_bottomPanel.add( _manInputCB );
 		
 		// If the parameter can only be manually input, disable the manual input checkbox.
@@ -180,7 +180,8 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			
 			// Record the effect for undo/redo.
 			UndoableEdit edit = new AutoParamEdit(theAutoParam, theAutoParam.getValue(), theCB.isSelected(),
-								"change to the " + theAutoParam.getDescription());
+								RESOURCES.getString("changePrefix") + " "
+								+ theAutoParam.getDescription());
 			
 			if ( !theCB.isSelected() ) {
 				try {
@@ -235,7 +236,8 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			try {
 				// Record the effect for undo/redo.
 				UndoableEdit edit = new AutoParamEdit(theAutoParam, newValue, true,
-									"change to the " + theAutoParam.getDescription());
+									RESOURCES.getString("changePrefix") + " "
+									+ theAutoParam.getDescription());
 				
 				_oldValue = newValue;
 				
@@ -250,10 +252,10 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				
 			} catch (Exception err) {
 				err.printStackTrace();
-				JOptionPane.showMessageDialog ( this, "The value entered caused an error in calculating "
-								+ err.getMessage() + ".",
-								"Update Error",
-								JOptionPane.ERROR_MESSAGE );
+				JOptionPane.showMessageDialog ( this,
+							RESOURCES.getString("badValueErr").replace("<NAME/>",err.getMessage()),
+							RESOURCES.getString("updateErrTitle"),
+							JOptionPane.ERROR_MESSAGE );
 				theAutoParam.makeUndefined();
 				theAutoParam.makeAuto();
 			}

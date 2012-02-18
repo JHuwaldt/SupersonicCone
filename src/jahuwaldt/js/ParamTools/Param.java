@@ -21,6 +21,7 @@
 **/
 package jahuwaldt.js.ParamTools;
 
+import java.util.ResourceBundle;
 import java.text.NumberFormat;
 import java.text.ParseException;
 
@@ -41,10 +42,16 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version July 24, 2011
+*  @version September 3, 2011
 **/
 public class Param<Q extends Quantity> implements java.io.Serializable {
 
+	/**
+	*  The resource bundle for this package.
+	**/
+	static final ResourceBundle RESOURCES =
+				ResourceBundle.getBundle("jahuwaldt.js.ParamTools.ParamToolsResources", java.util.Locale.getDefault());
+	
 	/**
 	*  The value of this parameter.
 	**/
@@ -225,7 +232,8 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 	public void setUnit( Unit<Q> newUnits ) throws ConversionException {
 		//	Make sure the new units are compatible with the old units.
 		if ( !_theValue.getUnit().isCompatible( newUnits ) )
-			throw new ConversionException( "New units are inconsistant with the current units!" );
+			throw new ConversionException( RESOURCES.getString("incompatibleUnits").
+							replace("<NAME/>","new").replace("<TYPE/>","the old units") );
 		
 		double value = _theValue.getValue();
 		_theValue = Parameter.valueOf(value, newUnits);
@@ -264,8 +272,9 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 		// Make sure none of the units are blank.
 		for ( int i = 0; i < newUnitArr.length; ++i ) {
 			if ( newUnitArr[i] == null ) {
-				throw new IllegalArgumentException( "Param(" + getLabel() + ") setAvailUnits newUnitArr["
-								+ i + "] is null!" );
+				String idStr = "Param(" + getLabel() + ").setAvailUnits newUnitArr[" + i + "]";
+				throw new IllegalArgumentException( 
+								RESOURCES.getString("paramNullErr").replace("<NAME/>",idStr) );
 			}
 		}
 		
@@ -274,8 +283,10 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 		Unit<Q> testUnit = _theValue.getUnit();
 		for ( int i = 1; i < newUnitArr.length; ++i ) {
 			if ( !testUnit.isCompatible( newUnitArr[i] ) ) {
-				throw new ConversionException( "Param(" + getLabel() + ") setAvailUnits newUnitArr["
-							+ i + "] inconsistant with other newUnitArr values!" );
+				String idStr = "Param(" + getLabel() + ").setAvailUnits newUnitArr[" + i + "]";
+				throw new ConversionException( RESOURCES.getString("incompatibleUnits").
+							replace("<NAME/>",idStr).
+							replace("<TYPE/>","other newUnitArr values") );
 			}
 		}
 		
