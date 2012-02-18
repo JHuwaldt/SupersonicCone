@@ -26,7 +26,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 2, 2004
-*  @version  July 25, 2011
+*  @version  February 18, 2012
 **/
 public class PT_PMethod extends AbstractParamMethod<Dimensionless> implements SharedData {
 	
@@ -35,11 +35,13 @@ public class PT_PMethod extends AbstractParamMethod<Dimensionless> implements Sh
 	*
 	*  @param   Mach    Label for the "free-stream Mach number" parameter.
 	*  @param   thetaS  Label for the "shock angle" parameter.
+	*  @param   gamma   Label fro the "ratio of specific heats" parameter.
 	**/
-	public PT_PMethod(String Mach, String thetaS) {
-		_inputLabels = new String[2];
+	public PT_PMethod(String Mach, String thetaS, String gamma) {
+		_inputLabels = new String[3];
 		_inputLabels[0] = Mach;
 		_inputLabels[1] = thetaS;
+		_inputLabels[2] = gamma;
 	}
 	
 	
@@ -54,7 +56,9 @@ public class PT_PMethod extends AbstractParamMethod<Dimensionless> implements Sh
 	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
 		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
 		double thetaS = inputs[1].doubleValue(Angle.UNIT);
+		double gamma = inputs[2].getValue();
 		
+		conicalShock.setGamma(gamma);
 		double result = conicalShock.conePT_P(Mach, thetaS);
 		
 		return Parameter.valueOf(result, Dimensionless.UNIT);

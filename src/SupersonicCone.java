@@ -1,6 +1,6 @@
 /**
 *  SupersonicCone  -- A Java application that calculates flow properties for a cone in supersonic flow.
-*  Copyright (C) 2004-2011, Joseph A. Huwaldt
+*  Copyright (C) 2004-2012, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -61,6 +61,7 @@ import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
 
 import jahuwaldt.util.BrowserHelp;
+import jahuwaldt.util.GeneralFormat;
 import jahuwaldt.js.ParamTools.*;
 
 
@@ -71,14 +72,11 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version July 25, 2011
+*  @version February 18, 2012
 **/
 public class SupersonicCone extends MDIApplication implements SharedData {
 	private static final short	WIN_WIDTH = 680;				//	Application frame width & height.
-	private static final short	WIN_HEIGHT = 480;
-	
-	//  The ratio of specific heats of the gas.
-	private static final float kGamma = 1.4F;
+	private static final short	WIN_HEIGHT = 550;
 	
 	//  A count of how many windows have been opened.
 	private static int _windowCount = 0;
@@ -386,9 +384,6 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			JMenuBar menuBar = createMenuBar(true);
 			setJMenuBar(menuBar);
 	    
-			//  Set the ratio of specific heats for the gas we are using.
-			SharedData.conicalShock.setGamma(kGamma);
-			
 			//	Create parameter objects for each of this program's parameters.
 			initParams();
 			
@@ -415,6 +410,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			pLabels.add("Mach");
 			pLabels.add("thetaC");
 			pLabels.add("thetaS");
+			pLabels.add("gamma");
 			
 			//	Add the input parameters to be displayed to the window.
 			centerPanel.add(layoutOrderedParams(_pdb, pLabels, true), BorderLayout.NORTH);
@@ -562,6 +558,18 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		//	Create an object to contain the inputs we are using.
 			AutoParamInputs inputs = new AutoParamInputs();
 			inputs.theDatabase = _pdb;
+			inputs.numFormat = new GeneralFormat();
+			
+		//	Gamma number parameter
+			inputs.label = "gamma";
+			inputs.desc = "Ratio of specific heats.";
+			inputs.symbolURL = getResource("GammaLabelImg");
+			inputs.theUnits = Dimensionless.UNIT;
+			inputs.availUnits = null;
+			inputs.theMethod = null;
+			inputs.verifierMethod = new GammaVerifier();
+			AutoParam aParam = new AutoParam( inputs );
+			aParam.setValue(1.4);
 			
 		//	Mach number parameter
 			inputs.label = "Mach";
@@ -569,10 +577,9 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("MinfLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new MachMethod("thetaC", "thetaS");
+			inputs.theMethod = new MachMethod("thetaC", "thetaS", "gamma");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
-			//	Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
-			AutoParam aParam = new AutoParam( inputs );
+			aParam = new AutoParam( inputs );
 			
 		//  Cone half-angle paramter.
 			inputs.label = "thetaC";
@@ -580,7 +587,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("thetaCLabelImg");
 			inputs.theUnits = DEG;
 			inputs.availUnits = angularUnits;
-			inputs.theMethod = new ThetaCMethod("Mach", "thetaS");
+			inputs.theMethod = new ThetaCMethod("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
 			aParam = new AutoParam( inputs );
 			
@@ -590,7 +597,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("thetaSLabelImg");
 			inputs.theUnits = DEG;
 			inputs.availUnits = angularUnits;
-			inputs.theMethod = new ThetaSMethod("Mach", "thetaC");
+			inputs.theMethod = new ThetaSMethod("Mach", "thetaC", "gamma");
 			inputs.verifierMethod = (ParamVerifier)inputs.theMethod;
 			aParam = new AutoParam( inputs );
 			
@@ -600,7 +607,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("TT_TLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new TT_TMethod("Mach", "thetaS");
+			inputs.theMethod = new TT_TMethod("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -610,7 +617,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("PT_PLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new PT_PMethod("Mach", "thetaS");
+			inputs.theMethod = new PT_PMethod("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -620,7 +627,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("rhoT_rhoLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new RhoT_RhoMethod("Mach", "thetaS");
+			inputs.theMethod = new RhoT_RhoMethod("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -631,7 +638,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("Tc_TinfLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new Tc_T0Method("Mach", "thetaS");
+			inputs.theMethod = new Tc_T0Method("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -642,7 +649,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("Pc_PinfLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new Pc_P0Method("Mach", "thetaS");
+			inputs.theMethod = new Pc_P0Method("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -653,7 +660,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("rhoC_rhoinfLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new Rhoc_Rho0Method("Mach", "thetaS");
+			inputs.theMethod = new Rhoc_Rho0Method("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			
@@ -663,7 +670,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 			inputs.symbolURL = getResource("McLabelImg");
 			inputs.theUnits = Dimensionless.UNIT;
 			inputs.availUnits = null;
-			inputs.theMethod = new McMethod("Mach", "thetaS");
+			inputs.theMethod = new McMethod("Mach", "thetaS", "gamma");
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
 			

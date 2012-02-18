@@ -29,7 +29,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  July 25, 2011
+*  @version  February 18, 2012
 **/
 public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedData, ParamVerifier {
 	
@@ -38,11 +38,13 @@ public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedDa
 	*
 	*  @param   Mach  Label for the "free-stream Mach number" parameter.
 	*  @param   thetaC  Label for the "cone half-angle" parameter.
+	*  @param   gamma   Label fro the "ratio of specific heats" parameter.
 	**/
-	public ThetaSMethod(String Mach, String thetaC) {
-		_inputLabels = new String[2];
+	public ThetaSMethod(String Mach, String thetaC, String gamma) {
+		_inputLabels = new String[3];
 		_inputLabels[0] = Mach;
 		_inputLabels[1] = thetaC;
+		_inputLabels[2] = gamma;
 	}
 	
 	
@@ -57,7 +59,9 @@ public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedDa
 	public Parameter<Angle> calc(Parameter[] inputs) throws Exception {
 		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
 		double thetaC = inputs[1].doubleValue(Angle.UNIT);
+		double gamma = inputs[2].getValue();
 		
+		conicalShock.setGamma(gamma);
 		double thetaS = conicalShock.shockAngle(Mach, thetaC, conicalShock.kWeak);
 		
 		return Parameter.valueOf(thetaS, Angle.UNIT);
