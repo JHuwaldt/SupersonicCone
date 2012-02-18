@@ -1,7 +1,7 @@
 /*
 *   ConicalShock -- Class that comptues the properties of a semi-infinite cone in supersonic flow.
 *   
-*   Copyright (C) 2004-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2004-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -43,7 +43,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version November 13, 2011
+*  @version February 18, 2012
 **/
 public class ConicalShock {
 
@@ -151,10 +151,12 @@ public class ConicalShock {
 	*  calculation of the conical shock properties.  Use 1.4 for air.
 	**/
 	public void setGamma(double gamma) {
-		gam = gamma;
+		if (Math.abs(gam - gamma) > MathTools.EPS) {
+			//	Value changed, so clear stored values to force re-calculation.
+			oldM1 = Double.NaN;
+		}
 		
-		//  Clear stored values to force re-calculation.
-		oldM1=Double.NaN;
+		gam = gamma;
 	}
 	
 	/**
