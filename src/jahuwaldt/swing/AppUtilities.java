@@ -25,6 +25,7 @@ import java.io.FilenameFilter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
 import javax.swing.*;
+
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -37,7 +38,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  July 17, 2011
+*  @version  October 2, 2011
 **/
 public class AppUtilities {
 
@@ -764,9 +765,9 @@ public class AppUtilities {
 	*          no tool tip is shown.
 	*  @return A List containing all the buttons built up from the description supplied.
 	**/
-	public static List buildButtonList( ImageObserver parent, String[][] defs ) {
+	public static List<JButton> buildButtonList( ImageObserver parent, String[][] defs ) {
 		// Create a group for these buttons so that they toggle.
-		List bList = new ArrayList();
+		ArrayList<JButton> bList = new ArrayList<JButton>();
 
 		// Create buttons.
 		int numBtns = defs.length;
