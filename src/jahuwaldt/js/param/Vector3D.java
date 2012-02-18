@@ -2,7 +2,7 @@
 *   Vector3D -- A three element vector of Parameter objects that may represent
 *               a cartesian coordinate.
 *
-*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -46,7 +46,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version August 11, 2011
+*  @version February 2, 2012
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -230,8 +230,6 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	public static <Q extends Quantity> Vector3D<Q> valueOf(Vector<Parameter<Q>> vector) {
 		if (vector instanceof Vector3D)
 			return (Vector3D)vector;
-		if (vector instanceof AbstractParamVector)
-			return ((AbstractParamVector)vector).toVector3D();
 			
 		if (vector.getDimension() != 3)
 			throw new DimensionException( RESOURCES.getString("v3dBadDimErr") );
