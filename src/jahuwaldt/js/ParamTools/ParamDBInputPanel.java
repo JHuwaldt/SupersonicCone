@@ -1,7 +1,7 @@
 /*
 *   ParamDBInputPanel - Panel that neatly displays ParamInput boxes.
 *
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -29,7 +29,6 @@ import java.util.Iterator;
 import java.util.ResourceBundle;
 import java.net.MalformedURLException;
 
-import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.swing.undo.ExtendedUndoManager;
 
 
@@ -40,9 +39,11 @@ import jahuwaldt.swing.undo.ExtendedUndoManager;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version August 11, 2011
+*  @version May 27, 2012
 **/
 public class ParamDBInputPanel extends JPanel {
+
+	private static final long serialVersionUID = 3988173152776697237L;
 
 	/**
 	*  Construct a new parameter database input panel.
@@ -68,7 +69,7 @@ public class ParamDBInputPanel extends JPanel {
 		
 		//	If we don't have parameter labels indicating order, get an iterator that
 		//	will deliver parameters in an arbitrary order.
-		Iterator<Param> iterator = null;
+		Iterator<Param<?>> iterator = null;
 		if (pLabels == null) 
 			iterator = pdb.iterator();
 
@@ -80,14 +81,14 @@ public class ParamDBInputPanel extends JPanel {
 			constraints.anchor = GridBagConstraints.CENTER;	//	Justification in cell
 			
 			//	Get the next element from database.
-			AutoParam theParam = null;
+			AutoParam<?> theParam = null;
 			String label = null;
 			if (pLabels != null) {
 				label = pLabels.get(i);
-				theParam = (AutoParam)pdb.get(label);
+				theParam = (AutoParam<?>)pdb.get(label);
 				
 			} else {
-				theParam = (AutoParam)iterator.next();
+				theParam = (AutoParam<?>)iterator.next();
 				label = theParam.getLabel();
 			}
 			
@@ -96,6 +97,7 @@ public class ParamDBInputPanel extends JPanel {
 							+ " " + resBundle.getString("paramNotFoundMsg2"));
 				
 			//	Create text field for inputing this parameter's value.
+			@SuppressWarnings({ "unchecked", "rawtypes" })
 			AutoParamInput thePI = new AutoParamInput( theParam );
 			if (undo != null)	thePI.addUndoableEditListener(undo);
 			gridbag.setConstraints(thePI, constraints);
@@ -114,7 +116,7 @@ public class ParamDBInputPanel extends JPanel {
 	*  Fills in the GridBagConstraints record for a given component
 	*  with input items.
 	*
-	*  @param  gx,gy  Grid (cell) indicies for this compenent in the x and y dir
+	*  @param  gx,gy  Grid (cell) indices for this component in the x and y dir
 	*                 (1,3 == 2nd column, 4th row).
 	*  @param  gw,gh  The number of cells this component spans.
 	*  @param  wx,wy  Proportional width/height of this grid cell compared to others.

@@ -1,7 +1,7 @@
 /*
 *   AutoParamInputs - A container of all the possible inputs to an AutoParam object.
 *
-*   Copyright (C) 2000-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 3, 2000
-*  @version April 25, 2009
+*  @version May 27, 2012
 **/
 public class AutoParamInputs<Q extends Quantity> {
 
@@ -76,14 +76,14 @@ public class AutoParamInputs<Q extends Quantity> {
 	*  Reference to a ParamMethod object to calculate this
 	*  parameter with.
 	**/
-	public ParamMethod theMethod;
+	public ParamMethod<Q> theMethod;
 	
 	/**
 	*  An array of ParamMethod objects that can be used
 	*  to calculate this parameter.  If a method list
 	*  is supplied, "theMethod" is ignored.
 	**/
-	public ParamMethod[] methodLst;
+	public ParamMethod<Q>[] methodLst;
 	
 	/**
 	*  The ParamVerifier object to use to verify the validity

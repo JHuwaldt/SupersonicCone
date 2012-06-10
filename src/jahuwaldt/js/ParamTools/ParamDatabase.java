@@ -1,7 +1,7 @@
 /*
 *   ParamDatabase - A database or collection of Param objects.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,6 +22,7 @@
 package jahuwaldt.js.ParamTools;
 
 import java.util.*;
+import java.io.PrintStream;
 import java.io.Serializable;
 import java.io.IOException;
 
@@ -39,14 +40,15 @@ import java.io.IOException;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt	Date:	January 10, 1998
-*  @version  April 24, 2009
+*  @version  May 28, 2012
 **/
-public class ParamDatabase implements Iterable<Param>, Serializable {
+public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 
+	private static final long serialVersionUID = -194866493580603428L;
 	/**
 	*  The database is in a Hashtable.
 	**/
-	private transient HashMap<String,Param> theDB = new HashMap();
+	private transient HashMap<String,Param<?>> theDB = new HashMap<String,Param<?>>();
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -92,7 +94,7 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 	*           defined in the database.
 	*  @see     ParamDatabase#put
 	**/
-	public Param get( String label ) {
+	public Param<?> get( String label ) {
 		return theDB.get( label );
 	}
 
@@ -108,7 +110,7 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 	*              is equal to null.
 	*  @see        ParamDatabase#get
 	**/
-	public Param put( String label, Param value ) {
+	public Param<?> put( String label, Param<?> value ) {
 		return theDB.put( label, value );
 	}
 
@@ -127,7 +129,7 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 	*  @param   label  The label that needs to be removed
 	*  @return  The value of label, or null if the label was not found.
 	**/
-	public Param remove( String label ) {
+	public Param<?> remove( String label ) {
 		return theDB.remove( label );
 	}
 
@@ -141,7 +143,7 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 	/**
 	*  Returns an iteration of the elements.
 	**/
-	public Iterator<Param> iterator() {
+	public Iterator<Param<?>> iterator() {
 		return theDB.values().iterator();
 	}
 
@@ -154,6 +156,17 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 		return theDB.toString();
 	}
 
+	/**
+	*  Method that lists out the contents of this database
+	*  to a print stream; one parameter per line.
+	**/
+	public void list(PrintStream out) {
+		for (Iterator<Param<?>> i = iterator(); i.hasNext(); ) {
+			Param<?> aParam = i.next();
+			out.println(aParam.toString());
+		}
+	}
+	
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -170,7 +183,7 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 		out.writeInt( size );
 
 		// Now loop over all the methods and write out each one.
-		for (Param theParam : this) {
+		for (Param<?> theParam : this) {
 			out.writeObject( theParam );
 		}
 
@@ -187,14 +200,14 @@ public class ParamDatabase implements Iterable<Param>, Serializable {
 		in.defaultReadObject();
 
 		// Create a new database.
-		theDB = new HashMap();
+		theDB = new HashMap<String, Param<?>>();
 		
 		// Read in the number of methods in the file.
 		int size = in.readInt();
 
 		// Loop over each method and read it in.
 		for ( int i = 0; i < size; ++i ) {
-			Param theParam = (Param)in.readObject();
+			Param<?> theParam = (Param<?>)in.readObject();
 			
 			// Add the new method to the method list.
 			theDB.put( theParam.getLabel(), theParam );

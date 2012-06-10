@@ -24,8 +24,6 @@ package jahuwaldt.js.ParamTools;
 import java.io.*;
 import java.net.URL;
 import java.util.*;
-import java.text.ParseException;
-
 import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
 import javax.measure.quantity.Quantity;
@@ -45,15 +43,17 @@ import jahuwaldt.js.param.Parameter;
 *       the the ParamDatabase to link up with each other.  After this,
 *       parameters will automatically maintain the links between
 *       themselves as values are passed to them (usually with
-*       an AutoParamInput textbox).
+*       an AutoParamInput text box).
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version August 11, 2011
+*  @version May 27, 2012
 *  @see ParamDatabase
 **/
 public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observer {
+
+	private static final long serialVersionUID = -815556801585633830L;
 
 	/**
 	*  Debugging flag for this class.
@@ -76,7 +76,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	/**
 	*  Ref. to the current method for calc this param.
 	**/
-	private ParamMethod _currMethod = null;
+	private ParamMethod<Q> _currMethod = null;
 
 	/**
 	* List of method input parameter label strings.
@@ -91,11 +91,12 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	/**
 	*  List of available methods for this parameter.
 	**/
-	protected transient ArrayList<ParamMethod> _availMethods = new ArrayList();
+	protected transient ArrayList<ParamMethod<Q>> _availMethods = new ArrayList<ParamMethod<Q>>();
 
 	/**
 	*  Array of input values used by updateValue() only.
 	**/
+	@SuppressWarnings("rawtypes")
 	private transient Parameter[] _inputValues = null;
 
 	//-----------------------------------------------------------------------------
@@ -105,14 +106,14 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*
 	*  @param  label      The label to be attached to this object.
 	*  @param  theUnits   The units associated with this parameter.
-	*  @param  theMethod  Handle to a ParamMethod object to calculate this
+	*  @param  theMethod  Reference to a ParamMethod object to calculate this
 	*                     parameter with.
 	*  @param  theDatabase  The parameter database this parameter should
 	*                       use to lookup other parameters.
 	*  @exception  IllegalArgumentException  Thrown if one of the input
 	*              parameters is blank.
 	**/
-	public AutoParam( String label, Unit<Q> theUnits, ParamMethod theMethod,
+	public AutoParam( String label, Unit<Q> theUnits, ParamMethod<Q> theMethod,
 								ParamDatabase theDatabase ) throws IllegalArgumentException {
 		super( label, theUnits );
 
@@ -140,7 +141,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*              parameters is blank.
 	**/
 	public AutoParam( String label, URL symbolURL, Unit<Q> theUnits,
-								ParamMethod theMethod, ParamDatabase theDatabase )
+								ParamMethod<Q> theMethod, ParamDatabase theDatabase )
 								throws IllegalArgumentException {
 		super( label, symbolURL, theUnits );
 
@@ -166,14 +167,14 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  @exception  IllegalArgumentException  Thrown if one of the input
 	*              parameters is blank.
 	**/
-	public AutoParam( String label, URL symbolURL, Unit<Q> theUnits, ParamMethod[] methodLst,
+	public AutoParam( String label, URL symbolURL, Unit<Q> theUnits, ParamMethod<Q>[] methodLst,
 							ParamDatabase theDatabase ) throws IllegalArgumentException {
 		super( label, symbolURL, theUnits );
 
 		if (methodLst != null) {
 			int length = methodLst.length;
 			for (int i=0; i < length; ++i) {
-				ParamMethod theMethod = methodLst[i];
+				ParamMethod<Q> theMethod = methodLst[i];
 			
 				if ( theMethod != null ) {
 					//	Have the input parameter strings been entered properly?
@@ -205,7 +206,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 		if (inputs.methodLst != null) {
 			int length = inputs.methodLst.length;
 			for (int i=0; i < length; ++i) {
-				ParamMethod theMethod = inputs.methodLst[i];
+				ParamMethod<Q> theMethod = inputs.methodLst[i];
 			
 				if ( theMethod != null ) {
 					//	Have the input parameter strings been entered properly?
@@ -237,11 +238,11 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	/**
 	*  Checks that the input method and strings of parameters exist.
 	*
-	*  @param  theMethod  Handle to a ParamMethod object to calculate this
+	*  @param  theMethod  Reference to a ParamMethod object to calculate this
 	*                     parameter with.
 	*  @exception  IllegalArgumentException  Thrown if inputArr contains a null string.
 	**/
-	private void checkInputs( ParamMethod theMethod ) throws IllegalArgumentException {
+	private void checkInputs( ParamMethod<Q> theMethod ) throws IllegalArgumentException {
 		int length = theMethod.getNumInputs();
 		
 		for ( int i = 0; i < length; ++i ) {
@@ -267,11 +268,11 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	public static void linkAllParams( ParamDatabase theDatabase ) throws ParamException {
 		
 		//	Loop over the elements in the database.
-		for (Param theParam : theDatabase) {
+		for (Param<?> theParam : theDatabase) {
 		
 			if (theParam instanceof AutoParam) {
 				//	Get the next element from database.
-				AutoParam autoParam = (AutoParam) theParam;
+				AutoParam<?> autoParam = (AutoParam<?>)theParam;
 				
 				//	Check this parameter's methods for valid input parameters.
 				autoParam.checkMethods();
@@ -293,11 +294,11 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	public static void clearAllParams( ParamDatabase theDatabase ) {
 		
 		//	Loop over the elements in the database.
-		for (Param theParam : theDatabase) {
+		for (Param<?> theParam : theDatabase) {
 		
 			if (theParam instanceof AutoParam) {
 				//	Get the next element from database.
-				AutoParam autoParam = (AutoParam)theParam;
+				AutoParam<?> autoParam = (AutoParam<?>)theParam;
 				
 				//	Make the parameter undefined.
 				if ( autoParam.isDefined() ) {
@@ -392,7 +393,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  @param  newMethod  The ParamMethod to be added to the list of available methods.
 	*  @exception  IllegalArgumentException  Thrown if inputArr contains a null string.
 	**/
-	public void addMethod( ParamMethod newMethod ) throws IllegalArgumentException {
+	public void addMethod( ParamMethod<Q> newMethod ) throws IllegalArgumentException {
 	
 		if ( newMethod != null ) {
 			//	Have the input parameter strings been entered properly?
@@ -433,7 +434,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			boolean goodMethod = true;
 			
 			for (String input : _currInputs) {
-				Param theParam = _pdb.get( input );
+				Param<?> theParam = _pdb.get( input );
 				if ( theParam == null || !theParam.isDefined() ) {
 					goodMethod = false;
 					break;
@@ -460,14 +461,14 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 				boolean goodMethod = true;
 				
 				for (String input : mInputs) {
-					Param theParam = _pdb.get( input );
+					Param<?> theParam = _pdb.get( input );
 					if ( theParam == null || ! theParam.isDefined() ) {
 						goodMethod = false;
 						break;
 					}
 				}
 				
-				ParamMethod newMethod = _availMethods.get(j);
+				ParamMethod<Q> newMethod = _availMethods.get(j);
 				if ( goodMethod == true && newMethod.validInputs(_pdb, mInputs)) {
 					// A good working method was found!
 					
@@ -493,13 +494,14 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  Checks to see if the necessary input parameters are defined.  If they are
 	*  this parameter's value is updated with those input values.
 	**/
+	@SuppressWarnings("unchecked")
 	void updateValue() {
 	
 		if ( isManuallyInput() )	return;
 		
 		//	Check to see if we can update this parameter.
 		if ( isAvailable() ) {
-			Parameter value;
+			Parameter<?> value;
 			int length = _currInputs.length;
 			
 			//	Allocate space for input values if needed.
@@ -510,7 +512,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			for ( int i = 0; i < length; ++i ) {
 			
 				//	Get the correct parameter from the database.
-				Param theParam = _pdb.get( _currInputs[i] );
+				Param<?> theParam = _pdb.get( _currInputs[i] );
 				
 				//	Get parameter's current value.
 				value = theParam.get();
@@ -524,18 +526,18 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 				value = _currMethod.calc( _inputValues );
 				
 			} catch (Exception e) {
-				// An error occured while trying to calculate this parameter.
+				// An error occurred while trying to calculate this parameter.
 				// Inform the object calling this one of the problem.
 				makeUndefined();
 				makeAuto();
 				throw new IllegalArgumentException(getLabel(), e);
 			}
 
-			Parameter old_value = this.get();
+			Parameter<Q> old_value = this.get();
 			if ( !old_value.equals(value) ) {
 				
 				//	Save off the new value of this parameter and update children.
-				this.set( value );
+				this.set( (Parameter<Q>)value );
 					
 				//	Tell objects dependent on this one that they need to update themselves.
 				updateChildren();
@@ -610,7 +612,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			//	Add/Break links to current method input parameters.
 			//	Add/Remove this object from the child lists of all the input parameters.
 			for (String input : _currInputs) {
-				AutoParam theParam = (AutoParam)_pdb.get( input );
+				AutoParam<?> theParam = (AutoParam<?>)_pdb.get( input );
 				if (add)
 					theParam.addObserver( this );
 				else
@@ -623,21 +625,21 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			
 			//	Count up the number of parameters in all the input methods.
 			String[] mInputs;
-			for (ParamMethod method : _availMethods) {
+			for (ParamMethod<Q> method : _availMethods) {
 				mInputs = method.getAllLabels();
 				numParamsTot += mInputs.length;
 			}
 			
 			//	Allocate memory for used parameter (parent) array.
-			AutoParam[] inputPArr = new AutoParam [ numParamsTot ];	//	Array of pointers to parents that have been linked to.
-			for (ParamMethod method : _availMethods) {
+			AutoParam<?>[] inputPArr = new AutoParam [ numParamsTot ];	//	Array of pointers to parents that have been linked to.
+			for (ParamMethod<Q> method : _availMethods) {
 
 				//	Retrieve method input parameter information.
 				mInputs = method.getAllLabels();
 				
 				//	Add/Remove this object as a child to (dependent on) all this method's input parameters
 				for (String input : mInputs) {
-					AutoParam theParam = (AutoParam)_pdb.get( input );
+					AutoParam<?> theParam = (AutoParam<?>)_pdb.get( input );
 					
 					//	Make sure that we don't link/unlink to the same parent twice.
 					//	Search through all the parents already linked to/unlinked from.
@@ -671,7 +673,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	private void checkMethods() throws ParamException {
 		
 		//	Loop over all the methods used by this parameter.
-		for (ParamMethod method : _availMethods) {
+		for (ParamMethod<Q> method : _availMethods) {
 			String[] mInputs = method.getAllLabels();
 			
 			//	Loop over all the inputs to this method.
@@ -679,7 +681,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			if (mInputs != null)	numInputs = mInputs.length;
 			for (int i=0; i < numInputs; ++i) {
 				String input = mInputs[i];
-				Param methodParam = _pdb.get(input);
+				Param<?> methodParam = _pdb.get(input);
 				if (methodParam == null) {
 					String methodName = method.getClass().getName();
 					throw new ParamException( RESOURCES.getString("inputParamNotFound").
@@ -728,7 +730,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  @param  arg  The object that this one depends on that has changed.
 	**/
 	public void update( Observable o, Object arg ) {
-		AutoParam parentParam = (AutoParam) arg;
+		AutoParam<?> parentParam = (AutoParam<?>) arg;
 		
 		if ( DEBUG ) 
 			System.out.println( "*\tUpdating " + this.getLabel() + " from " + parentParam.getLabel() );
@@ -779,7 +781,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 
 		// Now loop over all the methods and write out each one.
 		for (int i=0; i < size; ++i) {
-			ParamMethod method = _availMethods.get(i);
+			ParamMethod<Q> method = _availMethods.get(i);
 			out.writeObject( method );
 		}
 
@@ -794,15 +796,16 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 		// Call the default read object method.
 		in.defaultReadObject();
 
-		// Re-create the available memthods list object.
-		_availMethods = new ArrayList();
+		// Re-create the available methods list object.
+		_availMethods = new ArrayList<ParamMethod<Q>>();
 		
 		// Read in the number of methods in the file.
 		int size = in.readInt();
 
 		// Loop over each method and read it in.
 		for ( int i = 0; i < size; ++i ) {
-			ParamMethod method = (ParamMethod) in.readObject();
+			@SuppressWarnings("unchecked")
+			ParamMethod<Q> method = (ParamMethod<Q>) in.readObject();
 			
 			// Add the new method to the method list.
 			_availMethods.add( method );

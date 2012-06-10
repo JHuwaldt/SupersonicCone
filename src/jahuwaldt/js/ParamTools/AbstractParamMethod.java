@@ -1,7 +1,7 @@
 /*
 *   AbstractParamMethod - A partial implementation of an object that contains a method used to calculate an AutoParam.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,8 +23,6 @@ package jahuwaldt.js.ParamTools;
 
 import javax.measure.quantity.Quantity;
 
-import jahuwaldt.js.param.Parameter;
-
 
 /**
 *  <p>  The base class for various parameter method objects which contain a 
@@ -35,10 +33,11 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date: February 1, 1998
-*  @version  April 27, 2009
+*  @version  May 27, 2012
 **/
 public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMethod<Q>, java.io.Serializable {
 
+	private static final long serialVersionUID = -8376041720168366632L;
 	/**
 	*  Array to hold labels of input parameters.  Subclasses must
 	*  create and fill in this array.

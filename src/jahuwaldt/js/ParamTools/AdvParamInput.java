@@ -1,7 +1,7 @@
 /*
 *   AdvParamInput - Object used for entering AdvParam values using a text field.
 *
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -50,10 +50,11 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 14, 1999
-*  @version August 11, 2011
+*  @version May 27, 2012
 **/
 public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 
+	private static final long serialVersionUID = 5290575010422455062L;
 	/**
 	*  Panel for special controls at bottom of this panel.
 	**/
@@ -72,7 +73,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 	*  @throws MalformedURLException if either the path to the symbol or help icon image
 	*          files could not be combined with the application location and turned into a URL.
 	**/
-	public AdvParamInput( AdvParam param ) throws MalformedURLException {
+	public AdvParamInput( AdvParam<Q> param ) throws MalformedURLException {
 		super(new BorderLayout());
 		
 		_theParam = param;
@@ -123,14 +124,14 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 			unitList.setToolTipText( RESOURCES.getString("availUnitsToolTip") );
 			
 			//	Select the current units.
-			Unit currentUnit = param.getUnit();
+			Unit<Q> currentUnit = param.getUnit();
 			unitList.setSelectedItem( currentUnit );
 			add( unitList, BorderLayout.EAST );
 			
 		} else {
 			//	Only 1 unit available.
 			String unitStr = " ";
-			Unit theUnits = param.getUnit();
+			Unit<Q> theUnits = param.getUnit();
 			if ( theUnits != null ) {
 				unitStr += theUnits.toString();
 			}
@@ -186,11 +187,12 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 				_theParam.setValue( dValue );
 				
 				//	Verify that the parameter the user has input is valid.
-				ParamVerifier verifier = ((AdvParam)_theParam).getVerifier();
+				ParamVerifier verifier = ((AdvParam<Q>)_theParam).getVerifier();
 				if ( verifier != null ) {
-					Parameter prevValue = _theParam.get();
+					Parameter<Q> prevValue = _theParam.get();
 					Component root = SwingUtilities.getRoot((Component)this);
-					Parameter value = verifier.check( root, prevValue );
+					@SuppressWarnings("unchecked")
+					Parameter<Q> value = (Parameter<Q>) verifier.check( root, prevValue );
 					
 					//	Call parameter verification method.
 					if ( !prevValue.equals(value) ) {
@@ -213,7 +215,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 		public  void actionPerformed( ActionEvent evt ) {
 			
 			//	Extract the help information from the parameter.
-			HelpSystem help = ((AdvParam)_theParam).getHelpSystem();
+			HelpSystem help = ((AdvParam<Q>)_theParam).getHelpSystem();
 			
 			//	Show the help information for this parameter.
 			if ( help != null )

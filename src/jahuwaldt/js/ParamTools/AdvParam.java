@@ -1,7 +1,7 @@
 /*
 *   AdvParam - Advanced Param object that includes some additional information.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,9 +22,6 @@
 package jahuwaldt.js.ParamTools;
 
 import java.net.URL;
-import java.net.MalformedURLException;
-import javax.swing.Icon;
-
 import javax.measure.unit.Unit;
 import javax.measure.quantity.Quantity;
 
@@ -41,9 +38,11 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 12, 1999
-*  @version April 25, 2009
+*  @version May 27, 2012
 **/
 public class AdvParam<Q extends Quantity> extends Param<Q> {
+
+	private static final long serialVersionUID = -3013881648224017580L;
 
 	/**
 	*  An object containing a method for verifying the

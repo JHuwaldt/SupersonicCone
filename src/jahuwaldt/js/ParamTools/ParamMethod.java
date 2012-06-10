@@ -1,7 +1,7 @@
 /*
 *   ParamMethod - Interface for objects that contain a method used to calculate an AutoParam.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,17 +35,18 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date: February 1, 1998
-*  @version  April 27, 2009
+*  @version  May 27, 2012
 **/
 public interface ParamMethod<Q extends Quantity> {
 
 	/**
 	*  The user of this class should supply a routine that calculates
 	*  the parameter value with a given set of input values.  If
-	*  an exception occures that can't be handled in calc(), it may be
+	*  an exception occurs that can't be handled in calc(), it may be
 	*  thrown.  It will be intercepted and reported back to the user
 	*  by the {@link AutoParamInput} class.
 	**/
+	@SuppressWarnings("rawtypes")
 	public Parameter<Q> calc( Parameter[] inputs ) throws Exception;
 
 	/**

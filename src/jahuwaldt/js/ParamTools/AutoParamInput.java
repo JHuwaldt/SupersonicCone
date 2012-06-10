@@ -1,7 +1,7 @@
 /*
 *   AutoParamInput - Object used for entering AutoParam values using a text field.
 *
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -40,7 +40,6 @@ import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.event.UndoableEditListener;
 import javax.swing.event.UndoableEditEvent;
-import javax.measure.unit.Unit;
 import javax.measure.quantity.Quantity;
 
 
@@ -55,15 +54,17 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version August 11, 2011
+*  @version May 27, 2012
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
-	//	The manually input checkbox.
+	private static final long serialVersionUID = 6410350548798767148L;
+
+	//	The manually input check box.
 	private JCheckBox _manInputCB;
 	
 	//	A list of edit listeners.
-	private final List<UndoableEditListener> _editListeners = new ArrayList();
+	private final List<UndoableEditListener> _editListeners = new ArrayList<UndoableEditListener>();
 	
 	
 	/**
@@ -86,14 +87,14 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 		_theTField.addFocusListener( _tfFocusListener );
 		_theTField.addActionListener( _tfActionListener );
 
-		//	Add a checkbox item that indicates if the object is manually input.
+		//	Add a check box item that indicates if the object is manually input.
 		_manInputCB = new JCheckBox( RESOURCES.getString("manBtnText"), param.isManuallyInput() );
 		_manInputCB.addActionListener(new CheckboxListener());
 		_manInputCB.setFont( new Font( "SansSerif", Font.PLAIN, 9 ) );
 		_manInputCB.setToolTipText( RESOURCES.getString("manBtnToolTip") );
 		_bottomPanel.add( _manInputCB );
 		
-		// If the parameter can only be manually input, disable the manual input checkbox.
+		// If the parameter can only be manually input, disable the manual input check box.
 		if (param.isManualOnly())
 			_manInputCB.setEnabled(false);
 		
@@ -118,7 +119,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			
 			if ( s == null || s.equals( "" ) ) {
 				//	Make the parameter undefined, and manually input.
-				((AutoParam) _theParam).makeManuallyInput();
+				((AutoParam<Q>) _theParam).makeManuallyInput();
 				_theParam.makeUndefined();
 				return;
 			}
@@ -135,7 +136,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	*  @param  arg  The parameter that this one depends on that has changed.
 	**/
 	public void update( Observable o, Object arg ) {
-		AutoParam parentParam = (AutoParam) arg;
+		AutoParam<?> parentParam = (AutoParam<?>) arg;
 		
 		// Change the text display.
 		resetText();
@@ -176,7 +177,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
 		public  void actionPerformed( ActionEvent evt ) {
 			JCheckBox theCB = (JCheckBox)evt.getSource();
-			AutoParam theAutoParam = (AutoParam)_theParam;
+			AutoParam<Q> theAutoParam = (AutoParam<Q>)_theParam;
 			
 			// Record the effect for undo/redo.
 			UndoableEdit edit = new AutoParamEdit(theAutoParam, theAutoParam.getValue(), theCB.isSelected(),
@@ -231,7 +232,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 		//	Has the value been changed by the user (manually input)?
 		if ( !Double.isNaN( newValue ) && newValue != prevValue ) {
 			//	A new value was input.
-			AutoParam theAutoParam = (AutoParam)_theParam;
+			AutoParam<Q> theAutoParam = (AutoParam<Q>)_theParam;
 			
 			try {
 				// Record the effect for undo/redo.
@@ -265,14 +266,15 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	/**
 	*  Class used to record the changes made to the AutoParamInput state.
 	**/
+	@SuppressWarnings("serial")
 	private class AutoParamEdit extends AbstractUndoableEdit {
 		
-		private AutoParam _theParam;
+		private AutoParam<Q> _theParam;
 		private double _origValue, _newValue;
 		private String _presName;
 		private boolean _wasManuallyInput, _newManualInputFlag;
 		
-		public AutoParamEdit(AutoParam theParam, double newValue, boolean newManualInputFlag, String presentationName) {
+		public AutoParamEdit(AutoParam<Q> theParam, double newValue, boolean newManualInputFlag, String presentationName) {
 			_theParam = theParam;
 			_origValue = theParam.getValue();
 			_newValue = newValue;

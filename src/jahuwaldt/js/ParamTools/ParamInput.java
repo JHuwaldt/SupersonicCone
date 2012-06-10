@@ -1,7 +1,7 @@
 /*
 *   ParamInput - Panel used for entering Param values using a text field.
 *
-*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,7 +22,6 @@
 package jahuwaldt.js.ParamTools;
 
 import java.util.ResourceBundle;
-import java.awt.Component;
 import java.awt.Insets;
 import java.awt.Font;
 import java.awt.LayoutManager;
@@ -54,9 +53,11 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version August 11, 2011
+*  @version May 27, 2012
 **/
 public class ParamInput<Q extends Quantity> extends JPanel {
+
+	private static final long serialVersionUID = 3835734949707038858L;
 
 	/**
 	*  The resource bundle for this package.
@@ -165,7 +166,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 		} else {
 			//	Only 1 unit available, display as static string.
 			String unitStr = " ";
-			Unit theUnits = param.getUnit();
+			Unit<Q> theUnits = param.getUnit();
 			if ( theUnits != null ) {
 				unitStr += theUnits.toString();
 			}
@@ -330,7 +331,8 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 		public void actionPerformed( ActionEvent evt ) {
 			
 			JComboBox unitList = (JComboBox)evt.getSource();
-			Unit selectedUnit = (Unit)unitList.getSelectedItem();
+			@SuppressWarnings("unchecked")
+			Unit<Q> selectedUnit = (Unit<Q>)unitList.getSelectedItem();
 			
 			if ( !selectedUnit.equals(_theParam.getUnit()) ) {
 			

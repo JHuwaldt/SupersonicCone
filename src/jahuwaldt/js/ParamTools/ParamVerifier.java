@@ -1,7 +1,7 @@
 /*
 *   ParamVerifier - Verifies that the value entered by a user in a parameter is valid.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -41,7 +41,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 30, 1998
-*  @version April 25, 2009
+*  @version May 27, 2012
 **/
 public interface ParamVerifier extends java.io.Serializable {
 
@@ -54,10 +54,10 @@ public interface ParamVerifier extends java.io.Serializable {
 	*  @return  If "value" is valid, it should be output unchanged.
 	*           If "value" is invalid or out of range, a valid value is output
 	*           or Double.NaN if nothing else.  If ParamInput (which calls
-	*           this routine) recieves a value of Double.NaN, it will clear
+	*           this routine) receives a value of Double.NaN, it will clear
 	*           the parameter.
 	**/
-	public Parameter check( Component root, Parameter value );
+	public Parameter<?> check( Component root, Parameter<?> value );
 
 }
 
