@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.2.0
-Date:  February 18, 2012
+Version:  1.2.1
+Date:  June 30, 2012
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -39,6 +39,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.2.1     30-JUN-2012
+Fixed a bug that prevented the user from entering a number that started with a decimal point.
+
 Version: 1.2.0    18-FEB-2012
 Modified to allow the user to input the specific heat ratio of the gas in question (gamma).
 
@@ -59,7 +62,7 @@ Version: 1.0.1    30-APR-2005
 Fixed a bug in the calculation of the static pressure ratio (Pc/Pinf).
 
 Version: 1.0.0    07-NOV-2004
-Original public reslease of the Supersonic Cone application.
+Original public release of the Supersonic Cone application.
 
 
 Legal Notice:
