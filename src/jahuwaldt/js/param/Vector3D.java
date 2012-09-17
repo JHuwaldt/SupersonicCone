@@ -1,6 +1,6 @@
 /*
 *   Vector3D -- A three element vector of Parameter objects that may represent
-*               a cartesian coordinate.
+*               a Cartesian coordinate.
 *
 *   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
@@ -41,14 +41,19 @@ import org.jscience.mathematics.vector.*;
 /**
 * <p> This class represents a 3 element {@link Vector vector} of Parameter
 *	elements sharing the same units.  In geometrical terms, this vector
-*   represents a set of 3 Cartisian coordinates.</p>
+*   represents a set of 3 Cartesian coordinates.</p>
 * 
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version February 2, 2012
+*  @version September 15, 2012
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -306965157071885706L;
 
 	/**
 	*  Constant used to identify the X coordinate in the vector.
@@ -161,7 +166,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	/**
 	*  Holds the unit of the coordinates.
 	**/
-	private Unit _unit;
+	private Unit<Q> _unit;
 	
 	
 	/**
@@ -175,7 +180,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* @return the vector having the specified values.
  	*/
 	public static <Q extends Quantity> Vector3D<Q> valueOf(double x, double y, double z, Unit<Q> unit) {
-		Vector3D V = Vector3D.newInstance(unit);
+		Vector3D<Q> V = Vector3D.newInstance(unit);
 		V._data = Float64Vector.valueOf(x, y, z);
 		
 		return V;
@@ -193,8 +198,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	*/
 	public static <Q extends Quantity> Vector3D<Q> valueOf(Parameter<Q> x, Parameter<Q> y, Parameter<Q> z) {
 		
-		Unit unit = x.getUnit();
-		Vector3D V = Vector3D.newInstance(unit);
+		Unit<Q> unit = x.getUnit();
+		Vector3D<Q> V = Vector3D.newInstance(unit);
 		V._data = Float64Vector.valueOf(x.getValue(), y.doubleValue(unit), z.doubleValue(unit));
 		
 		return V;
@@ -213,7 +218,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		if (vector.getDimension() != 3)
 			throw new DimensionException( RESOURCES.getString("v3dBadDimErr") );
 		
-		Vector3D V = Vector3D.newInstance(unit);
+		Vector3D<Q> V = Vector3D.newInstance(unit);
 		V._data = Float64Vector.valueOf(vector);
 		
 		return V;
@@ -229,12 +234,12 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	*/
 	public static <Q extends Quantity> Vector3D<Q> valueOf(Vector<Parameter<Q>> vector) {
 		if (vector instanceof Vector3D)
-			return (Vector3D)vector;
+			return (Vector3D<Q>)vector;
 			
 		if (vector.getDimension() != 3)
 			throw new DimensionException( RESOURCES.getString("v3dBadDimErr") );
 		
-		return Vector3D.valueOf((Parameter)vector.get(X), (Parameter)vector.get(Y), (Parameter)vector.get(Z));
+		return Vector3D.valueOf((Parameter<Q>)vector.get(X), (Parameter<Q>)vector.get(Y), (Parameter<Q>)vector.get(Z));
 	}
 
 	/**
@@ -243,6 +248,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	*  @param vector  The <code>Vector3D</code> object to be converted to a <code>Vector3D</code>.
 	*  @return The input object is simply returned.
 	**/
+    @Override
 	public Vector3D<Q> fromVector3D(Vector3D<Q> vector) {
 		return vector;
 	}
@@ -267,6 +273,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* @return the value of the Parameter at <code>i</code>.
 	* @throws IndexOutOfBoundsException <code>(i < 0) || (i >= dimension())</code>
 	*/
+    @Override
 	public double getValue(int i) {
 		return _data.getValue(i);
 	}
@@ -288,7 +295,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	*/
 	@Override
 	public Vector3D<Q> opposite() {
-		Vector3D V = Vector3D.newInstance(this._unit);
+		Vector3D<Q> V = Vector3D.newInstance(this._unit);
 		V._data = this._data.opposite();
 		return V;
 	}
@@ -351,7 +358,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		//	Convert input vector to a Float64Vector (with unit conversion if necessary).
 		Float64Vector thatData = toFloat64Vector(that, this._unit);
 		
-		Vector3D V = Vector3D.newInstance(this._unit);
+		Vector3D<Q> V = Vector3D.newInstance(this._unit);
 		V._data = this._data.minus(thatData);
 		
 		return V;
@@ -385,12 +392,13 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* @param  k the coefficient multiplier.
 	* @return <code>this · k</code>
 	*/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Vector3D times(Parameter k) {
 		
-		Parameter xdk = this.get(X).times(k);
+		Parameter<?> xdk = this.get(X).times(k);
 		
-		Vector3D V = Vector3D.newInstance(xdk.getUnit());
+		Vector3D<?> V = Vector3D.newInstance(xdk.getUnit());
 		V._data = this._data.times(k.getValue());
 
 		return V;
@@ -404,7 +412,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	*/
 	@Override
 	public Vector3D<Q> times(double k) {
-		Vector3D V = Vector3D.newInstance(this._unit);
+		Vector3D<Q> V = Vector3D.newInstance(this._unit);
 		V._data = _data.times(k);
 		return V;
 	}	
@@ -418,15 +426,17 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* @see <a href="http://en.wikipedia.org/wiki/Dot_product">
 	* 	Wikipedia: Dot Product</a>
 	*/
+	@SuppressWarnings("rawtypes")
 	@Override
 	public Parameter times(Vector that) {
 		
 		//	Convert input vector to a Float64Vector.
+		@SuppressWarnings("unchecked")
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
 		Float64 f = this._data.times(thatData);
 		Parameter xtk = this.get(X).times((Parameter)that.get(X));
-		Unit unit = xtk.getUnit();
+		Unit<?> unit = xtk.getUnit();
 		
 		return Parameter.valueOf(f.doubleValue(), unit);
 	}
@@ -438,13 +448,15 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* @return <code>this .* that</code>
 	* @throws DimensionException if <code>this.dimension() != that.dimension()</code>
 	*/
+	@SuppressWarnings("rawtypes")
 	public Vector3D timesEBE(Vector that) {
 		
 		//	Convert input vector to a Float64Vector.
+		@SuppressWarnings("unchecked")
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
 		Parameter xtk = this.get(X).times((Parameter)that.get(X));
-		Unit unit = xtk.getUnit();
+		Unit<?> unit = xtk.getUnit();
 		
 		//	Carry out the multiplication.
 		double x = this._data.getValue(X)*thatData.getValue(X);
@@ -461,6 +473,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* @param  divisor the divisor.
  	* @return <code>this / divisor</code>.
  	*/
+    @Override
 	public Vector3D<Q> divide(double divisor) {
 		return times(1./divisor);
 	}
@@ -474,13 +487,14 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* @see <a href="http://en.wikipedia.org/wiki/Cross_product">
 	*         Wikipedia: Cross Product</a>
 	*/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Vector3D cross(Vector that) {
 		
 		//	Convert input vector to a Float64Vector.
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
-		Parameter xtk = this.get(X).times((Parameter)that.get(X));
+		Parameter xtk = this.get(X).times((Parameter<?>)that.get(X));
 		Unit unit = xtk.getUnit();
 		
 		Vector3D V = Vector3D.newInstance(unit);
@@ -495,14 +509,15 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* @param  that the divisor.
  	* @return <code>this / that</code>.
  	*/
-	public Vector3D divide(Parameter that) {
-		return (Vector3D)times(that.inverse());
+	public Vector3D<?> divide(Parameter<?> that) {
+		return (Vector3D<?>)times(that.inverse());
 	}
 
 	/**
 	*  Returns this vector converted to a unit vector by dividing all the
 	*  vector's elements by the length ({@link #norm}) of this vector.
 	**/
+	@SuppressWarnings("unchecked")
 	public Vector3D<Dimensionless> toUnitVector() {
 		double magnitude = this.normValue();
 		if (this.getUnit().equals(Dimensionless.UNIT) && MathLib.abs(magnitude-1) < Parameter.epsValue(magnitude))
@@ -518,7 +533,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	* {@link javolution.context.AllocatorContext allocated} 
 	* by the calling thread (possibly on the stack).
 	*	
-	* @return an identical and independant copy of this vector.
+	* @return an identical and independent copy of this vector.
 	*/
 	@Override
 	public Vector3D<Q> copy() {
@@ -544,13 +559,14 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* @throws ConversionException if the current model does not allows for
  	* 		conversion to the specified unit.
  	*/
+	@SuppressWarnings("unchecked")
 	@Override
 	public <R extends Quantity> Vector3D<R> to(Unit<R> unit) {
 		if ((_unit == unit) || this._unit.equals(unit))
 			return (Vector3D<R>)this;
 		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
 		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
-			Vector3D result = Vector3D.copyOf(this);
+			Vector3D<R> result = (Vector3D<R>) Vector3D.copyOf(this);
 			result._unit = unit;
 			return result;
 		}
@@ -575,8 +591,10 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* 		does not have a public static field named "UNIT" holding the 
  	* 		standard unit for the quantity.
  	*/
+	@SuppressWarnings("unchecked")
 	@Override
 	public <T extends Quantity> Vector3D<T> asType(Class<T> type) throws ClassCastException {
+		@SuppressWarnings("unused")
 		Unit<T> u = _unit.asType(type);	//	If no exception is thrown, the cast is valid.
 		return (Vector3D<T>)this;
 	}
@@ -621,7 +639,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	*       |-b  a  0|      |c|
 	* </pre></p>
 	*
-	* <p> This is a more efficient convenience method equivelent to:<code>
+	* <p> This is a more efficient convenience method equivalent to:<code>
 	*		Vector3D.valueOf(a, b, c, Dimensionless.UNIT).toSkewSymmetric();
 	*</code></p>
 	*
@@ -647,13 +665,14 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* @return <code>true</code> if this vector is identical to that
  	* 		vector; <code>false</code> otherwise.
 	**/
+    @Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
 		if ((obj == null) || (obj.getClass() != this.getClass()))
 			return false;
 		
-		Vector3D that = (Vector3D)obj;
+		Vector3D<?> that = (Vector3D<?>)obj;
 		if(!this._data.equals(that._data))
 			return false;
 		if(!this._unit.equals(that._unit))
@@ -667,6 +686,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	* 
  	* @return the hash code value.
  	*/
+    @Override
 	public int hashCode() {
 		int hash = 7;
 		
@@ -686,13 +706,14 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	*  Convert a vector of Parameter objects to a Float64Vector stated in
 	*  the specified units.  If the units are null, no conversion occurs.
 	**/
-	private <Q extends Quantity> Float64Vector toFloat64Vector(Vector<Parameter<Q>> that, Unit unit) {
+	@SuppressWarnings("hiding")
+	private <Q extends Quantity> Float64Vector toFloat64Vector(Vector<Parameter<Q>> that, Unit<Q> unit) {
 		
 		//	Make sure input is a Vector3D instance.
 		if (!(that instanceof Coordinate3D))
 			throw new ClassCastException( RESOURCES.getString("notCoordinate3D") );
 		
-		Vector3D T = ((Coordinate3D)that).toVector3D();						//	Convert to a Vector3D.
+		Vector3D<Q> T = ((Coordinate3D<Q>)that).toVector3D();						//	Convert to a Vector3D.
 				
 		//	Convert that vector's units to the specified units if necessary.
 		Float64Vector thatData = T._data;
@@ -758,10 +779,11 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
  	*	&lt;/Vector3D&gt;
 	* </pre>
  	*/
+	@SuppressWarnings("rawtypes")
 	protected static final XMLFormat<Vector3D> XML = new XMLFormat<Vector3D>(Vector3D.class) {
 
 		@Override
-		public Vector3D newInstance(Class<Vector3D> cls, InputElement xml) throws XMLStreamException {
+		public Vector3D<?> newInstance(Class<Vector3D> cls, InputElement xml) throws XMLStreamException {
 			return FACTORY.object();
 		}
 
@@ -796,7 +818,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 
 	private Vector3D() {}
 	
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings("rawtypes")
 	private static final ObjectFactory<Vector3D> FACTORY = new ObjectFactory<Vector3D>() {
 		@Override
 		protected Vector3D create() {
@@ -811,7 +833,6 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		return measure;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static <Q extends Quantity> Vector3D<Q> copyOf(Vector3D<Q> original) {
 		Vector3D<Q> measure = Vector3D.newInstance(original._unit);
 		measure._data = original._data.copy();
@@ -839,12 +860,12 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		System.out.println("  v1 - point           = " + v1.minus(point) + " [{-1.0 ft, 0.0 ft, 1.0 ft}]");
 		System.out.println("  v1 * 2               = " + v1.times(2) + " [{2.0 ft, 4.0 ft, 6.0 ft}]");
 		
-		Vector3D areaVector = (Vector3D)v1.times(point);
+		Vector3D<?> areaVector = (Vector3D<?>)v1.times(point);
 		System.out.println("  v1 * point           = " + areaVector);
 		System.out.println("  converted to ft²     = " + areaVector.to(NonSI.SQUARE_FOOT) + " [{2.0 ft², 4.0 ft², 6.0 ft²}]");
 		
 		Vector3D<Length> v2 = Vector3D.valueOf(1, 1, 1, SI.METER);
-		Vector3D v1xv2 = (Vector3D)v1.cross(v2);
+		Vector3D<?> v1xv2 = (Vector3D<?>)v1.cross(v2);
 		System.out.println("v2 = " + v2);
 		System.out.println("  v1 + v2 = " + v1.plus(v2) + " [{4.28083989501312 ft, 5.28083989501312 ft, 6.28083989501312 ft}]");
 		System.out.println("  v1 - v2 = " + v1.minus(v2) + " [{-2.28083989501312 ft, -1.28083989501312 ft, -0.280839895013123 ft}]");

@@ -33,7 +33,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date: February 1, 1998
-*  @version  May 27, 2012
+*  @version  September 15, 2012
 **/
 public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMethod<Q>, java.io.Serializable {
 
@@ -55,6 +55,7 @@ public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMe
 	*  parameters are within a certain range.
 	*  The default implementation always returns true.
 	**/
+    @Override
 	public boolean validInputs(ParamDatabase pdb, String[] inputs) {
 		return true;
 	}
@@ -66,6 +67,7 @@ public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMe
 	*
 	*  @return  Returns the number of input values required by this method.
 	**/
+    @Override
 	public int getNumInputs() {
 		if ( _inputLabels != null )
 			return _inputLabels.length;
@@ -81,6 +83,7 @@ public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMe
 	*  @exception  ArrayIndexOutOfBoundsException  Thrown if index is < 0 or greater
 	*              than the number of parameters available.
 	**/
+    @Override
 	public String getInputLabel( int index ) throws ArrayIndexOutOfBoundsException {
 		return _inputLabels[index];
 	}
@@ -90,6 +93,7 @@ public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMe
 	*
 	*  @return  The array of all input parameter label strings is returned.
 	**/
+    @Override
 	public String[] getAllLabels() {
 		return _inputLabels;
 	}

@@ -1,7 +1,7 @@
 /*
 *   AbstractEvaluatable1D  -- A partial implementation of a 1D function y=fn(x) and it's slope dy/dx=d_fn(x)/dx.
 *
-*   Copyright (C) 1999 - 2011 by Joseph A. Huwaldt.
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ package jahuwaldt.tools.math;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 7, 1998
-*  @version  November 12, 2011
+*  @version  September 16, 2012
 **/
 public abstract class AbstractEvaluatable1D implements Evaluatable1D {
 	private	double value0;
@@ -51,6 +51,7 @@ public abstract class AbstractEvaluatable1D implements Evaluatable1D {
 	*  @param   x  Independent parameter to the function.
 	*  @return  The function value at x or Double.NaN if the derivative is not defined.
 	**/
+    @Override
 	public double derivative(double x) throws RootException {
 		return Double.NaN;
 	}
@@ -73,7 +74,7 @@ public abstract class AbstractEvaluatable1D implements Evaluatable1D {
 	
 
 	/**
-	*  Returns the intial function value set with "setInitialValue()".
+	*  Returns the initial function value set with "setInitialValue()".
 	*
 	*  @return  The initial value set with "setInitialValue()".
 	**/

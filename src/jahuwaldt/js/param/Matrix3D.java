@@ -1,7 +1,7 @@
 /*
 *   Matrix3D -- A 3x3 matrix of Parameter objects.
 *
-*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -56,9 +56,11 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 26, 2008
-*  @version August 11, 2011
+*  @version September 15, 2012
 **/
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
+
+	private static final long serialVersionUID = -3295634256026052059L;
 
 	/**
 	*  The resource bundle for this package.
@@ -66,7 +68,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	protected static final ResourceBundle RESOURCES = Parameter.RESOURCES;
 	
 	/**
- 	* The eleemnts stored in this matrix.
+ 	* The elements stored in this matrix.
 	*  Serialization is handled by this class since Float64Matrix is not Serializable.
  	*/
 	private transient Float64Matrix _data;
@@ -74,7 +76,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	/**
 	*  Holds the units of the matrix elements.
 	**/
-	private Unit _unit;
+	private Unit<Q> _unit;
 	
 
 	/**
@@ -143,7 +145,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	* @return the 3D matrix having the specified rows.
  	*/
 	public static <Q extends Quantity> Matrix3D<Q> valueOf(Vector3D<Q> row0, Vector3D<Q> row1, Vector3D<Q> row2) {
-		Unit unit = row0.getUnit();
+		Unit<Q> unit = row0.getUnit();
 		
 		Float64Matrix data = Float64Matrix.valueOf(row0.toFloat64Vector(),
 								row1.to(unit).toFloat64Vector(), row2.to(unit).toFloat64Vector());
@@ -168,7 +170,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 			throw new DimensionException(
 				RESOURCES.getString("3vectorsExpectedErr").replace("<NUM/>", String.valueOf(rows.size())) );
 		
-		return Matrix3D.valueOf((Vector3D)rows.get(0), (Vector3D)rows.get(1), (Vector3D)rows.get(2));
+		return Matrix3D.valueOf((Vector3D<Q>)rows.get(0), (Vector3D<Q>)rows.get(1), (Vector3D<Q>)rows.get(2));
 	}
 
 	/**
@@ -185,7 +187,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 				replace("<ROWS/>",String.valueOf(matrix.getNumberOfRows())).
 				replace("<COLS/>",String.valueOf(matrix.getNumberOfColumns())) );
 		
-		Matrix3D M = Matrix3D.newInstance(unit);
+		Matrix3D<Q> M = Matrix3D.newInstance(unit);
 		M._data = Float64Matrix.valueOf(matrix);
 		
 		return M;
@@ -201,16 +203,16 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	*/
 	public static <Q extends Quantity> Matrix3D<Q> valueOf(Matrix<Parameter<Q>> that) {
 		if (that instanceof Matrix3D)
-			return (Matrix3D) that;
+			return (Matrix3D<Q>) that;
 			
 		if (that.getNumberOfColumns() != 3 || that.getNumberOfRows() != 3)
 			throw new DimensionException( RESOURCES.getString("3x3MatrixExpectedErr").
 				replace("<ROWS/>",String.valueOf(that.getNumberOfRows())).
 				replace("<COLS/>",String.valueOf(that.getNumberOfColumns())) );
 		
-		Vector3D row0 = Vector3D.valueOf(that.getRow(0));
-		Vector3D row1 = Vector3D.valueOf(that.getRow(1));
-		Vector3D row2 = Vector3D.valueOf(that.getRow(2));
+		Vector3D<Q> row0 = Vector3D.valueOf(that.getRow(0));
+		Vector3D<Q> row1 = Vector3D.valueOf(that.getRow(1));
+		Vector3D<Q> row2 = Vector3D.valueOf(that.getRow(2));
 		
 		return Matrix3D.valueOf(row0, row1, row2);
 	}
@@ -252,12 +254,13 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	* @throws ConversionException if the current model does not allows for
  	* 		conversion to the specified unit.
  	*/
+	@SuppressWarnings("unchecked")
 	public <R extends Quantity> Matrix3D<R> to(Unit<R> unit) {
 		if ((_unit == unit) || this._unit.equals(unit))
 			return (Matrix3D<R>)this;
 		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
 		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
-			Matrix3D result = Matrix3D.copyOf(this);
+			Matrix3D<R> result = (Matrix3D<R>)Matrix3D.copyOf(this);
 			result._unit = unit;
 			return result;
 		}
@@ -289,7 +292,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
  	* 		does not have a public static field named "UNIT" holding the 
  	* 		standard unit for the quantity.
  	*/
+	@SuppressWarnings("unchecked")
 	public <T extends Quantity> Matrix3D<T> asType(Class<T> type) throws ClassCastException {
+		@SuppressWarnings("unused")
 		Unit<T> u = _unit.asType(type);	//	If no exception is thrown, the cast is valid.
 		return (Matrix3D<T>)this;
 	}
@@ -403,9 +408,10 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @param k the coefficient multiplier
 	*  @return <code>this · k</code>
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Matrix3D times(Parameter k) {
-		Matrix3D M = FACTORY.object();
+		Matrix3D<?> M = FACTORY.object();
 		
 		//	Multiply two of the parameters together to find the combined units.
 		Parameter xtk = this.get(0,0).times(k);
@@ -421,8 +427,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @param k the coefficient multiplier
 	*  @return <code>this · k</code>
 	**/
-	public Matrix3D times(double k) {
-		Matrix3D M = FACTORY.object();
+	public Matrix3D<Q> times(double k) {
+		@SuppressWarnings("unchecked")
+		Matrix3D<Q> M = FACTORY.object();
 		
 		M._unit = this._unit;
 		M._data = this._data.times(Float64.valueOf(k));
@@ -437,6 +444,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @return <code>this · v</code>
 	*  @throws DimensionException - if v.getDimension() != this.getNumberOfColumns()
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Vector3D times(Vector v) {
 		
@@ -459,6 +467,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @return <code>this · that</code>
 	*  @throws DimensionException - if this.getNumberOfColumns() != that.getNumberOfRows().
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Matrix3D times(Matrix that) {
 		
@@ -480,6 +489,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*
 	*  @return <code>1 / this</code>
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Matrix3D inverse() {
 		Unit unit = _unit.inverse();
@@ -495,10 +505,12 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*
 	*  @return this matrix determinant.
 	**/
+	@SuppressWarnings("rawtypes")
 	@Override
 	public Parameter determinant() {
 		Unit unit = _unit.pow(3);
 		
+		@SuppressWarnings("unchecked")
 		Parameter P = Parameter.valueOf(_data.determinant().doubleValue(), unit);
 		
 		return P;
@@ -512,7 +524,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	@Override
 	public Matrix3D<Q> transpose() {
 	
-		Matrix3D M = Matrix3D.newInstance(_unit);
+		Matrix3D<Q> M = Matrix3D.newInstance(_unit);
 		M._data = _data.transpose();
 		
 		return M;
@@ -527,10 +539,12 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @param j the column index.
 	*  @return the cofactor of THIS[i,j].
 	**/
+	@SuppressWarnings("rawtypes")
 	@Override
 	public Parameter cofactor(int i, int j) {
 		Unit unit = _unit.pow(2);
 		
+		@SuppressWarnings("unchecked")
 		Parameter P = Parameter.valueOf(_data.cofactor(i,j).doubleValue(), unit);
 	
 		return P;
@@ -543,6 +557,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*
 	*  @return the adjoint of this matrix. 
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Matrix3D adjoint() {
 		Unit unit = _unit.pow(2);
@@ -558,13 +573,14 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  (Kronecker product).
 	*
 	*  @param that the second matrix
-	*  @return <code>this ⊗ that</code>
+	*  @return <code>this times that</code>
 	*  @see <a href="http://en.wikipedia.org/wiki/Kronecker_product">
 	*         Wikipedia: Kronecker Product</a>
 	**/
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Matrix tensor(Matrix that) {
-		Float64Matrix thatData = null;
+		Float64Matrix thatData;
 		
 		//	Convert "that" into a matrix of Float64 values.
 		if (that instanceof Matrix3D) {
@@ -597,12 +613,12 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		Float64Matrix matrix = _data.tensor(thatData);
 
 		FastTable rows = FastTable.newInstance();
-		FastTable rowi = FastTable.newInstance();
+		FastTable<Parameter> rowi = FastTable.newInstance();
 		int numRows = matrix.getNumberOfRows();
 		int numCols = matrix.getNumberOfColumns();
 		for (int i=0; i < numRows; ++i) {
 			for (int j=0; j < numCols; ++j) {
-				Parameter<?> p = Parameter.valueOf(matrix.get(i,j).doubleValue(), unit);
+				Parameter p = Parameter.valueOf(matrix.get(i,j).doubleValue(), unit);
 				rowi.add(p);
 			}
 			rows.add(DenseVector.valueOf(rowi));
@@ -650,7 +666,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		int num = V.getDimension();
 		for (int i=0; i < num; ++i) {
 			double value = V.getValue(i);
-			Parameter p = Parameter.valueOf(value, _unit);
+			Parameter<Q> p = Parameter.valueOf(value, _unit);
 			list.add(p);
 		}
 		return DenseVector.valueOf(list);
@@ -659,7 +675,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	/**
 	*  Returns a copy of this matrix allocated by the calling thread (possibly on the stack).
 	*
-	*  @return an identical and independant copy of this matrix.
+	*  @return an identical and independent copy of this matrix.
 	**/
 	@Override
 	public Matrix3D<Q> copy() {
@@ -678,11 +694,11 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  Convert a matrix of parameter objects to a Float64Matrix stated in
 	*  the specified units.
 	**/
-	private static <Q extends Quantity> Float64Matrix toFloat64Matrix(Matrix<Parameter<Q>> that, Unit unit) {
+	private static <Q extends Quantity> Float64Matrix toFloat64Matrix(Matrix<Parameter<Q>> that, Unit<Q> unit) {
 		
 		//	Make sure input is a Matrix3D instance.
-		Matrix3D T = Matrix3D.valueOf(that);
-				
+		Matrix3D<Q> T = Matrix3D.valueOf(that);
+		
 		//	Convert that vector's units to the specified units if necessary.
 		Float64Matrix thatData = T._data;
 		if ((unit != null) && (unit != T._unit) && !unit.equals(T._unit))	{
@@ -756,22 +772,21 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 
 	private Matrix3D() {}
 	
-	@SuppressWarnings("unchecked")
-	private static final ObjectFactory<Matrix3D> FACTORY = new ObjectFactory<Matrix3D>() {
+		@SuppressWarnings("rawtypes")
+		private static final ObjectFactory<Matrix3D> FACTORY = new ObjectFactory<Matrix3D>() {
 		@Override
 		protected Matrix3D create() {
 			return new Matrix3D();
 		}
 	};
 
-	@SuppressWarnings("unchecked")
-	private static <Q extends Quantity> Matrix3D<Q> newInstance(Unit<?> unit) {
+	private static <Q extends Quantity> Matrix3D<Q> newInstance(Unit<Q> unit) {
+		@SuppressWarnings("unchecked")
 		Matrix3D<Q> measure = FACTORY.object();
-		measure._unit = (Unit<Q>)unit;
+		measure._unit = unit;
 		return measure;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static <Q extends Quantity> Matrix3D<Q> copyOf(Matrix3D<Q> original) {
 		Matrix3D<Q> measure = Matrix3D.newInstance(original._unit);
 		measure._data = original._data.copy();

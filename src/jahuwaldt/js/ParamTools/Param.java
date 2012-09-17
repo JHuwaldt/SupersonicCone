@@ -42,7 +42,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version May 28, 2012
+*  @version September 15, 2012
 **/
 public class Param<Q extends Quantity> implements java.io.Serializable {
 
@@ -185,7 +185,7 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 			makeUndefined();
 			
 		else {
-			double dValue = 0;
+			double dValue;
 			if (_numFormat == null)
 				dValue = Double.valueOf( value ).doubleValue();
 			else
@@ -350,13 +350,14 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 	*  @return Returns a string representation of the value of this parameter
 	*          in the current units.
 	**/
+    @Override
 	public String toString() {
-		String s = null;
+		String s;
 		if (_labelStr == null)
 			s = _theValue.toString();
 		
 		else {
-			StringBuffer buf = new StringBuffer(_labelStr);
+			StringBuilder buf = new StringBuilder(_labelStr);
 			buf.append(" = ");
 			buf.append(_theValue.toString());
 			s = buf.toString();

@@ -53,7 +53,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version May 27, 2012
+*  @version September 15, 2012
 **/
 public class ParamInput<Q extends Quantity> extends JPanel {
 
@@ -185,6 +185,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	*
 	*  @return  An Insets object is returned.
 	**/
+    @Override
 	public Insets getInsets() {
 		return new Insets( 0, 2, 0, 2 );
 	}
@@ -316,6 +317,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	*  @return Returns a string representation of the value of this
 	*          parameter.
 	**/
+    @Override
 	public String toString() {
 		if (_nf != null && _theParam != null)
 			return _nf.format(_theParam.getValue());
@@ -328,6 +330,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	**/
 	protected class UnitMenuListener implements ActionListener {
 
+        @Override
 		public void actionPerformed( ActionEvent evt ) {
 			
 			JComboBox unitList = (JComboBox)evt.getSource();
@@ -358,6 +361,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	**/
 	protected class TextFieldListener implements ActionListener {
 
+        @Override
 		public void actionPerformed( ActionEvent e ) {
 			ParamInput.this.getInput();
 		}
@@ -370,6 +374,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	**/
 	protected class TextFieldFocusL extends FocusAdapter {
 
+        @Override
 		public void focusLost( FocusEvent e ) {
 			ParamInput.this.getInput();
 		}

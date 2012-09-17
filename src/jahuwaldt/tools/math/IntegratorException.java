@@ -1,7 +1,7 @@
 /*
 *   IntegratorException -- Exception thrown when there is a problem integrating an equation.
 *
-*   Copyright (C) 2004-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2004-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *
 *   This library is free software; you can redistribute it and/or
@@ -24,12 +24,12 @@ package jahuwaldt.tools.math;
 
 /**
 *  Integrator routines may throw this exception 
-*  when an error occures.
+*  when an error occurs.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 27, 2004
-*  @version  June 8, 2009
+*  @version  September 16, 2012
 **/
 public class IntegratorException extends Exception {
 
@@ -58,6 +58,7 @@ public class IntegratorException extends Exception {
 	*
 	*  @return  Returns this exceptions message as a string.
 	**/
+    @Override
     public String toString() {
 		return getMessage();
     }

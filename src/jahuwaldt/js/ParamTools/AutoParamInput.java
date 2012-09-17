@@ -54,7 +54,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version May 27, 2012
+*  @version September 15, 2012
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
@@ -111,6 +111,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	*  the corresponding parameter.  If the TextEdit field is empty,
 	*  the parameter is made undefined.
 	**/
+    @Override
 	public void getInput() {
 		
 		//	Was a blank entered?
@@ -135,6 +136,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	*  @param  o    The object being observed (this object)
 	*  @param  arg  The parameter that this one depends on that has changed.
 	**/
+    @Override
 	public void update( Observable o, Object arg ) {
 		AutoParam<?> parentParam = (AutoParam<?>) arg;
 		
@@ -162,7 +164,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	}
 
 	/**
-	*  Notifies all edit listeners that an edit has occured.
+	*  Notifies all edit listeners that an edit has occurred.
 	**/
 	protected void notifyEditListeners(UndoableEdit e) {
 		UndoableEditEvent ev = new UndoableEditEvent(this, e);
@@ -175,6 +177,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	**/
 	private class CheckboxListener implements ActionListener {
 
+        @Override
 		public  void actionPerformed( ActionEvent evt ) {
 			JCheckBox theCB = (JCheckBox)evt.getSource();
 			AutoParam<Q> theAutoParam = (AutoParam<Q>)_theParam;
@@ -283,6 +286,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			_newManualInputFlag = newManualInputFlag;
 		}
 		
+        @Override
 		public void undo() throws CannotUndoException {
 			super.undo();
 			if (_wasManuallyInput) {
@@ -295,6 +299,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			resetText();
 		}
 		
+        @Override
 		public void redo() throws CannotRedoException {
 			super.redo();
 			if (_newManualInputFlag) {
@@ -317,6 +322,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 			_theParam.updateChildren();
 		}
 
+        @Override
 		public String getPresentationName() {
 			return _presName;
 		}
@@ -330,6 +336,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	**/
 	private class TextFieldListener2 implements ActionListener {
 		
+        @Override
 		public void actionPerformed( ActionEvent e ) {
 			_keyPressed = true;
 			AutoParamInput.this.handleInput();
@@ -344,6 +351,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	**/
 	private class TextFieldFocusL2 extends FocusAdapter {
 
+        @Override
 		public void focusLost( FocusEvent e ) {
 			if (!_keyPressed)
 				AutoParamInput.this.handleInput();

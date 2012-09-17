@@ -39,7 +39,7 @@ import jahuwaldt.swing.undo.ExtendedUndoManager;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version May 27, 2012
+*  @version September 15, 2012
 **/
 public class ParamDBInputPanel extends JPanel {
 
@@ -81,8 +81,8 @@ public class ParamDBInputPanel extends JPanel {
 			constraints.anchor = GridBagConstraints.CENTER;	//	Justification in cell
 			
 			//	Get the next element from database.
-			AutoParam<?> theParam = null;
-			String label = null;
+			AutoParam<?> theParam;
+			String label;
 			if (pLabels != null) {
 				label = pLabels.get(i);
 				theParam = (AutoParam<?>)pdb.get(label);

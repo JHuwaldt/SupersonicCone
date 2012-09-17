@@ -1,7 +1,7 @@
 /*
 *   RootException -- Exception thrown when there is a problem finding the root of an equation.
 *
-*   Copyright (C) 1999 - 2004 by Joseph A. Huwaldt.
+*   Copyright (C) 1999 - 2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,12 +24,12 @@ package jahuwaldt.tools.math;
 
 /**
 *  Root finding routines may throw this exception 
-*  when an error occures in the root finding routine.
+*  when an error occurs in the root finding routine.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  July 11, 2000
+*  @version  September 16, 2012
 **/
 public class RootException extends Exception {
 
@@ -58,6 +58,7 @@ public class RootException extends Exception {
 	*
 	*  @return  Returns this exceptions message as a string.
 	**/
+    @Override
     public String toString() {
 		return getMessage();
     }

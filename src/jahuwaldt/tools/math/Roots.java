@@ -1,7 +1,7 @@
 /*
 *   Roots  -- A collection of static methods for finding the roots of functions.
 *
-*   Copyright (C) 1999-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 1999-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  November 12, 2011
+*  @version  September 16, 2012
 **/
 public class Roots {
 
@@ -147,8 +147,8 @@ public class Roots {
 	**/
 	public static double findRoot1D( Evaluatable1D eval, double x1,
 									double x2, double tol ) throws RootException  {
-		double value = eval.function(x1);
-		value = eval.derivative(x1);
+		eval.function(x1);
+		double value = eval.derivative(x1);
 		
 		if (Double.isNaN(value))
 			//	No derivative information available, use Brent's method.
@@ -320,7 +320,7 @@ public class Roots {
 	*
 	*  <p>  Ported from FORTRAN to Java by:  Joseph A. Huwaldt, July 11, 2000.
 	*       Root bracketing and bisection added to avoid pathologies as suggested by:
-	*       Numerical Recipies in C, 2nd Edition, pg. 366.  </p>
+	*       Numerical Recipes in C, 2nd Edition, pg. 366.  </p>
 	*
 	*  @param   eval    An evaluatable 1D function that returns the function
 	*                   value at x and optionally returns the function
@@ -448,7 +448,7 @@ public class Roots {
 	*  <p>  Uses a globally convergent Newton's method with either a Jacobian supplied by
 	*       the VectorFunction or one computed by differencing.  </p>
 	*
-	*  <p>  Reference:  Numerical Recipies in C, 2nd Edition, pg 386. </p>
+	*  <p>  Reference:  Numerical Recipes in C, 2nd Edition, pg 386. </p>
 	*
 	*  @param  vecfunc A VectorFunction that computes the values for each equation
 	*                  using the input values in x[] and optionally the Jacobian.
@@ -464,7 +464,6 @@ public class Roots {
 
 
 	private static boolean newtonND(VectorFunction vecfunc, double[] x, int n) throws RootException {
-		boolean check = false;
 		
 		int[] indx = new int[n];
 		double[] g = new double[n];
@@ -481,7 +480,10 @@ public class Roots {
 			return false;
 		}
 		double sum=0.0;
-		for (int i=0;i < n;i++) sum += x[i]*x[i];
+		for (int i=0;i < n;i++) {
+            double xi = x[i];
+            sum += xi*xi;
+        }
 		double stpmax=STPMX*max(sqrt(sum),n);
 		for (int its=0;its < MAXIT;its++) {
 			if (!vecfunc.jacobian(n, x, fjac))
@@ -491,12 +493,12 @@ public class Roots {
 				for (int j=0;j < n;j++) sum += fjac[j][i]*fvec[j];
 				g[i]=sum;
 			}
-			for (int i=0;i < n;i++) xold[i]=x[i];
+            System.arraycopy(x, 0, xold, 0, n);     //  for (int i=0;i < n;i++) xold[i]=x[i];
 			double fold=f;
 			for (int i=0;i < n;i++) p[i] = -fvec[i];
 			double d = ludcmp(fjac,indx,n);
 			lubksb(fjac,indx,p,n);
-			check = lnsrch(xold,n,fold,g,p,x,f,stpmax, fvec,vecfunc);
+			boolean check = lnsrch(xold,n,fold,g,p,x,f,stpmax, fvec,vecfunc);
 			test=0.0;
 			for (int i=0;i < n;i++)
 				if (abs(fvec[i]) > test) test=abs(fvec[i]);
@@ -530,7 +532,10 @@ public class Roots {
 						double[] x, double f, double stpmax, double[] fvec, VectorFunction vecfunc) throws RootException {
 		
 		double sum = 0;
-		for (int i=0;i < n;i++) sum += p[i]*p[i];
+		for (int i=0;i < n;i++) {
+            double pi = p[i];
+            sum += pi*pi;
+        }
 		sum = sqrt(sum);
 		if (sum > stpmax)
 			for (int i=0;i < n;i++) p[i] *= stpmax/sum;
@@ -545,12 +550,12 @@ public class Roots {
 		}
 		double alamin = EPS/test;
 		double alam = 1.0;
-		double tmplam=0, alam2=0, f2=0;
+		double tmplam, alam2=0, f2=0;
 		while (true) {
 			for (int i=0;i < n;i++) x[i] = xold[i]+alam*p[i];
 			f=fmin(x, fvec, n, vecfunc);
 			if (alam < alamin) {
-				for (int i=0;i < n;i++) x[i]=xold[i];
+                System.arraycopy(xold, 0, x, 0, n);     //  for (int i=0;i < n;i++) x[i]=xold[i];
 				return true;
 			} else if (f <= fold+ALF*alam*slope) {
 				return false;
@@ -607,7 +612,7 @@ public class Roots {
 		double d=1.0;
 		for (int i=0;i < n;i++) {
 			double big=0.0;
-			double temp = 0;
+			double temp;
 			for (int j=0;j < n;j++)
 				if ((temp = abs(a[i][j])) > big) big=temp;
 			if (big == 0.0) new RootException("Singular matrix in routine ludcmp");
@@ -625,7 +630,7 @@ public class Roots {
 				double sum=a[i][j];
 				for (int k=0;k < j;k++) sum -= a[i][k]*a[k][j];
 				a[i][j]=sum;
-				double dum = 0;
+				double dum;
 				if ((dum=vv[i]*abs(sum)) >= big) {
 					big=dum;
 					imax=i;
@@ -669,7 +674,10 @@ public class Roots {
 	private static double fmin(double[] x, double[] fvec, int n, VectorFunction vecfunc) throws RootException {
 		vecfunc.function(n,x,fvec);
 		double sum = 0;
-		for (int i=0;i < n;i++) sum += fvec[i]*fvec[i];
+		for (int i=0;i < n;i++) {
+            double fveci = fvec[i];
+            sum += fveci*fveci;
+        }
 		return 0.5*sum;
 	}
 	
@@ -719,15 +727,10 @@ public class Roots {
 	*  <p>  A simple demonstration class that shows how to
 	*       use the Evaluatable1D class to find the roots
 	*       of a 1D equation.  Since this class returns
-	*       a value for derivative(), we are signalling
+	*       a value for derivative(), we are signaling
 	*       the root finder that we want it to use the
 	*       Newton-Raphson technique to find the root of the
 	*       equation.  </p>
-	*
-	*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-	*
-	*  @author   Joseph A. Huwaldt   Date:  July 13, 2000
-	*  @version  July 4, 2010
 	**/
 	private static class DemoFunction1D implements Evaluatable1D {
 
@@ -738,6 +741,7 @@ public class Roots {
 		*  @param   x  Independent parameter to the function.
 		*  @return  The x^3 - 3*x + 2 evaluated at x.
 		**/
+        @Override
 		public double function(double x) {
 			return (x*x*x - 3.*x + 2.);
 		}
@@ -749,6 +753,7 @@ public class Roots {
 		*  @param   x  Independent parameter to the function.
 		*  @return  The 3*x^2 - 3 evaluated at x.
 		**/
+        @Override
 		public double derivative(double x) {
 			return (3.*x*x - 3.);
 		}
@@ -768,6 +773,7 @@ public class Roots {
 		*  @param   x  Independent parameters to the function, passed in as input.
 		*  @param   y  An existing array that is filled in with the outputs of the function
 		**/
+        @Override
 		public void function(int n, double x[], double[] y) throws RootException {
 			double x0 = x[0];
 			double x1 = x[1];
@@ -783,6 +789,7 @@ public class Roots {
 		*  @param jac The Jacobian array.
 		*  @return True if the Jacobian was computed by this method, false if it was not.
 		**/
+        @Override
 		public boolean jacobian(int n, double[] x, double[][] jac) {
 			return false;
 		}

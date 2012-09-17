@@ -1,7 +1,7 @@
 /*
 *   AbstractParamVector -- A partial implementation of a vector of Parameter objects.
 *
-*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -42,7 +42,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version August 9, 2011
+*  @version September 15, 2012
 **/
 public abstract class AbstractParamVector<Q extends Quantity, T extends AbstractParamVector<Q,T>> extends
 		Vector<Parameter<Q>> implements
@@ -57,7 +57,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	/**
 	*  Returns a Vector3D representation of this vector if possible.
 	*
-	*  @return A Vector3D that is equivelant to this vector
+	*  @return A Vector3D that is equivalent to this vector
 	*  @throws DimensionException if this vector has any number of dimensions
 	*          other than 3.
 	**/
@@ -68,7 +68,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	*
 	*  @param vector  The <code>Vector3D</code> object to be converted to a specifc
 	*                 subtype of this class.
-	*  @return An instance of a specific subtype of this class that is equivelant to the
+	*  @return An instance of a specific subtype of this class that is equivalent to the
 	*          supplied <code>Vector3D</code> object.
  	* @throws ConversionException if the sub-type can not represent the units used
 	*         in the supplied vector.
@@ -93,6 +93,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
  	*
  	* @return <code>sqrt(this · this)</code>.
  	*/
+    @Override
 	public Parameter<Q> norm() {
 		return Parameter.valueOf(normValue(), getUnit());
 	}
@@ -159,7 +160,8 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	* @see <a href="http://en.wikipedia.org/wiki/Dot_product">
 	* 	Wikipedia: Dot Product</a>
 	*/
-	public Parameter dot(Vector that) {
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	public Parameter<?> dot(Vector that) {
 		return times(that);
 	}
 	
@@ -180,6 +182,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	* @param  that the vector to which the angle will be determined.
 	* @return <code>acos(this · that)/(norm(this)*norm(that))</code>
 	*/
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Parameter<Angle> angle(AbstractParamVector that) {
 		double scalar = this.times(that).getValue();
 		double abs1 = this.normValue();
@@ -214,6 +217,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
  	* @throws ConversionException if the current model does not allows for
  	* 		conversion to the specified unit.
  	*/
+	@SuppressWarnings("rawtypes")
 	public abstract <R extends Quantity> AbstractParamVector<R,? extends AbstractParamVector> to(Unit<R> unit);
 	
 	/**
@@ -224,8 +228,9 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	* @param unit the unit in which this measurable value is stated.
 	* @return the numeric value after conversion to type <code>double</code>.
 	*/
+    @Override
 	public double doubleValue(Unit<Q> unit) {
-		Unit thisUnit = getUnit();
+		Unit<?> thisUnit = getUnit();
 		return ((thisUnit == unit) || thisUnit.equals(unit)) ? this.normValue() : this.to(unit).normValue();
 	}
 	
@@ -244,6 +249,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 	* @throws ArithmeticException if this quantity cannot be represented 
 	*		as a <code>long</code> number in the specified unit.
 	*/
+    @Override
 	public final long longValue(Unit<Q> unit) {
 		if (!getUnit().equals(unit))
 			return this.to(unit).longValue(unit);
@@ -264,7 +270,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
  	* @throws ConversionException if the current model does not allows for
  	* 		these measure to be compared.
  	*/
-	@SuppressWarnings("unchecked")
+    @Override
 	public int compareTo(Measurable<Q> that) {
 		double thatValue = that.doubleValue(getUnit());
 		return Double.compare(this.normValue(), thatValue);

@@ -1,7 +1,7 @@
 /*
 *   BracketRoot1D  -- A bracket around a root in a 1D function.
 *
-*   Copyright (C) 2010 by Joseph A. Huwaldt.
+*   Copyright (C) 2010-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import java.util.ArrayList;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  September 27, 2010
+*  @version  September 16, 2012
 **/
 public class BracketRoot1D implements Comparable<BracketRoot1D> {
 	
@@ -111,6 +111,7 @@ public class BracketRoot1D implements Comparable<BracketRoot1D> {
 	*  this object is less than, equal to, or greater than the specified object.
 	*  This implementation compares the start of the bracket (x1) only.
 	**/
+    @Override
 	public int compareTo(BracketRoot1D o) {
 		return (this.x1 < o.x1 ? -1 : (this.x1 > o.x1 ? 1 : 0));
 	}
@@ -118,8 +119,9 @@ public class BracketRoot1D implements Comparable<BracketRoot1D> {
 	/**
 	*  Return a String representation of this object.
 	**/
+    @Override
 	public String toString() {
-		StringBuffer buffer = new StringBuffer();
+		StringBuilder buffer = new StringBuilder();
 		buffer.append('{');
 		buffer.append(x1);
 		buffer.append(",");

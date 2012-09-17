@@ -1,7 +1,7 @@
 /*
 *   Coordinate3D -- A three element vector of Parameter objects representing a 3D coordinate.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -34,7 +34,7 @@ import javolution.lang.ValueType;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version November 1, 2009
+*  @version May 22, 2012
 **/
 public abstract class Coordinate3D<Q extends Quantity> extends
 			AbstractParamVector<Q,Coordinate3D<Q>> implements ValueType {
@@ -59,7 +59,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
  	* @return <code>true</code> if this Coordinate3D is approximately identical to that
  	* 		Coordinate3D; <code>false</code> otherwise.
 	**/
-	public boolean isApproxEqual(Coordinate3D obj) {
+	public boolean isApproxEqual(Coordinate3D<?> obj) {
 		if (this == obj)
 			return true;
 		if (obj == null)
@@ -71,8 +71,8 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 		
 		//	Check for approximate equality of Vector3D's.
 		try {
-			Vector3D thisV3D = this.toVector3D();
-			Vector3D thatV3D = obj.to(this.getUnit()).toVector3D();
+			Vector3D<Q> thisV3D = this.toVector3D();
+			Vector3D<Q> thatV3D = obj.to(this.getUnit()).toVector3D();
 			for (int i=0; i < 3; ++i) {
 				double thisVal = thisV3D.getValue(i);
 				double thatVal = thatV3D.getValue(i);
@@ -96,7 +96,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 	public boolean isApproxZero() {
 		
 		double eps = Parameter.epsValue(0);
-		Vector3D thisV3D = this.toVector3D();
+		Vector3D<Q> thisV3D = this.toVector3D();
 		for (int i=0; i < 3; ++i) {
 			double thisVal = thisV3D.getValue(i);
 			if (MathLib.abs(thisVal) >= eps)

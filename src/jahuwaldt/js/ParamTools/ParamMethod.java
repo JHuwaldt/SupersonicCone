@@ -21,9 +21,8 @@
 **/
 package jahuwaldt.js.ParamTools;
 
-import javax.measure.quantity.Quantity;
-
 import jahuwaldt.js.param.Parameter;
+import javax.measure.quantity.Quantity;
 
 
 /**

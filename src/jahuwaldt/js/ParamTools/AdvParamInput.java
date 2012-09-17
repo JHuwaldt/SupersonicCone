@@ -50,7 +50,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 14, 1999
-*  @version May 27, 2012
+*  @version September 15, 2012
 **/
 public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 
@@ -97,7 +97,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 		
 		//	Create the label for this parameter.
 		URL symbolURL = param.getSymbolURL();
-		JLabel pLabel = null;
+		JLabel pLabel;
 		if ( symbolURL == null ) {
 			//	No graphic symbol, use text label.
 			pLabel = new JLabel( param.getLabel() + " =", JLabel.RIGHT );
@@ -150,7 +150,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 		
 			//	If help button images exist, create an ImageButton.
 			URL helpIconURL = param.getHelpImageURL();
-			JButton helpButton = null;
+			JButton helpButton;
 			
 			if ( helpIconURL != null ) {
 				helpButton = new JButton( new ImageIcon(helpIconURL) );
@@ -174,6 +174,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 	*  the corresponding parameter.  If the text edit field is empty,
 	*  the parameter is made undefined.
 	**/
+    @Override
 	public void getInput() {
 		double newValue = _theTField.getValue();
 		
@@ -212,6 +213,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 	**/
 	private class ButtonL implements ActionListener {
 
+        @Override
 		public  void actionPerformed( ActionEvent evt ) {
 			
 			//	Extract the help information from the parameter.

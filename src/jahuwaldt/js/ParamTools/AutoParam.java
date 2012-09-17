@@ -1,7 +1,7 @@
 /*
 *   AutoParam - An automatically updating parameter object.
 *
-*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -48,7 +48,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version May 27, 2012
+*  @version September 15, 2012
 *  @see ParamDatabase
 **/
 public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observer {
@@ -313,6 +313,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  Method to make this parameter undefined.  Overrides method in
 	*  Param class.
 	**/
+    @Override
 	public void makeUndefined() {
 		if ( isDefined() ) {
 		
@@ -341,7 +342,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  (it can not be automatically calculated).
 	**/
 	public boolean isManualOnly() {
-		return (_currMethod == null && _availMethods.size() == 0);
+		return (_currMethod == null && _availMethods.isEmpty());
 	}
 	
 	/**
@@ -698,7 +699,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  one depends on (parent objects).  This is normally called before
 	*  you change the method being used to calculate this parameter.  That
 	*  way the old parent parameters won't keep sending update messages to
-	*  this paramter.
+	*  this parameter.
 	**/
 	protected void removeParents() {
 		
@@ -729,6 +730,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	*  @param  o    The object being observed (this object)
 	*  @param  arg  The object that this one depends on that has changed.
 	**/
+    @Override
 	public void update( Observable o, Object arg ) {
 		AutoParam<?> parentParam = (AutoParam<?>) arg;
 		
@@ -757,6 +759,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 	**/
 	private class ParamObservable extends Observable {
 
+        @Override
 		public void notifyObservers( Object b ) {
 			setChanged();
 			super.notifyObservers( b );
