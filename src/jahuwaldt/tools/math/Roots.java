@@ -1,7 +1,7 @@
 /*
 *   Roots  -- A collection of static methods for finding the roots of functions.
 *
-*   Copyright (C) 1999-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 1999-2013 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  September 16, 2012
+*  @version  January 24, 2013
 **/
 public class Roots {
 
@@ -542,7 +542,7 @@ public class Roots {
 		double slope=0.0;
 		for (int i=0;i < n;i++)
 			slope += g[i]*p[i];
-		if (slope >= 0.0) new RootException("Roundoff problem in lnsrch.");
+		if (slope >= 0.0) throw new RootException("Roundoff problem in lnsrch.");
 		double test = 0;
 		for (int i=0;i < n;i++) {
 			double temp = abs(p[i])/max(abs(xold[i]),1.0);
@@ -606,7 +606,7 @@ public class Roots {
 	}
 	
 	
-	private static double ludcmp(double[][] a, int[] indx, int n) {
+	private static double ludcmp(double[][] a, int[] indx, int n) throws RootException {
 		
 		double[] vv = new double[n];
 		double d=1.0;
@@ -615,7 +615,7 @@ public class Roots {
 			double temp;
 			for (int j=0;j < n;j++)
 				if ((temp = abs(a[i][j])) > big) big=temp;
-			if (big == 0.0) new RootException("Singular matrix in routine ludcmp");
+			if (big == 0.0) throw new RootException("Singular matrix in routine ludcmp");
 			vv[i] = 1.0/big;
 		}
 		int imax = 0;
