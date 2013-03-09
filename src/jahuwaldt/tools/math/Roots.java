@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  January 24, 2013
+*  @version  March 6, 2013
 **/
 public class Roots {
 
@@ -41,7 +41,7 @@ public class Roots {
 	/**
 	*  Machine floating point precision.
 	**/
-	private static final double	EPS = MathTools.epsilon(0.);
+	private static final double	EPS = MathTools.EPS;
 	
 	/**
 	*  Maximum number of allowed iterations.

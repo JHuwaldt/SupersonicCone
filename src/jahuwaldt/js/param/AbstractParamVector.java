@@ -1,7 +1,7 @@
 /*
 *   AbstractParamVector -- A partial implementation of a vector of Parameter objects.
 *
-*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -42,7 +42,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version September 15, 2012
+*  @version March 7, 2013
 **/
 public abstract class AbstractParamVector<Q extends Quantity, T extends AbstractParamVector<Q,T>> extends
 		Vector<Parameter<Q>> implements
@@ -190,7 +190,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
 		
 		double argument = 1.;
 		double dum=abs1*abs2;
-		if(dum > Parameter.epsValue(0.))
+		if(dum > Parameter.SQRT_EPS)
 			argument=scalar/dum;
 		
 		if(argument > 1.)
