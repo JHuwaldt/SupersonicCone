@@ -56,7 +56,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 26, 2008
-*  @version March 7, 2013
+*  @version June 18, 2013
 **/
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
 
@@ -827,6 +827,24 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		System.out.println("\nv1 = " + v1);
 		System.out.println("  m1.times(v1) = " + m1.times(v1));
 		
+		//	Write out XML data.
+		try {
+			System.out.println();
+			
+			// Creates some useful aliases for class names.
+			javolution.xml.XMLBinding binding = new javolution.xml.XMLBinding();
+			binding.setAlias(jahuwaldt.js.param.Parameter.class, "Parameter");
+			
+			javolution.xml.XMLObjectWriter writer = javolution.xml.XMLObjectWriter.newInstance(System.out);
+			writer.setIndentation("    ");
+			writer.setBinding(binding);
+			writer.write(m2, "Matrix3D", Matrix3D.class);
+			writer.flush();
+			
+			System.out.println();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 	
 }

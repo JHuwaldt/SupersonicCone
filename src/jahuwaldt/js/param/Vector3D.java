@@ -46,7 +46,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version March 7, 2013
+*  @version June 18, 2013
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -873,5 +873,25 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		System.out.println("  v1.cross(v2) = " + v1xv2.to(NonSI.FOOT.pow(2)) + " [{-3.28083989501312 ft^2, 6.56167979002625 ft^2, -3.28083989501312 ft^2}]");
 		System.out.println("  v1.angle(v2) = " + v1.angle(v2).to(NonSI.DEGREE_ANGLE) + " [73.6090476746643 deg]");
 		
+		//	Write out XML data.
+		try {
+			System.out.println();
+			
+			// Creates some useful aliases for class names.
+			javolution.xml.XMLBinding binding = new javolution.xml.XMLBinding();
+			binding.setAlias(org.jscience.mathematics.number.Float64.class, "Float64");
+            binding.setAlias(org.jscience.mathematics.vector.Float64Matrix.class, "Float64Matrix");
+			
+			javolution.xml.XMLObjectWriter writer = javolution.xml.XMLObjectWriter.newInstance(System.out);
+			writer.setIndentation("    ");
+			writer.setBinding(binding);
+			writer.write(v1, "Vector3D", Vector3D.class);
+			writer.flush();
+			
+			System.out.println();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+        
     }
 }
