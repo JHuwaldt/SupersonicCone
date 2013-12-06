@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  March 6, 2013
+*  @version  December 3, 2013
 **/
 public class Roots {
 
@@ -98,10 +98,12 @@ public class Roots {
 	*       until it's accuracy is "tol".  </p>
 	*
 	*  <p>  Have your Evaluatable1D derivative() function return
-	*       Double.NaN (as it does by default) when you want this routine
+	*       Double.NaN when you want this routine
 	*       to use Brent's method.  Newton-Raphson will be used if a
 	*       derivative function is provided that returns something other
-	*       than Double.NaN.  </p>
+	*       than Double.NaN. The function() method will always
+    *       be called before the derivative() method. The value returned
+    *       from the 1st call to the function() method is ignored.</p>
 	*
 	*  @param  eval    An evaluatable 1D function that returns the
 	*                  function value at x and optionally returns the
@@ -126,10 +128,12 @@ public class Roots {
 	*       until it's accuracy is "tol".  </p>
 	*
 	*  <p>  Have your Evaluatable1D derivative() function return
-	*       Double.NaN (as it does by default) when you want this routine
+	*       Double.NaN when you want this routine
 	*       to use Brent's method.  Newton-Raphson will be used if a
 	*       derivative function is provided that returns something other
-	*       than Double.NaN.  </p>
+	*       than Double.NaN. The function() method will always
+    *       be called before the derivative() method. The value returned
+    *       from the 1st call to the function() method is ignored.</p>
 	*
 	*  @param  eval    An evaluatable 1D function that returns the
 	*                  function value at x and optionally returns the
