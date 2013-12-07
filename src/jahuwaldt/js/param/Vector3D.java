@@ -27,6 +27,7 @@ import javax.measure.unit.SI;
 import javax.measure.unit.NonSI;
 import javax.measure.converter.UnitConverter;
 import javax.measure.quantity.*;
+import javolution.context.ImmortalContext;
 
 import javolution.context.ObjectFactory;
 import javolution.lang.MathLib;
@@ -46,7 +47,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version June 18, 2013
+*  @version December 6, 2013
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -70,90 +71,128 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	**/
 	public static final int Z = 2;
 	
+	///////////////////////
+	// Factory creation. //
+	///////////////////////
+
+	private Vector3D() {}
+	
+	@SuppressWarnings("rawtypes")
+	private static final ObjectFactory<Vector3D> FACTORY = new ObjectFactory<Vector3D>() {
+		@Override
+		protected Vector3D create() {
+			return new Vector3D();
+		}
+	};
+
+	@SuppressWarnings("unchecked")
+	private static <Q extends Quantity> Vector3D<Q> newInstance(Unit<Q> unit) {
+		Vector3D<Q> measure = FACTORY.object();
+		measure._unit = unit;
+		return measure;
+	}
+
+	private static <Q extends Quantity> Vector3D<Q> copyOf(Vector3D<Q> original) {
+		Vector3D<Q> measure = Vector3D.newInstance(original._unit);
+		measure._data = original._data.copy();
+		return measure;
+	}
+
+
 	/**
 	*  A Float64Vector with all the elements set to zero.
 	**/
-	private static final Float64Vector ZERO_F64VECTOR = Float64Vector.valueOf(0, 0, 0);
+	private static final Float64Vector ZERO_F64VECTOR;
 	
 	/**
 	*  A dimensionless vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Dimensionless> ZERO = new Vector3D<Dimensionless>();
-	static {
-		ZERO._unit = Dimensionless.UNIT;
-		ZERO._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Dimensionless> ZERO;
 	
 	/**
 	*  A position or length vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Length> ZERO_POSITION = new Vector3D<Length>();
-	static {
-		ZERO_POSITION._unit = Length.UNIT;
-		ZERO_POSITION._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Length> ZERO_POSITION;
 	
 	/**
 	*  A velocity vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Velocity> ZERO_VELOCITY = new Vector3D<Velocity>();
-	static {
-		ZERO_VELOCITY._unit = Velocity.UNIT;
-		ZERO_VELOCITY._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Velocity> ZERO_VELOCITY;
 	
 	/**
 	*  An acceleration vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Acceleration> ZERO_ACCELERATION = new Vector3D<Acceleration>();
-	static {
-		ZERO_ACCELERATION._unit = Acceleration.UNIT;
-		ZERO_ACCELERATION._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Acceleration> ZERO_ACCELERATION;
 	
 	/**
 	*  A force vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Force> ZERO_FORCE = new Vector3D<Force>();
-	static {
-		ZERO_FORCE._unit = Force.UNIT;
-		ZERO_FORCE._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Force> ZERO_FORCE;
 	
 	/**
 	*  A angle vector with all the elements set to zero.
 	**/
-	public static final Vector3D<Angle> ZERO_ANGLE = new Vector3D<Angle>();
-	static {
-		ZERO_ANGLE._unit = Angle.UNIT;
-		ZERO_ANGLE._data = ZERO_F64VECTOR;
-	}
+	public static final Vector3D<Angle> ZERO_ANGLE;
 	
 	/**
 	*  A unit vector in the X axis direction.
 	**/
-	public static final Vector3D<Dimensionless> UNIT_X = new Vector3D<Dimensionless>();
-	static {
-		UNIT_X._unit = Dimensionless.UNIT;
-		UNIT_X._data = Float64Vector.valueOf(1,0,0);
-	}
+	public static final Vector3D<Dimensionless> UNIT_X;
 	
 	/**
 	*  A unit vector in the Y axis direction.
 	**/
-	public static final Vector3D<Dimensionless> UNIT_Y = new Vector3D<Dimensionless>();
-	static {
-		UNIT_Y._unit = Dimensionless.UNIT;
-		UNIT_Y._data = Float64Vector.valueOf(0,1,0);
-	}
+	public static final Vector3D<Dimensionless> UNIT_Y;
 	
 	/**
 	*  A unit vector in the Z axis direction.
 	**/
-	public static final Vector3D<Dimensionless> UNIT_Z = new Vector3D<Dimensionless>();
-	static {
-		UNIT_Z._unit = Dimensionless.UNIT;
-		UNIT_Z._data = Float64Vector.valueOf(0,0,1);
+    public static final Vector3D<Dimensionless> UNIT_Z;
+
+    static {
+        // Forces constants to ImmortalMemory.
+        ImmortalContext.enter();
+        try {
+            ZERO_F64VECTOR = Float64Vector.valueOf(0, 0, 0);
+
+            ZERO = new Vector3D<Dimensionless>();
+            ZERO._unit = Dimensionless.UNIT;
+            ZERO._data = ZERO_F64VECTOR;
+
+            ZERO_POSITION = new Vector3D<Length>();
+            ZERO_POSITION._unit = Length.UNIT;
+            ZERO_POSITION._data = ZERO_F64VECTOR;
+
+            ZERO_VELOCITY = new Vector3D<Velocity>();
+            ZERO_VELOCITY._unit = Velocity.UNIT;
+            ZERO_VELOCITY._data = ZERO_F64VECTOR;
+
+            ZERO_ACCELERATION = new Vector3D<Acceleration>();
+            ZERO_ACCELERATION._unit = Acceleration.UNIT;
+            ZERO_ACCELERATION._data = ZERO_F64VECTOR;
+
+            ZERO_FORCE = new Vector3D<Force>();
+            ZERO_FORCE._unit = Force.UNIT;
+            ZERO_FORCE._data = ZERO_F64VECTOR;
+
+            ZERO_ANGLE = new Vector3D<Angle>();
+            ZERO_ANGLE._unit = Angle.UNIT;
+            ZERO_ANGLE._data = ZERO_F64VECTOR;
+
+            UNIT_X = new Vector3D<Dimensionless>();
+            UNIT_X._unit = Dimensionless.UNIT;
+            UNIT_X._data = Float64Vector.valueOf(1, 0, 0);
+
+            UNIT_Y = new Vector3D<Dimensionless>();
+            UNIT_Y._unit = Dimensionless.UNIT;
+            UNIT_Y._data = Float64Vector.valueOf(0, 1, 0);
+
+            UNIT_Z = new Vector3D<Dimensionless>();
+            UNIT_Z._unit = Dimensionless.UNIT;
+            UNIT_Z._data = Float64Vector.valueOf(0, 0, 1);
+        } finally {
+            ImmortalContext.exit();
+        }
 	}
 	
 	
@@ -396,9 +435,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	@Override
 	public Vector3D times(Parameter k) {
 		
-		Parameter<?> xdk = this.get(X).times(k);
-		
-		Vector3D<?> V = Vector3D.newInstance(xdk.getUnit());
+		Unit unit = Parameter.productOf(this.getUnit(), k.getUnit());
+		Vector3D<?> V = Vector3D.newInstance(unit);
 		V._data = this._data.times(k.getValue());
 
 		return V;
@@ -435,8 +473,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
 		Float64 f = this._data.times(thatData);
-		Parameter xtk = this.get(X).times((Parameter)that.get(X));
-		Unit<?> unit = xtk.getUnit();
+		Unit<?> unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(X)).getUnit());
 		
 		return Parameter.valueOf(f.doubleValue(), unit);
 	}
@@ -455,8 +492,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		@SuppressWarnings("unchecked")
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
-		Parameter xtk = this.get(X).times((Parameter)that.get(X));
-		Unit<?> unit = xtk.getUnit();
+		Unit<?> unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(X)).getUnit());
 		
 		//	Carry out the multiplication.
 		double x = this._data.getValue(X)*thatData.getValue(X);
@@ -494,8 +530,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		//	Convert input vector to a Float64Vector.
 		Float64Vector thatData = toFloat64Vector(that, null);
 		
-		Parameter xtk = this.get(X).times((Parameter<?>)that.get(X));
-		Unit unit = xtk.getUnit();
+		Unit unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(X)).getUnit());
 		
 		Vector3D V = Vector3D.newInstance(unit);
 		V._data = this._data.cross(thatData);
@@ -564,6 +599,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	public <R extends Quantity> Vector3D<R> to(Unit<R> unit) {
 		if ((_unit == unit) || this._unit.equals(unit))
 			return (Vector3D<R>)this;
+        
 		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
 		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
 			Vector3D<R> result = (Vector3D<R>) Vector3D.copyOf(this);
@@ -575,6 +611,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		double y = cvtr.convert(_data.getValue(Y));
 		double z = cvtr.convert(_data.getValue(Z));
 		result._data = Float64Vector.valueOf(x,y,z);
+        
 		return result;
 	}
 
@@ -812,34 +849,6 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 		}
 	};
 	
-	///////////////////////
-	// Factory creation. //
-	///////////////////////
-
-	private Vector3D() {}
-	
-	@SuppressWarnings("rawtypes")
-	private static final ObjectFactory<Vector3D> FACTORY = new ObjectFactory<Vector3D>() {
-		@Override
-		protected Vector3D create() {
-			return new Vector3D();
-		}
-	};
-
-	@SuppressWarnings("unchecked")
-	private static <Q extends Quantity> Vector3D<Q> newInstance(Unit<Q> unit) {
-		Vector3D<Q> measure = FACTORY.object();
-		measure._unit = unit;
-		return measure;
-	}
-
-	private static <Q extends Quantity> Vector3D<Q> copyOf(Vector3D<Q> original) {
-		Vector3D<Q> measure = Vector3D.newInstance(original._unit);
-		measure._data = original._data.copy();
-		return measure;
-	}
-
-
 	/**
 	*  Tests the methods in this class.
 	**/

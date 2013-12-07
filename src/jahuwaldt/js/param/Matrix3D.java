@@ -56,7 +56,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 26, 2008
-*  @version June 18, 2013
+*  @version December 6, 2013
 **/
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
 
@@ -258,6 +258,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	public <R extends Quantity> Matrix3D<R> to(Unit<R> unit) {
 		if ((_unit == unit) || this._unit.equals(unit))
 			return (Matrix3D<R>)this;
+        
 		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
 		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
 			Matrix3D<R> result = (Matrix3D<R>)Matrix3D.copyOf(this);
@@ -413,9 +414,8 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	public Matrix3D times(Parameter k) {
 		Matrix3D<?> M = FACTORY.object();
 		
-		//	Multiply two of the parameters together to find the combined units.
-		Parameter xtk = this.get(0,0).times(k);
-		M._unit = xtk.getUnit();
+		//	Find the combined units.
+		M._unit = (Unit)Parameter.productOf(this.getUnit(), k.getUnit());
 		M._data = this._data.times(Float64.valueOf(k.getValue()));
 		
 		return M;
@@ -451,13 +451,13 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		//	Make sure the input vector is a Vector3D instance.
 		Vector3D T = Vector3D.valueOf(v);
 		
-		//	Multiply two of the parameters together to find the combined units.
-		Parameter xtk = this.get(0,0).times(T.get(0));
+		//	Find the combined units.
+		Unit unit = Parameter.productOf(this.getUnit(),((Parameter)v.get(0)).getUnit());
 
 		//	Multiply the vector and the matrix.
 		Float64Vector V = _data.times(T.toFloat64Vector());
 		
-		return Vector3D.valueOf(V, xtk.getUnit());
+		return Vector3D.valueOf(V, unit);
 	}
 
 	/**
@@ -474,10 +474,10 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 		//	Convert input matrix to a Float64Matrix.
 		Float64Matrix thatData = toFloat64Matrix(that, null);
 		
-		//	Multiply two of the parameters together to find the combined units.
-		Parameter xtk = this.get(0,0).times((Parameter)that.get(0,0));
+		//	Find the combined units.
+		Unit unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(0,0)).getUnit());
 
-		Matrix3D M = Matrix3D.newInstance(xtk.getUnit());
+		Matrix3D M = Matrix3D.newInstance(unit);
 		M._data = this._data.times(thatData);
 
 		return M;
@@ -607,8 +607,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 			FastTable.recycle(rows);
 		}
 		
-		Parameter xtk = this.get(0,0).times((Parameter)that.get(0,0));
-		Unit unit = xtk.getUnit();
+		Unit unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(0,0)).getUnit());
 
 		Float64Matrix matrix = _data.tensor(thatData);
 
