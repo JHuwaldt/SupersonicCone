@@ -47,7 +47,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version December 6, 2013
+*  @version December 11, 2013
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -155,41 +155,33 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
         try {
             ZERO_F64VECTOR = Float64Vector.valueOf(0, 0, 0);
 
-            ZERO = new Vector3D<Dimensionless>();
-            ZERO._unit = Dimensionless.UNIT;
+            ZERO = Vector3D.newInstance(Dimensionless.UNIT);
             ZERO._data = ZERO_F64VECTOR;
 
-            ZERO_POSITION = new Vector3D<Length>();
-            ZERO_POSITION._unit = Length.UNIT;
+            ZERO_POSITION = Vector3D.newInstance(Length.UNIT);
             ZERO_POSITION._data = ZERO_F64VECTOR;
 
-            ZERO_VELOCITY = new Vector3D<Velocity>();
-            ZERO_VELOCITY._unit = Velocity.UNIT;
+            ZERO_VELOCITY = Vector3D.newInstance(Velocity.UNIT);
             ZERO_VELOCITY._data = ZERO_F64VECTOR;
 
-            ZERO_ACCELERATION = new Vector3D<Acceleration>();
-            ZERO_ACCELERATION._unit = Acceleration.UNIT;
+            ZERO_ACCELERATION = Vector3D.newInstance(Acceleration.UNIT);
             ZERO_ACCELERATION._data = ZERO_F64VECTOR;
 
-            ZERO_FORCE = new Vector3D<Force>();
-            ZERO_FORCE._unit = Force.UNIT;
+            ZERO_FORCE = Vector3D.newInstance(Force.UNIT);
             ZERO_FORCE._data = ZERO_F64VECTOR;
 
-            ZERO_ANGLE = new Vector3D<Angle>();
-            ZERO_ANGLE._unit = Angle.UNIT;
+            ZERO_ANGLE = Vector3D.newInstance(Angle.UNIT);
             ZERO_ANGLE._data = ZERO_F64VECTOR;
 
-            UNIT_X = new Vector3D<Dimensionless>();
-            UNIT_X._unit = Dimensionless.UNIT;
+            UNIT_X = Vector3D.newInstance(Dimensionless.UNIT);
             UNIT_X._data = Float64Vector.valueOf(1, 0, 0);
 
-            UNIT_Y = new Vector3D<Dimensionless>();
-            UNIT_Y._unit = Dimensionless.UNIT;
+            UNIT_Y = Vector3D.newInstance(Dimensionless.UNIT);
             UNIT_Y._data = Float64Vector.valueOf(0, 1, 0);
 
-            UNIT_Z = new Vector3D<Dimensionless>();
-            UNIT_Z._unit = Dimensionless.UNIT;
+            UNIT_Z = Vector3D.newInstance(Dimensionless.UNIT);
             UNIT_Z._data = Float64Vector.valueOf(0, 0, 1);
+            
         } finally {
             ImmortalContext.exit();
         }
