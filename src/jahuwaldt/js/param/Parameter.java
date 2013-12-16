@@ -198,9 +198,9 @@ public final class Parameter<Q extends Quantity> implements
 	// Lookup tables //
 	///////////////////
 
-	static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP;
-	static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP;
-	static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP;
+	private static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP;
+	private static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP;
+	private static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP;
 
 	static {
         // Forces constants to ImmortalMemory.

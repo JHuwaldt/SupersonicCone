@@ -32,6 +32,7 @@ import javax.measure.converter.UnitConverter;
 
 import javolution.lang.MathLib;
 import javolution.context.ObjectFactory;
+import javolution.context.StackContext;
 import javolution.util.FastTable;
 import javolution.lang.ValueType;
 import javolution.lang.Realtime;
@@ -577,57 +578,60 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 	*  @see <a href="http://en.wikipedia.org/wiki/Kronecker_product">
 	*         Wikipedia: Kronecker Product</a>
 	**/
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	@Override
-	public Matrix tensor(Matrix that) {
-		Float64Matrix thatData;
-		
-		//	Convert "that" into a matrix of Float64 values.
-		if (that instanceof Matrix3D) {
-			Matrix3D T = (Matrix3D)that;
-			thatData = T._data;
-		
-		} else {
-			FastTable<Float64Vector> rows = FastTable.newInstance();
-			FastTable<Float64> rowi = FastTable.newInstance();
-			int numCols = that.getNumberOfColumns();
-			int numRows = that.getNumberOfRows();
-			for (int i=0; i < numRows; ++i) {
-				for (int j=0; j < numCols; ++j) {
-					Parameter p = (Parameter)that.get(i,j);
-					rowi.add(Float64.valueOf(p.getValue()));
-				}
-				rows.add(Float64Vector.valueOf(rowi));
-				rowi.clear();
-			}
-			
-			thatData = Float64Matrix.valueOf(rows);
-			
-			FastTable.recycle(rowi);
-			FastTable.recycle(rows);
-		}
-		
-		Unit unit = Parameter.productOf(this.getUnit(),((Parameter)that.get(0,0)).getUnit());
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @Override
+    public Matrix tensor(Matrix that) {
+        StackContext.enter();
+        try {
+            Float64Matrix thatData;
 
-		Float64Matrix matrix = _data.tensor(thatData);
+            //	Convert "that" into a matrix of Float64 values.
+            if (that instanceof Matrix3D) {
+                Matrix3D T = (Matrix3D) that;
+                thatData = T._data;
 
-		FastTable rows = FastTable.newInstance();
-		FastTable<Parameter> rowi = FastTable.newInstance();
-		int numRows = matrix.getNumberOfRows();
-		int numCols = matrix.getNumberOfColumns();
-		for (int i=0; i < numRows; ++i) {
-			for (int j=0; j < numCols; ++j) {
-				Parameter p = Parameter.valueOf(matrix.get(i,j).doubleValue(), unit);
-				rowi.add(p);
-			}
-			rows.add(DenseVector.valueOf(rowi));
-			rowi.clear();
-		}
-		
-		DenseMatrix M = DenseMatrix.valueOf(rows);
-		
-		return M;
-	}
+            } else {
+                FastTable<Float64Vector> rows = FastTable.newInstance();
+                FastTable<Float64> rowi = FastTable.newInstance();
+                int numCols = that.getNumberOfColumns();
+                int numRows = that.getNumberOfRows();
+                for (int i = 0; i < numRows; ++i) {
+                    for (int j = 0; j < numCols; ++j) {
+                        Parameter p = (Parameter) that.get(i, j);
+                        rowi.add(Float64.valueOf(p.getValue()));
+                    }
+                    rows.add(Float64Vector.valueOf(rowi));
+                    rowi.clear();
+                }
+
+                thatData = Float64Matrix.valueOf(rows);
+            }
+
+            Unit unit = Parameter.productOf(this.getUnit(), ((Parameter) that.get(0, 0)).getUnit());
+
+            Float64Matrix matrix = _data.tensor(thatData);
+
+            FastTable rows = FastTable.newInstance();
+            FastTable<Parameter> rowi = FastTable.newInstance();
+            int numRows = matrix.getNumberOfRows();
+            int numCols = matrix.getNumberOfColumns();
+            for (int i = 0; i < numRows; ++i) {
+                for (int j = 0; j < numCols; ++j) {
+                    Parameter p = Parameter.valueOf(matrix.get(i, j).doubleValue(), unit);
+                    rowi.add(p);
+                }
+                rows.add(DenseVector.valueOf(rowi));
+                rowi.clear();
+            }
+
+            DenseMatrix M = DenseMatrix.valueOf(rows);
+
+            return StackContext.outerCopy(M);
+
+        } finally {
+            StackContext.exit();
+        }
+    }
 
 	/**
  	* Compares this Matrix3D for approximate equality to zero
