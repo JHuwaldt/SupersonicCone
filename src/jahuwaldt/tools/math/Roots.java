@@ -1,7 +1,7 @@
 /*
 *   Roots  -- A collection of static methods for finding the roots of functions.
 *
-*   Copyright (C) 1999-2013 by Joseph A. Huwaldt.
+*   Copyright (C) 1999-2014 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import static java.lang.Math.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  October 8, 1997
-*  @version  December 3, 2013
+*  @version  January 23, 2014
 **/
 public class Roots {
 
@@ -151,7 +151,8 @@ public class Roots {
 	**/
 	public static double findRoot1D( Evaluatable1D eval, double x1,
 									double x2, double tol ) throws RootException  {
-		eval.function(x1);
+		if (tol < EPS)  tol = EPS;
+        eval.function(x1);
 		double value = eval.derivative(x1);
 		
 		if (Double.isNaN(value))
@@ -426,6 +427,7 @@ public class Roots {
 	**/
 	public static double aitken(Evaluatable1D eval, double x, double tol) throws RootException {
 		//	Reference: http://www.tm.bi.ruhr-uni-bochum.de/profil/mitarbeiter/meyers/Aitken.html
+		if (tol < EPS)  tol = EPS;
 		double fx0 = 1e99;
 		double fac = 1.0;
 		int m = MAXIT;
