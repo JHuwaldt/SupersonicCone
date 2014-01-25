@@ -2,7 +2,7 @@
 *   Vector3D -- A three element vector of Parameter objects that may represent
 *               a Cartesian coordinate.
 *
-*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2014 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -47,7 +47,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version December 11, 2013
+*  @version January 23, 2014
 **/
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -547,7 +547,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 	@SuppressWarnings("unchecked")
 	public Vector3D<Dimensionless> toUnitVector() {
 		double magnitude = this.normValue();
-		if (this.getUnit().equals(Dimensionless.UNIT) && MathLib.abs(magnitude-1) < Parameter.EPS1)
+		if (this.getUnit().equals(Dimensionless.UNIT) && MathLib.abs(magnitude-1) < Parameter.EPS)
 			return (Vector3D<Dimensionless>)this;
 		
 		Vector3D<Dimensionless> V = Vector3D.newInstance(Dimensionless.UNIT);

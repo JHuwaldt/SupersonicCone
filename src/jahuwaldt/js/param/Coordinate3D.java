@@ -1,7 +1,7 @@
 /*
 *   Coordinate3D -- A three element vector of Parameter objects representing a 3D coordinate.
 *
-*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2014 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -34,7 +34,7 @@ import javolution.lang.ValueType;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version March 7, 2013
+*  @version January 23, 2014
 **/
 public abstract class Coordinate3D<Q extends Quantity> extends
 			AbstractParamVector<Q,Coordinate3D<Q>> implements ValueType {
@@ -76,7 +76,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 			for (int i=0; i < 3; ++i) {
 				double thisVal = thisV3D.getValue(i);
 				double thatVal = thatV3D.getValue(i);
-				if (MathLib.abs(thisVal - thatVal) >= Parameter.epsValue(thisVal))
+				if (MathLib.abs(thisVal - thatVal) >= Parameter.EPS)
 					return false;
 			}
 		} catch (Exception e) {
