@@ -1,54 +1,58 @@
 /*
-*   ParamDatabase - A database or collection of Param objects.
-*
-*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2.1 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
-*
-*  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   ParamDatabase - A database or collection of Param objects.
+ *
+ *   Copyright (C) 1998-2014 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2.1 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.ParamTools;
 
 import java.util.*;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.io.IOException;
+import java.util.Map.Entry;
+import javolution.util.FastMap;
+import javolution.xml.XMLFormat;
+import javolution.xml.XMLSerializable;
+import javolution.xml.stream.XMLStreamException;
 
 
 /**
-*  <p>  A database of {@link Param} objects for use in my engineering programs.  </p>
-*
-*  <p>  This database or collection can be used to store parameter objects used
-*       by a program.  The database is keyed off the parameter label.
-*       Therefore, all parameter labels must be unique or new ones will
-*       overwrite old ones of the same name.  Also, once you've placed a
-*       parameter in a ParamDatabase, you must not change it's label.
-*  </p>
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author   Joseph A. Huwaldt	Date:	January 10, 1998
-*  @version  September 15, 2012
-**/
-public class ParamDatabase implements Iterable<Param<?>>, Serializable {
+ * <p> A database of {@link Param} objects for use in my engineering programs. </p>
+ * 
+ * <p> This database or collection can be used to store parameter objects used by a
+ * program. The database is keyed off the parameter label. Therefore, all parameter labels
+ * must be unique or new ones will overwrite old ones of the same name. Also, once you've
+ * placed a parameter in a ParamDatabase, you must not change it's label. </p>
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt	Date:	January 10, 1998
+ * @version February 4, 2014
+ */
+public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSerializable {
 
 	private static final long serialVersionUID = -194866493580603428L;
-	/**
-	*  The database is in a Hashtable.
-	**/
-	private transient HashMap<String,Param<?>> theDB = new HashMap<String,Param<?>>();
+    
+    /**
+     * The database is in a Map.
+     */
+	private transient FastMap<String,Param<?>> theDB = new FastMap<String,Param<?>>();
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -75,6 +79,14 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 		return theDB.isEmpty();
 	}
 
+    /**
+     * Returns the key set for this parameter database.  This is the set of parameter
+     * labels stored in the database.
+     */
+    public Set<String> keySet() {
+        return theDB.keySet();
+    }
+    
 	/**
 	*  Returns true if the database contains an element for the given label.
 	*
@@ -148,6 +160,13 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 		return theDB.values().iterator();
 	}
 
+    /**
+     * Return the Entry set for this database.
+     */
+    public Set<Entry<String,Param<?>>> entrySet() {
+        return theDB.entrySet();
+    }
+    
 	/**
 	*  Converts database to a rather lengthy String.
 	*
@@ -202,7 +221,7 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 		in.defaultReadObject();
 
 		// Create a new database.
-		theDB = new HashMap<String, Param<?>>();
+		theDB = new FastMap<String, Param<?>>();
 		
 		// Read in the number of methods in the file.
 		int size = in.readInt();
@@ -216,7 +235,28 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 		}
 
 	}
+    
+    /**
+     * Holds the default XML representation for this object.
+     */
+    protected static final XMLFormat<ParamDatabase> XML = new XMLFormat<ParamDatabase>(
+            ParamDatabase.class) {
+        @Override
+        public void read(XMLFormat.InputElement xml, ParamDatabase obj) throws XMLStreamException {
+            while (xml.hasNext()) {
+                Param<?> param = xml.getNext();
+                obj.put(param.getLabel(), param);
+            }
+        }
 
+        @Override
+        public void write(ParamDatabase obj, XMLFormat.OutputElement xml) throws XMLStreamException {
+            Set<Map.Entry<String, Param<?>>> entries = obj.entrySet();
+            for (Entry<String, Param<?>> entry : entries) {
+                xml.add(entry.getValue());
+            }
+        }
+    };
+    
 }
-
 
