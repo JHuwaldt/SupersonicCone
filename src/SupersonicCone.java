@@ -72,7 +72,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version February 18, 2012
+*  @version April 26, 2014
 **/
 public class SupersonicCone extends MDIApplication implements SharedData {
 	private static final short	WIN_WIDTH = 680;				//	Application frame width & height.
@@ -290,7 +290,7 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 				Icon appIcon = null;
 				
 				try {
-					URL imgURL = this.getClass().getResource( _resBundle.getString("applicationIconURL") );
+					URL imgURL = ClassLoader.getSystemResource( _resBundle.getString("applicationIconURL") );
 					appIcon = new ImageIcon(imgURL);
 				} catch (Exception ex) {ex.printStackTrace();}
 				
@@ -331,9 +331,9 @@ public class SupersonicCone extends MDIApplication implements SharedData {
 		String text = null;
 		try {
 		
-			URL url = this.getClass().getResource( urlStr);
+			URL url = ClassLoader.getSystemResource(urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), "UTF-8" );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
