@@ -1,5 +1,5 @@
 Supersonic Cone Source Code README
-27-JUL-2011
+11-JAN-2015
 
 Most of the source code for Supersonic cone is either protected by the Lesser General Public License (LesserGPL) or is public domain.  Copies of the LesserGPL license is provided along with the source code and the header of each source file indicates it's legal status (LesserGPL, public domain, or not written by me).
 
@@ -30,4 +30,4 @@ That's all I can think of right now.  If you have any other problems with the so
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com

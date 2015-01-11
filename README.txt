@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
-Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.2.1
-Date:  June 30, 2012
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.2.2
+Date:  January 11, 2015
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -39,6 +39,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.2.2     11-JAN-2015
+* Fixed a bug that could sometimes occur that would prevent the file dialog from working properly on MacOS X and Linux platforms.
+* Fixed a problem with the application bundle not working on recent versions of MacOS X.
+* Picked up a large number of code cleanups and updated libraries.
+
 Version 1.2.1     30-JUN-2012
 Fixed a bug that prevented the user from entering a number that started with a decimal point.
 
