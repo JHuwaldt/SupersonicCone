@@ -21,6 +21,7 @@
 **/
 package jahuwaldt.js.param;
 
+import jahuwaldt.tools.math.MathTools;
 import javax.measure.quantity.Quantity;
 
 import javolution.lang.MathLib;
@@ -34,7 +35,7 @@ import javolution.lang.ValueType;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version January 23, 2014
+*  @version March 1, 2014
 **/
 public abstract class Coordinate3D<Q extends Quantity> extends
 			AbstractParamVector<Q,Coordinate3D<Q>> implements ValueType {
@@ -65,10 +66,6 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 		if (obj == null)
 			return false;
 		
-		//	Check for exact equality.
-		if (this.equals(obj))
-			return true;
-		
 		//	Check for approximate equality of Vector3D's.
 		try {
 			Vector3D<Q> thisV3D = this.toVector3D();
@@ -76,7 +73,9 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 			for (int i=0; i < 3; ++i) {
 				double thisVal = thisV3D.getValue(i);
 				double thatVal = thatV3D.getValue(i);
-				if (MathLib.abs(thisVal - thatVal) >= Parameter.EPS)
+                double eps2 = MathTools.epsilon(thisVal)*10;
+                double eps = (eps2 > Parameter.EPS10 ? eps2 : Parameter.EPS10);
+				if (!MathTools.isApproxEqual(thisVal, thatVal, eps))
 					return false;
 			}
 		} catch (Exception e) {
@@ -98,7 +97,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 		Vector3D<Q> thisV3D = this.toVector3D();
 		for (int i=0; i < 3; ++i) {
 			double thisVal = thisV3D.getValue(i);
-			if (MathLib.abs(thisVal) >= Parameter.EPS)
+			if (MathLib.abs(thisVal) > Parameter.EPS)
 				return false;
 		}
 		

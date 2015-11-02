@@ -18,6 +18,7 @@
  */
 package jahuwaldt.js.param;
 
+import javax.measure.converter.ConversionException;
 import javax.measure.converter.UnitConverter;
 import javax.measure.quantity.*;
 import javax.measure.unit.NonSI;
@@ -36,11 +37,13 @@ import org.jscience.mathematics.vector.*;
  * This class represents a 3 element {@link Vector vector} of Parameter elements sharing
  * the same units. In geometrical terms, this vector represents a set of 3 Cartesian
  * coordinates.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
+ *
  * @author Joseph A. Huwaldt, Date: November 15, 2008
- * @version October 23, 2015
+ * @version October 30, 2015
+ *
+ * @param <Q> The Quantity (unit type, such as Length or Volume) of this vector.
  */
 public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implements XMLSerializable {
 
@@ -191,6 +194,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * Returns a {@link Vector3D} instance holding the specified <code>double</code>
      * values stated in the specified units.
      *
+     * @param <Q>  the Quantity (unit type, e.g. Length or Volume) of this vector.
      * @param x    the x value stated in the specified unit.
      * @param y    the y value stated in the specified unit.
      * @param z    the z value stated in the specified unit.
@@ -208,9 +212,10 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * Returns a {@link Vector3D} instance holding the specified <code>Parameter</code>
      * values. All the values are converted to the same units as the x value.
      *
-     * @param x the x value.
-     * @param y the y value.
-     * @param z the z value.
+     * @param <Q> the Quantity (unit type, e.g. Length or Volume) of this vector.
+     * @param x   the x value.
+     * @param y   the y value.
+     * @param z   the z value.
      * @return the vector having the specified values in the units of x.
      */
     public static <Q extends Quantity> Vector3D<Q> valueOf(Parameter<Q> x, Parameter<Q> y, Parameter<Q> z) {
@@ -226,6 +231,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * Returns a {@link Vector3D} instance containing the specified vector of Float64
      * values stated in the specified units. The vector must have only 3 elements.
      *
+     * @param <Q>    the Quantity (unit type, e.g. Length or Volume) of this vector.
      * @param vector the vector of Float64 values stated in the specified unit (must have
      *               dimension of 3).
      * @param unit   the unit in which the coordinates are stated.
@@ -246,6 +252,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * values with compatible units. The vector must have only 3 elements. All the values
      * are converted to the same units as the 1st value.
      *
+     * @param <Q>    the Quantity (unit type, e.g. Length or Volume) of this vector.
      * @param vector the vector of Parameter values (must have dimension of 3).
      * @return the vector having the specified values.
      */
@@ -256,7 +263,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
         if (vector.getDimension() != 3)
             throw new DimensionException(RESOURCES.getString("v3dBadDimErr"));
 
-        return Vector3D.valueOf((Parameter<Q>)vector.get(X), (Parameter<Q>)vector.get(Y), (Parameter<Q>)vector.get(Z));
+        return Vector3D.valueOf(vector.get(X), vector.get(Y), vector.get(Z));
     }
 
     /**
@@ -520,6 +527,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
     /**
      * Returns this vector converted to a unit vector by dividing all the vector's
      * elements by the length ({@link #norm}) of this vector.
+     *
+     * @return this vector converted to a unit vector
      */
     public Vector3D<Dimensionless> toUnitVector() {
         double magnitude = this.normValue();
@@ -545,6 +554,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
     /**
      * Returns the unit in which the {@link #getValue values} in this vector are stated
      * in.
+     *
+     * @return the unit in which the values in this vector are stated
      */
     @Override
     public Unit<Q> getUnit() {
@@ -554,13 +565,14 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
     /**
      * Returns the equivalent to this vector but stated in the specified unit.
      *
+     * @param <R>  the Quantity (unit type, e.g. Length or Volume) of the returned vector.
      * @param unit the unit of the vector to be returned.
      * @return a vector equivalent to this vector but stated in the specified unit.
      * @throws ConversionException if the current model does not allows for conversion to
      * the specified unit.
      */
     @Override
-    public <R extends Quantity> Vector3D<R> to(Unit<R> unit) {
+    public <R extends Quantity> Vector3D<R> to(Unit<R> unit) throws ConversionException {
         if ((_unit == unit) || this._unit.equals(unit))
             return (Vector3D<R>)this;
 
@@ -584,6 +596,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * <code>ClassCastException</code> if the dimension of the specified quantity and this
      * parameter's unit dimension do not match.
      *
+     * @param <T>  the Quantity (unit type, e.g. Length or Volume) of the returned vector.
      * @param type the quantity class identifying the nature of the unit.
      * @return this Vector3D parameterized with the specified type.
      * @throws ClassCastException if the dimension of this parameter's unit is different
@@ -599,6 +612,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 
     /**
      * Returns a Cartesian Vector3D representation of this vector.
+     *
+     * @return a Cartesian Vector3D representation of this vector
      */
     @Override
     public Vector3D<Q> toVector3D() {
@@ -606,8 +621,10 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
     }
 
     /**
-     * Returns the values stored in this vector, stated in this vector's
+     * Returns double the values stored in this vector, stated in this vector's
      * {@link #getUnit unit}, as a Float64Vector.
+     *
+     * @return the values stored in this vector as a Float64Vector
      */
     public Float64Vector toFloat64Vector() {
         return _data;
@@ -622,7 +639,9 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      *       | 0 -c  b|      |a|
      *       | c  0 -a| &lt;--  |b|
      *       |-b  a  0|      |c|
-     * <pre></p>
+     * </pre></p>
+     *
+     * @return a 3x3 skew-symmetric matrix representation of the values in this vector
      */
     public Matrix3D<Q> toSkewSymmetric() {
         return makeSkewSymmetric(_data.getValue(X), _data.getValue(Y), _data.getValue(Z), _unit);
@@ -640,14 +659,16 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * </pre></p>
      *
      * <p>
-     * This is a more efficient convenience method equivalent to:<code>
-     *       Vector3D.valueOf(a, b, c, Dimensionless.UNIT).toSkewSymmetric();
-     * </code></p>
+     * This is a more efficient convenience method equivalent to:
+     * <code>Vector3D.valueOf(a, b, c, Dimensionless.UNIT).toSkewSymmetric();</code></p>
      *
+     * @param <R>  the Quantity (unit type, e.g. Length or Volume) of the returned matrix.
      * @param a    The 1st element of the 3D vector
      * @param b    The 2nd element of the 3D vector
      * @param c    The 3rd element of the 3D vector
      * @param unit The unit that the elements are stated in.
+     * @return a 3x3 skew-symmetric matrix representation of the values in the input 3D
+     *         vector.
      */
     public static <R extends Quantity> Matrix3D<R> makeSkewSymmetric(double a, double b, double c, Unit<R> unit) {
         Float64Vector row1 = Float64Vector.valueOf(0, -c, b);
@@ -805,6 +826,8 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
 
     /**
      * Tests the methods in this class.
+     *
+     * @param args Command line arguments (ignored).
      */
     public static void main(String args[]) {
         System.out.println("Testing Vector3D:  test = result [correct result]");
