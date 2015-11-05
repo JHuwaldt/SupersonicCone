@@ -274,4 +274,30 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
         return Double.compare(this.normValue(), thatValue);
     }
 
+    /**
+     * Fills the input Java array with the values of the coordinates of this vector in
+     * the current units.
+     * 
+     * @param array An existing array of at least this.getDimension() size that will be
+     * filled with the values from this vector.
+     * @return The input Java array filled with the coordinate values from this vector.
+     */
+    public double[] toArray(double[] array) {
+        int size = this.getDimension();
+        for (int i=size-1; i >= 0; --i) {
+            array[i] = this.getValue(i);
+        }
+        return array;
+    }
+    
+    /**
+     * Returns a new Java array that contains the values of the coordinates of this vector in
+     * the current units.
+     * 
+     * @return A new Java array of values from this vector.
+     */
+    public double[] toArray() {
+        double[] arr = new double[this.getDimension()];
+        return toArray(arr);
+    }
 }
