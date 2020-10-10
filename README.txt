@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.2
-Date:  January 11, 2015
+Version:  1.2.3
+Date:  October 10, 2020
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -39,6 +39,10 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.3 10-OCT-2020
+* Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+* Fixed a long-standing problem with the Windows menu getting out of synch with the open windows.
+
 Version 1.2.2     11-JAN-2015
 * Fixed a bug that could sometimes occur that would prevent the file dialog from working properly on MacOS X and Linux platforms.
 * Fixed a problem with the application bundle not working on recent versions of MacOS X.
@@ -72,18 +76,21 @@ Original public release of the Supersonic Cone application.
 
 Legal Notice:
 Supersonic Cone is a program for computing the properties of supersonic air flow past a semi-infinite cone.
+Copyright (C) 2004-2020  Joseph A. Huwaldt
 
-Please feel free to use any fragment of the code in this file that you need in your own work. As far as I am concerned, it's in the public domain. No permission is necessary or required. Credit is always appreciated if you use a large chunk or base a significant product on one of my examples, but that's not required either.
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
-This code is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
 
-Portions of this program are protected by the GNU Lesser General Public License.  Please check the top of each source file for it's legal status.
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
+    http://www.gnu.org/copyleft/gpl.html
 
-Source code for this program is available from the following web site:
-http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
+The source code for this program is available for download here:
+http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
 
 Feel free to contact me if you have any problems or questions about this program.
 
 Ad astra,
 
 Joseph A. Huwaldt
+jhuwaldt@me.com
