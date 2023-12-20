@@ -27,7 +27,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  February 18, 2012
+*  @version  December 16, 2023
 **/
 public class GammaVerifier implements ParamVerifier {
 	
@@ -42,6 +42,7 @@ public class GammaVerifier implements ParamVerifier {
 	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
 	*           it will clear the parameter.
 	**/
+    @Override
 	public Parameter check(Component root, Parameter value) {
 		Parameter outValue = value;
 		

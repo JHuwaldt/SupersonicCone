@@ -2,7 +2,7 @@
 *   BrowserHelp - Provide "help" information to a program by opening an
 *                 HTML document using a web browser.
 *
-*   Copyright (C) 1999-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2023 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,12 +22,9 @@
 **/
 package jahuwaldt.util;
 
-
-import java.applet.Applet;
+import java.awt.Desktop;
 import java.net.URL;
-import java.io.IOException;
-
-import com.centerkey.utils.BareBonesBrowserLaunch;
+import static java.util.Objects.nonNull;
 
 
 /**
@@ -37,7 +34,7 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: October 7, 1999
-*  @version July 7, 2011
+*  @version December 5, 2023
 **/
 public class BrowserHelp implements HelpSystem, java.io.Serializable {
 
@@ -45,18 +42,11 @@ public class BrowserHelp implements HelpSystem, java.io.Serializable {
 	*  URL to web page with "help/info" information.
 	**/
 	private URL helpURL = null;
-	
-	/**
-	*  The applet that is using this help system
-	*  (if any).  Used for communicating with the web
-	*  browser that this applet is running inside of.
-	**/
-	private	transient Applet helpApplet=null;
-	
+		
 
 	//-----------------------------------------------------------------------------
 	/**
-	*  Dont' allow users access to the default constructor.
+	*  Don't allow users access to the default constructor.
 	**/
 	protected BrowserHelp() { }
 
@@ -72,36 +62,17 @@ public class BrowserHelp implements HelpSystem, java.io.Serializable {
 		this.helpURL = helpURL;
 	}
 
-	/**
-	*  Constructor that accepts the URL pointing to help information
-	*  to show and a reference to the applet that this object is running
-	*  inside of.  The applet reference is required in order to communicate
-	*  with the web browser.
-	*
-	*  @param  helpURL    The URL pointing to help information to show in a
-	*                     web browser.
-	*  @param  theApplet  Reference to the applet that this object is running
-	*                     inside of.
-	**/
-	public BrowserHelp(URL helpURL, Applet theApplet) {
-		this.helpApplet = theApplet;
-		this.helpURL = helpURL;
-	}
-
 	//-----------------------------------------------------------------------------
 	/**
 	*  Method that displays the stored URL in a web browser when called.
 	**/
+    @Override
 	public void showHelp() {
 	
-		// If help is available, show the specified URL in a web browser.
-		if ( helpAvailable() ) {
-			if (helpApplet != null)
-				// If we are in an applet show the help on it's own page.
-				helpApplet.getAppletContext().showDocument(helpURL, "_self");
-			else
-				// If in application, launch browser and show page.
-				showDocument( helpURL );
+        // If help is available, show the specified URL in a web browser.
+        if (helpAvailable()) {
+            // If in application, launch browser and show page.
+            showDocument(helpURL);
 		}
 		
 	}
@@ -111,17 +82,25 @@ public class BrowserHelp implements HelpSystem, java.io.Serializable {
 	*
 	*  @return Returns true if help information is available, false otherwise.
 	**/
+    @Override
 	public boolean helpAvailable() {
-		return (helpURL != null);
+		return (nonNull(helpURL));
 	}
 
 	/**
 	*  Open the specified URL in the default web browser.
 	**/
     private void showDocument( URL url ) {
-    
-		// Launch a web browser and display the requested URL.
-		BareBonesBrowserLaunch.openURL(url.toString());
+        try {
+            // Launch a web browser and display the requested URL.
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))
+                Desktop.getDesktop().browse(url.toURI());
+            else {
+                System.out.println("Desktop.browse() is not supported on this platform.");
+            }
+        } catch (Exception err) {
+            err.printStackTrace();
+        }
 
 	}
     

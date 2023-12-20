@@ -37,7 +37,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 16, 2000
- * @version November 13, 2015
+ * @version December 12, 2023
  */
 public class AppUtilities {
 
@@ -45,9 +45,7 @@ public class AppUtilities {
     private static int nthWindow = 0;
 
     //  OS flags.
-    private static final boolean kIsMacOS = System.getProperty("mrj.version") != null
-            || System.getProperty("os.name").startsWith("Mac OS");
-    private static final boolean kIsWindows = System.getProperty("os.name").startsWith("Windows");
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").startsWith("Windows");
 
     /**
      * Prevent anyone from instantiating this utility class.
@@ -55,37 +53,14 @@ public class AppUtilities {
     private AppUtilities() { }
 
     /**
-     * Returns true if this program is running in a MacOS 8/9 environment, false is
+     * Returns true if this program is running in any MacOS environment, false is
      * returned otherwise.
      *
-     * @return true if this program is running in a MacOS 8/9 environment, false is
-     *         returned otherwise.
-     */
-    public static boolean isMacOSClassic() {
-        return kIsMacOS && System.getProperty("os.name").equalsIgnoreCase("Mac OS");
-
-    }
-
-    /**
-     * Returns true if this program is running in a MacOS X environment, false is returned
-     * otherwise.
-     *
-     * @return true if this program is running in a MacOS X environment, false is returned
-     *         otherwise.
-     */
-    public static boolean isMacOSX() {
-        return kIsMacOS && System.getProperty("os.name").equalsIgnoreCase("Mac OS X");
-    }
-
-    /**
-     * Returns true if this program is running in any MacOS (8/9/X) environment, false is
-     * returned otherwise.
-     *
-     * @return true if this program is running in any MacOS (8/9/X) environment, false is
+     * @return true if this program is running in any MacOS environment, false is
      *         returned otherwise.
      */
     public static boolean isMacOS() {
-        return kIsMacOS;
+        return MacOSUtilities.isMacOS();
     }
 
     /**
@@ -95,7 +70,7 @@ public class AppUtilities {
      * @return true if this program is running in a MS Windows environment.
      */
     public static boolean isWindows() {
-        return kIsWindows;
+        return IS_WINDOWS;
     }
 
     /**
@@ -297,11 +272,10 @@ public class AppUtilities {
                     file = file.getParentFile();
                     return file.toURI().toURL();
                 }
-            } catch (MalformedURLException e) {
-                /* Just move on. */
-            } catch (URISyntaxException e) {
+            } catch (MalformedURLException | URISyntaxException e) {
                 /* Just move on. */
             }
+            /* Just move on. */
 
             //  Fall back on "user.dir" if all else fails.
             //  However, on some systems this will return the directory where the program is executed,
@@ -502,7 +476,7 @@ public class AppUtilities {
      */
     public static JMenu buildMenu(Object eventTarget, String name, List<String[]> menuDesc)
             throws NoSuchMethodException {
-        return buildMenu(eventTarget, name, menuDesc.toArray(new String[menuDesc.size()][]));
+        return buildMenu(eventTarget, name, menuDesc.toArray(new String[0][]));
     }
 
     /**
@@ -593,7 +567,7 @@ public class AppUtilities {
         if (accelerator != null && !accelerator.equals("")) {
             // Add the accelerator key.
             Toolkit tk = Toolkit.getDefaultToolkit();
-            int accCharMask = tk.getMenuShortcutKeyMask();
+            int accCharMask = tk.getMenuShortcutKeyMaskEx();
             menuItem.setAccelerator(KeyStroke.getKeyStroke(accelerator.charAt(0), accCharMask, false));
         }
 

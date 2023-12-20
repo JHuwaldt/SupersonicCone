@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.3
-Date:  October 10, 2020
+Version:  1.2.4
+Date:  December 16, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -12,24 +12,24 @@ Technically, this program uses the technique of numerically integrating the Tayl
 
 Installation Instructions:
 
-MacOS X:
-You should have received this application as a compressed disk image file (SupersonicCone_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Supersonic Cone), this read me file (README.txt), and some license related legalese.
+MacOS:
+You should have received this application as a compressed disk image file (SupersonicCone_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Supersonic Cone), this read me file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Supersonic Cone icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the Supersonic Cone icon to a convenient location on your computer. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required (the Java JRE is included in the application bundle).
 
 
 Windows:
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have the a Java 11 or later Java Runtime Environment (JRE) installed on your computer.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
 You should have received this application as a ZIP archive file (SupersonicCone_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named SupersonicCone.jar, this read me file and some license information.
 
-To install this program, simply drag the SupersonicCone.jar icon to a convenient location on your hard drive.  It should work from anywhere just by double-clicking on it.
+To install this program, simply drag the SupersonicCone.jar icon to a convenient location on your computer.  It should work from anywhere just by double-clicking on it.
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have a Java 11 or later Java Runtime Environment (JRE) installed on your computer and on your search path.  If you do not, you can get it from:  https://www.java.com or an open source version from http://azul.com.
 
 You should have received this application as a compressed archive file (SupersonicCone_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf SupersonicCone_#.#.#_Linux_and_Others.tgz", you will get a file named SupersonicCone.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
@@ -39,6 +39,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.4 16-DEC-2023
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+
 Version: 1.2.3 10-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 * Fixed a long-standing problem with the Windows menu getting out of synch with the open windows.
@@ -76,7 +81,7 @@ Original public release of the Supersonic Cone application.
 
 Legal Notice:
 Supersonic Cone is a program for computing the properties of supersonic air flow past a semi-infinite cone.
-Copyright (C) 2004-2020  Joseph A. Huwaldt
+Copyright (C) 2004-2023  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -86,11 +91,11 @@ You should have received a copy of the GNU General Public License along with thi
     http://www.gnu.org/copyleft/gpl.html
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/StdAtmosphere/StdAtmosphere.html
+http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 Feel free to contact me if you have any problems or questions about this program.
 
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com
