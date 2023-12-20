@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  1.2.4
-Date:  December 16, 2023
+Date:  December 20, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -39,10 +39,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
-Version: 1.2.4 16-DEC-2023
+Version: 1.2.4 20-DEC-2023
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
 * The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Other minor code improvements.
 
 Version: 1.2.3 10-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
