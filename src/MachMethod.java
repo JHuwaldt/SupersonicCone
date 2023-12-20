@@ -12,14 +12,13 @@
 *      --- Joseph A. Huwaldt
 **/
 
-import java.awt.Component;
-import javax.swing.JOptionPane;
-
-import javax.measure.quantity.Dimensionless;
-import javax.measure.quantity.Angle;
-
+import jahuwaldt.js.ParamTools.AbstractParamMethod;
+import jahuwaldt.js.ParamTools.ParamVerifier;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.ParamTools.*;
+import java.awt.Component;
+import javax.measure.quantity.Angle;
+import javax.measure.quantity.Dimensionless;
+import javax.swing.JOptionPane;
 
 
 /**
@@ -29,7 +28,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  February 18, 2012
+*  @version  December 20, 2023
 **/
 public class MachMethod extends AbstractParamMethod<Dimensionless> implements SharedData, ParamVerifier {
 	
@@ -56,6 +55,7 @@ public class MachMethod extends AbstractParamMethod<Dimensionless> implements Sh
 	*                   [0=cone half-angle (thetaC), 1=oblique shock angle (thetaS)].
 	*  @return  Mach number (M).
 	**/
+    @Override
 	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
 		double thetaC = inputs[0].doubleValue(Angle.UNIT);
 		double thetaS = inputs[1].doubleValue(Angle.UNIT);
@@ -78,6 +78,7 @@ public class MachMethod extends AbstractParamMethod<Dimensionless> implements Sh
 	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
 	*           it will clear the parameter.
 	**/
+    @Override
 	public Parameter check(Component root, Parameter value) {
 		Parameter outValue = value;
 		

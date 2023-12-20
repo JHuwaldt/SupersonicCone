@@ -1,7 +1,7 @@
 /*
 *   ConicalShock -- Class that comptues the properties of a semi-infinite cone in supersonic flow.
 *   
-*   Copyright (C) 2004-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 2004-2023 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,16 +21,9 @@
 **/
 package jahuwaldt.aero;
 
+import jahuwaldt.tools.math.*;
 import static java.lang.Math.*;
-
-import jahuwaldt.tools.math.Derivatives;
-import jahuwaldt.tools.math.StoppingCondition;
-import jahuwaldt.tools.math.IntegratorException;
-import jahuwaldt.tools.math.RungeKutta45;
-import jahuwaldt.tools.math.Roots;
-import jahuwaldt.tools.math.RootException;
-import jahuwaldt.tools.math.AbstractEvaluatable1D;
-import jahuwaldt.tools.math.MathTools;
+import static java.util.Objects.isNull;
 
 
 /**
@@ -43,7 +36,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 24, 2004
-*  @version February 18, 2012
+*  @version December 20, 2023
 **/
 public class ConicalShock {
 
@@ -51,39 +44,39 @@ public class ConicalShock {
 	*  Constant indicating that a strong shock solution should
 	*  be returned from shockAngle().
 	**/
-	public static final boolean kStrong = true;
+	public static final boolean STRONG = true;
 	
 	/**
 	*  Constant indicating that a weak shock solution should
 	*  be returned from shockAngle();
 	**/
-	public static final boolean kWeak = false;
+	public static final boolean WEAK = false;
 	
 	/**
 	*  Error Messages.
 	**/
-	private static final String kMachSubsonicErr = "Mach number must be supersonic.";
-	private static final String kThetaToLargeErr = "Cone half-angle indicates detatched shock.";
+	private static final String MACH_SUBSONIC_ERR = "Mach number must be supersonic.";
+	private static final String THETA_TOLARGE_ERR = "Cone half-angle indicates detatched shock.";
 
 	//  The step size (in radians) used in the ODE integrator.
-	private static final double kStepSize = 1e-6;
+	private static final double STEP_SIZE = 1e-6;
 	
 	//  Conversion from degrees to radians.
-	private static final double kDegToRad = PI/180.;
+	private static final double DEG2RAD = PI/180.;
 	
 	//  PI/2.
-	private static final double kPiOver2 = PI*0.5;
+	private static final double HALF_PI = PI*0.5;
 	
 	//  One degree in radians.
-	private static final double kRad1D = PI/180.;
+	private static final double RAD_1DEG = PI/180.;
 	
 	//  Tolerance on solvers.
-	private static final double kTol = 1e-9;
+	private static final double TOL = 1e-9;
 
 	/**
 	*  The maximum Mach number used in freeStreamMach().
 	**/
-	private static final double kMaxMach = 100.;
+	private static final double MAX_MACH = 100.;
 	
 	//  Interface for communicating with ODE Integrator.
 	private final IntegratorInterface rkInt = new IntegratorInterface();
@@ -114,12 +107,11 @@ public class ConicalShock {
 	private double PTc_PT0 = 1;
 
 	//  Storage for initial conditions for the integrator.
-	private double[] y0 = new double[2];
+	private final double[] y0 = new double[2];
 	
 	//  Storage for intermediate results.
 	private double[] xout;			//  xout[0..nSteps-1]
 	private double[][] yout;		//  yout[0..nSteps-1][0..nVars-1]
-	private int nstep;
 	
 	
 	/**
@@ -301,23 +293,23 @@ public class ConicalShock {
 	public double coneAngle(double M1, double thetaS) {
 		
 		//  If the same values have been passed in twice in a row, don't re-calculate.
-		if (abs(M1 - oldM1) < kTol && abs(thetaS - oldThetaS) < kTol)
+		if (abs(M1 - oldM1) < TOL && abs(thetaS - oldThetaS) < TOL)
 			return oldThetaC;
 		
 		//  Check for illegal inputs.
 		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
-		if (thetaS-kTol > kPiOver2)
+			throw new IllegalArgumentException(MACH_SUBSONIC_ERR);
+		if (thetaS-TOL > HALF_PI)
 			throw new IllegalArgumentException("Shock angle can not be greater than 90 degrees");
 			
 		double mu = ShockMethods.machAngle(M1);
-		if (thetaS+kTol < mu)
+		if (thetaS+TOL < mu)
 			throw new IllegalArgumentException("Shock angle can not be less than Mach wave angle (" +
 						(float)toDegrees(mu) + " deg for M1 = " + (float)M1 + ").");
 			
 		//  Check for special cases.
 		//  Normal Shock = Pi/2
-		if (abs(thetaS - kPiOver2) < kTol) {
+		if (abs(thetaS - HALF_PI) < TOL) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
 			oldThetaC = 0;
@@ -326,7 +318,7 @@ public class ConicalShock {
 			return 0;
 		}
 		//  Mach wave
-		if (abs(thetaS - mu) < kTol) {
+		if (abs(thetaS - mu) < TOL) {
 			oldM1 = M1;
 			oldThetaS = thetaS;
 			oldThetaC = 0;
@@ -353,7 +345,7 @@ public class ConicalShock {
 		y0[0] = Vr2p;	y0[1] = Vt2p;
 		
 		//	Allocate storage for intermediate results.
-		if (xout == null) {
+		if (isNull(xout)) {
 			xout = new double[50];
 			yout = new double[50][2];
 		}
@@ -361,11 +353,10 @@ public class ConicalShock {
 		//  Integrate the Taylor-Maccoll equations from thetaS to thetaC.
 		int nstep = 0;
 		try {
-			nstep = rk.integrate(thetaS, y0, rkInt, kTol/10, -kStepSize, kStepSize/1000, rkInt, xout, yout, kStepSize);
+			nstep = rk.integrate(thetaS, y0, rkInt, TOL/10, -STEP_SIZE, STEP_SIZE/1000, rkInt, xout, yout, STEP_SIZE);
 		} catch (IntegratorException e) {
 			e.printStackTrace();
 		}
-		//System.out.println("nstep = " + nstep + ", thetaS = " + (float)toDegrees(thetaS));
 		
 		//  Find where zero was crossed.
 		int j=0;
@@ -399,8 +390,7 @@ public class ConicalShock {
 	*  Method that computes the oblique shock wave angle given the
 	*  cone half-angle and the Mach number upstream of the oblique shock.
 	*  The cone half-angle must be less than that angle where the shock
-	*  becomes separated and a bow shock is formed (can this be determined
-	*  analytically?).
+	*  becomes separated and a bow shock is formed.
 	*
 	*  @param  M1      The Mach number upstream of the oblique shock.
 	*  @param  thetaC  The cone half-angle (conical incline angle) in radians
@@ -413,11 +403,11 @@ public class ConicalShock {
 	public double shockAngle(double M1, double thetaC, boolean type) throws RootException {
 	
 		if (M1 < 1.0)
-			throw new IllegalArgumentException(kMachSubsonicErr);
+			throw new IllegalArgumentException(MACH_SUBSONIC_ERR);
 		
 		// Is theta == 0?
-		if (abs(thetaC) <= kTol/10) {
-			if (type == kWeak) {
+		if (abs(thetaC) <= TOL/10) {
+			if (type == WEAK) {
 				// We have a Mach wave (beta == mu).
 				oldM1 = M1;
 				Mc = M1;
@@ -429,10 +419,10 @@ public class ConicalShock {
 				// We have a normal shock.
 				oldM1 = M1;
 				oldThetaC = thetaC;
-				oldThetaS = kPiOver2;
+				oldThetaS = HALF_PI;
 				Mc = ShockMethods.ns_M2(M1, gam);
 				PTc_PT0 = ShockMethods.ns_PT2PT1(M1, Mc, gam);
-				return kPiOver2;
+				return HALF_PI;
 			}
 		}
 		
@@ -442,14 +432,14 @@ public class ConicalShock {
 		
 		// Use a root solver to find thetaS.
 		double thetaSCrit = thetaSCrit(M1);
-		double thetaS = 0;
-		if (type == kWeak)
+		double thetaS;
+		if (type == WEAK)
 			// Find weak solution.
-			thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, kTol);
+			thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, TOL);
 		
 		else
 			// Find strong solution.
-			thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, kPiOver2, kTol);
+			thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, HALF_PI, TOL);
 		
 		return thetaS;
 	}
@@ -463,11 +453,11 @@ public class ConicalShock {
 	*  @param  M1  The Mach number upstream of the shock.
 	*  @return The approximate critical shock angle in radians.
 	**/
-	private static final double thetaSCrit(double M1) {
+	private static double thetaSCrit(double M1) {
 		if (M1 <= 1.5)
-			return (47.984*M1*M1 - 145.41*M1 + 178.86)*kDegToRad;
+			return (47.984*M1*M1 - 145.41*M1 + 178.86)*DEG2RAD;
 		
-		return (-0.4583*M1*M1 + 4.1509*M1 + 63.222)*kDegToRad;
+		return (-0.4583*M1*M1 + 4.1509*M1 + 63.222)*DEG2RAD;
 	}
 	
 	/**
@@ -485,7 +475,7 @@ public class ConicalShock {
 		// First, deal with special cases.
 		
 		// Is thetaC == 0?
-		if (abs(thetaC) <= kTol/10) {
+		if (abs(thetaC) <= TOL/10) {
 			// We have a Mach wave (beta == mu).
 			oldM1 = 1.0/sin(thetaS);
 			Mc = oldM1;
@@ -495,16 +485,16 @@ public class ConicalShock {
 		}
 		
 		// Is theta > theta max?
-		double thetaMax = coneAngle(kMaxMach, thetaS);
+		double thetaMax = coneAngle(MAX_MACH, thetaS);
 		if (thetaC > thetaMax)
-			throw new IllegalArgumentException(kThetaToLargeErr);
+			throw new IllegalArgumentException(THETA_TOLARGE_ERR);
 
 		// Initialize the evaluatable function for our root solver.
 		machfn.thetaS = thetaS;
 		machfn.setInitialValue(thetaC);
 		
 		// Use a root solver to find Mach number.
-		double mach = Roots.findRoot1D(machfn, 1.0/sin(thetaS), kMaxMach, kTol);
+		double mach = Roots.findRoot1D(machfn, 1.0/sin(thetaS), MAX_MACH, TOL);
 		
 		return mach;
 	}
@@ -530,6 +520,7 @@ public class ConicalShock {
 		* @params y    Array containing the state of the variables (Vr', Vt').
 		* @return      Returns reference to the input array "ydot" containing the derivatives.
 		**/
+        @Override
 		public double[] derivs(double[] ydot, double x, double[] y) {
 		
 			double Vrp = y[0];			/*	y(0) = Vr'	*/
@@ -558,11 +549,10 @@ public class ConicalShock {
 		*  @param  y    The array of outputs of the ODE at x.
 		*  @param  step The current step count (step >= 1).
 		**/
+        @Override
 		public boolean stop(double x, double[] y, int step) {
 			double theta = y[1];
-			if (theta >= 0 || x <= 0)
-				return true;
-			return false;
+			return theta >= 0 || x <= 0;
 		}
 	}
 
@@ -575,12 +565,13 @@ public class ConicalShock {
     **/
     private static class ThetaSEvaluator extends AbstractEvaluatable1D {
     	public double M;
-		private ConicalShock cs;
+		private final ConicalShock cs;
 		
 		public ThetaSEvaluator(ConicalShock cs) {
 			this.cs = cs;
 		}
 		
+        @Override
     	public double function (double thetaS) {
 			double thetaC = cs.coneAngle(M, thetaS);
     		double value = thetaC - getInitialValue();
@@ -599,12 +590,13 @@ public class ConicalShock {
     **/
     private static class MachEvaluator extends AbstractEvaluatable1D {
     	public double thetaS;
-		private ConicalShock cs;
+		private final ConicalShock cs;
 		
 		public MachEvaluator(ConicalShock cs) {
 			this.cs = cs;
 		}
 		
+        @Override
     	public double function (double mach) {
 			double thetaC = cs.coneAngle(mach, thetaS);
     		double value = thetaC - getInitialValue();
@@ -637,26 +629,23 @@ public class ConicalShock {
 		
 			//  Use Mach wave as initial value of the shock angle (it can't be less than this).
 			double thetaS = ShockMethods.machAngle(M1);
-			
-			//  Initial value for thetaC.
-			double thetaC = 0;
-			
+						
 			//  Output data.
 			System.out.println("\n\tM1\t\tmu (deg)");
 			System.out.println("\t" + M1 + "\t\t" + (float)toDegrees(thetaS));
 			System.out.println("\tthetaS\t\tthetaC\t\tMc");
 			
 			//  Begin looping through conical shock angles.
-			while (thetaS < kPiOver2) {
+			while (thetaS < HALF_PI) {
 				//  Compute the required conical angle.
-				thetaC = cs.coneAngle(M1, thetaS);
+				double thetaC = cs.coneAngle(M1, thetaS);
 				
 				//  Output data.
 				System.out.println("\t" + (float)toDegrees(thetaS) + "\t" + (float)toDegrees(thetaC) +
 										"\t" + (float)(cs.coneMach(M1, thetaS)));
 				
 				//	thetaS is incremented by 1 degree in radians.
-				thetaS += kRad1D;
+				thetaS += RAD_1DEG;
 			}
 		}
 		

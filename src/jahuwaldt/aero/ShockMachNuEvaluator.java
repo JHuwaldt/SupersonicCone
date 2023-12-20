@@ -1,7 +1,7 @@
 /*
 *   ShockMachNuEvaluator -- Used by root finder to solve for Mach number in ShockMethods.pm_Mach().
 *   
-*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2023 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  June 21, 2000
-*  @version November 13, 2011
+*  @version December 20, 2023
 **/
 public class ShockMachNuEvaluator extends AbstractEvaluatable1D {
 
@@ -52,6 +52,7 @@ public class ShockMachNuEvaluator extends AbstractEvaluatable1D {
 	*  @param   mach  The current guess at the Mach number.
 	*  @return  The error between the current PM function and the target PM function.
 	**/
+    @Override
 	public double function (double mach) {
 		double value = ShockMethods.pm_func(mach, gamma) - getInitialValue();
 		return value;

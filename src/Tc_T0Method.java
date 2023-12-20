@@ -12,11 +12,10 @@
 *      --- Joseph A. Huwaldt
 **/
 
-import javax.measure.quantity.Dimensionless;
-import javax.measure.quantity.Angle;
-
+import jahuwaldt.js.ParamTools.AbstractParamMethod;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.ParamTools.*;
+import javax.measure.quantity.Angle;
+import javax.measure.quantity.Dimensionless;
 
 
 /**
@@ -26,7 +25,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 2, 2004
-*  @version  August 18, 2012
+*  @version  December 20, 2023
 **/
 public class Tc_T0Method extends AbstractParamMethod<Dimensionless> implements SharedData {
 	
@@ -53,6 +52,7 @@ public class Tc_T0Method extends AbstractParamMethod<Dimensionless> implements S
 	*                   [0=free-stream Mach number (Mach), 1=oblique shock angle (thetaS)].
 	*  @return  Static temperature ratio (cone surface to free-stream -- Tc/T0).
 	**/
+    @Override
 	public Parameter<Dimensionless> calc(Parameter[] inputs) throws Exception {
 		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
 		double thetaS = inputs[1].doubleValue(Angle.UNIT);

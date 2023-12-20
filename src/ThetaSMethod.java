@@ -12,14 +12,14 @@
 *      --- Joseph A. Huwaldt
 **/
 
-import java.awt.Component;
-import javax.swing.JOptionPane;
-
-import javax.measure.quantity.Dimensionless;
-import javax.measure.quantity.Angle;
-
+import jahuwaldt.aero.ConicalShock;
+import jahuwaldt.js.ParamTools.AbstractParamMethod;
+import jahuwaldt.js.ParamTools.ParamVerifier;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.ParamTools.*;
+import java.awt.Component;
+import javax.measure.quantity.Angle;
+import javax.measure.quantity.Dimensionless;
+import javax.swing.JOptionPane;
 
 
 /**
@@ -29,7 +29,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  February 18, 2012
+*  @version  December 20, 2023
 **/
 public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedData, ParamVerifier {
 	
@@ -56,13 +56,14 @@ public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedDa
 	*                   [0=free-stream Mach number (Mach), 1=cone half-angle (thetaC)].
 	*  @return  Oblique conical shock angle.
 	**/
+    @Override
 	public Parameter<Angle> calc(Parameter[] inputs) throws Exception {
 		double Mach = inputs[0].doubleValue(Dimensionless.UNIT);
 		double thetaC = inputs[1].doubleValue(Angle.UNIT);
 		double gamma = inputs[2].getValue();
 		
 		conicalShock.setGamma(gamma);
-		double thetaS = conicalShock.shockAngle(Mach, thetaC, conicalShock.kWeak);
+		double thetaS = conicalShock.shockAngle(Mach, thetaC, ConicalShock.WEAK);
 		
 		return Parameter.valueOf(thetaS, Angle.UNIT);
 	}
@@ -78,6 +79,7 @@ public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedDa
 	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
 	*           it will clear the parameter.
 	**/
+    @Override
 	public Parameter check(Component root, Parameter value) {
 		Parameter outValue = value;
 		

@@ -1,7 +1,7 @@
 /*
 *   IsentropicMeEvaluator -- Used by root finder to solve for Mach number in Isentropic.Me().
 *   
-*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2023 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,7 +37,7 @@ import jahuwaldt.tools.math.AbstractEvaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  June 21, 2000
-*  @version November 13, 2011
+*  @version December 20, 2023
 **/
 public class IsentropicMeEvaluator extends AbstractEvaluatable1D {
 	
@@ -54,6 +54,7 @@ public class IsentropicMeEvaluator extends AbstractEvaluatable1D {
 	*  @param   mach  The current guess at the Mach number.
 	*  @return  The error between the current area ratio and the target area ratio.
 	**/
+    @Override
 	public double function (double mach) {
 		double value = Isentropic.A_Astar(mach, gamma) - getInitialValue();
 		return value;

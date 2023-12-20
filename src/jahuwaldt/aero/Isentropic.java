@@ -1,7 +1,7 @@
 /*
 *   Isentropic -- Utility methods for calculating isentropic flow properties of a gas.
 *   
-*   Copyright (C) 2000-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2000-2023 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,11 +21,9 @@
 **/
 package jahuwaldt.aero;
 
-import static java.lang.Math.*;
-
-import jahuwaldt.tools.math.Roots;
 import jahuwaldt.tools.math.RootException;
-import jahuwaldt.tools.math.Evaluatable1D;
+import jahuwaldt.tools.math.Roots;
+import static java.lang.Math.pow;
 
 
 /**
@@ -38,7 +36,7 @@ import jahuwaldt.tools.math.Evaluatable1D;
 *  <p>  Written by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  October 23, 2000
-*  @version July 26, 2011
+*  @version December 20, 2023
 **/
 public class Isentropic {
 
@@ -46,21 +44,21 @@ public class Isentropic {
 	*  Constant indicating that a subsonic solution
 	*  should be returned in Me().
 	**/
-	public static final boolean kSubsonic = false;
+	public static final boolean SUBSONIC = false;
 	
 	/**
 	*  Constant indicating that a supersonic solution
 	*  should be returned in Me().
 	**/
-	public static final boolean kSupersonic = true;
+	public static final boolean SUPERSONIC = true;
 	
 	/**
 	*  The maximum Mach number used in Me().
 	**/
-	private static final double kMaxMach = 100.;
+	private static final double MAX_MACH = 100.;
 	
 	//	Error messages.
-	private static final String kInvalidAreaRatio =
+	private static final String INVAL_AREA_RATIO =
 							"The area ratio A_Astar must be greater than 1.";
 
 
@@ -238,7 +236,7 @@ public class Isentropic {
 		double mach = 1.0;
 		
 		if (A_Astar < 1.0)
-			throw new IllegalArgumentException(kInvalidAreaRatio);
+			throw new IllegalArgumentException(INVAL_AREA_RATIO);
 		
 		if (A_Astar > 1.0) {
 		
@@ -247,13 +245,13 @@ public class Isentropic {
 			machfn.gamma = gam;
 			
 			// Use a root solver to find Mach number.
-			if (type == kSubsonic)
+			if (type == SUBSONIC)
 				//	Find the subsonic solution.
 				mach = Roots.findRoot1D(machfn, 0., 1.0, tol);
 			
 			else
 				//	Find the supersonic solution.
-				mach = Roots.findRoot1D(machfn, 1.0, kMaxMach, tol);
+				mach = Roots.findRoot1D(machfn, 1.0, MAX_MACH, tol);
 		}
 		
 		return mach;
