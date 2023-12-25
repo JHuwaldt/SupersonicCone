@@ -127,7 +127,7 @@
     <target name="run" depends="install" description="Run the double-clickable application">
         <!-- Use the exec task to open the application -->
         <exec dir="${basedir}/${dist}" executable="/usr/bin/open" os="Mac OS X">
-            <arg line="${dispName}.app"/>
+            <arg line="&quot;${dispName}.app&quot;"/>
         </exec>
     </target>
     
