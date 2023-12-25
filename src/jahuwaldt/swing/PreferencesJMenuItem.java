@@ -47,7 +47,7 @@ import javax.swing.JMenuItem;
  * </ul>
  * 
  * Based pm MRJ Adapter 1.2, Modified by: Joseph A. Huwaldt
- * @version December 16, 2023
+ * @version December 24, 2023
  */
 public class PreferencesJMenuItem extends JMenuItem {
 
@@ -57,6 +57,16 @@ public class PreferencesJMenuItem extends JMenuItem {
      */
     PreferencesJMenuItem() {
         super("Preferences");
+    }
+
+    /**
+     * Construct a Preferences menu item. This method is package private so only the
+     * <code>Application</code> class can create a Preferences menu item.
+     * 
+     * @param prefsLabel the label for the preferences menu item.
+     */
+    PreferencesJMenuItem(String prefsLabel) {
+        super(prefsLabel);
     }
 
     /**

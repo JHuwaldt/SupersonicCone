@@ -50,7 +50,7 @@ import static java.util.Objects.nonNull;
  * </ul>
  * 
  * MRJ Adapter 1.2, Modified by Joseph A. Huwaldt
- * @version December 11, 2023
+ * @version December 24, 2023
  */
 public class QuitJMenuItem extends JMenuItem {
 
@@ -62,7 +62,19 @@ public class QuitJMenuItem extends JMenuItem {
      */
     @SuppressWarnings("OverridableMethodCallInConstructor")
     QuitJMenuItem(MDIApplication application) {
-        super(AppUtilities.isWindows() ? "Exit" : "Quit");
+        this(application, "Exit");
+    }
+
+    /**
+     * Construct a Quit menu item. This method is package private so only the
+     * <code>Application</code> class can create a Quit menu item.
+     *
+     * @param application the application instance using this item
+     * @param quitLabel The label for the Exit menu on non-MacOS platforms.
+     */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+    QuitJMenuItem(MDIApplication application, String exitLabel) {
+        super(AppUtilities.isWindows() ? exitLabel : "Quit");
         if (AppUtilities.isWindows())
             setAccelerator(KeyStroke.getKeyStroke("alt F4"));
         else

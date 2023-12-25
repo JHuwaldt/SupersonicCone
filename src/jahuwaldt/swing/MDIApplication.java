@@ -38,7 +38,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: April 25, 2004
- * @version December 16, 2023
+ * @version December 24, 2023
  */
 public class MDIApplication {
 
@@ -216,7 +216,7 @@ public class MDIApplication {
      *
      * @return The resource bundle stored with this application.
      */
-    public static ResourceBundle getResourceBundle() {
+    public ResourceBundle getResourceBundle() {
         return resBundle;
     }
 
@@ -234,7 +234,7 @@ public class MDIApplication {
     /**
      * @return a reference to the user preferences for this application.
      */
-    public static final Preferences getPreferences() {
+    public final Preferences getPreferences() {
         return prefs;
     }
 
@@ -262,8 +262,20 @@ public class MDIApplication {
 	 * @return the About Swing menu item
 	 */
 	public PreferencesJMenuItem getPreferencesJMenuItem() {
+		return getPreferencesJMenuItem("Preferences");
+	}
+	
+	/**
+	 * Get the About item as a Swing menu item. This item will automatically have the correct
+     * text and will have an ActionListener registered that will call the registered AboutHandler
+     * if the ActionEvent is triggered.
+     * 
+     * @param prefsLabel the label for the Preferences menu item.
+	 * @return the About Swing menu item
+	 */
+	public PreferencesJMenuItem getPreferencesJMenuItem(String prefsLabel) {
 		if (isNull(prefsJMenuItem)) {
-			prefsJMenuItem = new PreferencesJMenuItem();
+			prefsJMenuItem = new PreferencesJMenuItem(prefsLabel);
             prefsJMenuItem.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -332,8 +344,20 @@ public class MDIApplication {
 	 * @return the Quit Swing menu item
 	 */
 	public QuitJMenuItem getQuitJMenuItem() {
+		return getQuitJMenuItem("Exit");
+	}
+	
+	/**
+	 * Get the Quit item as a Swing menu item. This item will automatically have the correct
+     * text and shortcut key for the platform and will have an ActionListener registered
+     * that will call System.exit(0) if the ActionEvent is triggered.
+     * 
+     * @param exitLabel The label for the quit menu on non-MacOS platforms.
+	 * @return the Quit Swing menu item
+	 */
+	public QuitJMenuItem getQuitJMenuItem(String exitLabel) {
 		if (isNull(quitJMenuItem)) {
-			quitJMenuItem = new QuitJMenuItem(this);
+			quitJMenuItem = new QuitJMenuItem(this, exitLabel);
             quitJMenuItem.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
