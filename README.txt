@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.4
-Date:  December 20, 2023
+Version:  1.2.5
+Date:  November 12, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -39,6 +39,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.5 12-NOV-2024
+* Fixed an error in the calculation of the static density ratio on the surface of the cone.
+
 Version: 1.2.4 20-DEC-2023
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
@@ -82,7 +85,7 @@ Original public release of the Supersonic Cone application.
 
 Legal Notice:
 Supersonic Cone is a program for computing the properties of supersonic air flow past a semi-infinite cone.
-Copyright (C) 2004-2023  Joseph A. Huwaldt
+Copyright (C) 2004-2024,  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
