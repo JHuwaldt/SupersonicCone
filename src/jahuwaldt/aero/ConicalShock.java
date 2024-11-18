@@ -34,7 +34,7 @@ import static java.util.Objects.isNull;
  * <p> Written by: Joseph A. Huwaldt  </p>
  *
  * @author Joseph A. Huwaldt Date: October 24, 2004
- * @version November 12, 2024
+ * @version November 18, 2024
  */
 public class ConicalShock {
 
@@ -331,14 +331,14 @@ public class ConicalShock {
         double M2 = ShockMethods.os_M2(Mn2, thetaS, delta); //  Total Mach number after shock.
         PTc_PT0 = ShockMethods.ns_PT2PT1(Mn1, Mn2, gam);		//  Total pressure ratio across normal shock.
 
-        //  Obtain V2', Vr2', Vtheta2'
-        double V2p = 1.0 / sqrt(1 + 2. / (M2 * M2) / (gam - 1));
-        double Vr2p = V2p * cos(thetaS - delta);
-        double Vt2p = -V2p * sin(thetaS - delta);
+        //  Obtain V2', Vr2', Vtheta2' at the shock
+        double VpS = 1.0 / sqrt(1 + 2. / (M2 * M2) / (gam - 1));    // V' = V/Vmax = 1.0/sqrt(1 + 2./(M2*M2)/(gam - 1))
+        double VrpS = VpS * cos(thetaS - delta);
+        double VtpS = -VpS * sin(thetaS - delta);
 
         //  Set initial (start) values of variables.
-        y0[0] = Vr2p;
-        y0[1] = Vt2p;
+        y0[0] = VrpS;
+        y0[1] = VtpS;
 
         //	Allocate storage for intermediate results.
         if (isNull(xout)) {
@@ -456,7 +456,7 @@ public class ConicalShock {
     }
 
     /**
-     * Calculate the Mach number upstream of a conical shock given the cone half-anlge and
+     * Calculate the Mach number upstream of a conical shock given the cone half-angle and
      * the shock angle.
      *
      * @param thetaC The cone half-angle in radians.
@@ -510,23 +510,23 @@ public class ConicalShock {
          * @params ydot Existing array to be filled with derivatives.
          * @params theta The conical half angle between thetaC and thetaS in radians.
          * @params y Array containing the state of the variables (Vr', Vt'). Vr' =
-         * Velocity in the ray direction between shock and cone. Vt' = Velocity in the
-         * "theta" direction normal to cone.
+         * Non-dimensional velocity in the ray direction between shock and cone. Vt' = 
+         * Non-dimensional velocity in the "theta" direction normal to cone.
          * @return Returns reference to the input array "ydot" containing the derivatives.
          */
         @Override
         public double[] derivs(double[] ydot, double theta, double[] y) {
 
-            /*	y(0) = Vr' = Velocity in the ray-direction between shock and cone.	*/
+            /*	y(0) = Vr' = Non-dimensional velocity in the ray-direction between shock and cone.	*/
             double Vrp = y[0];
             
-            /*	y(1) = Vt' = Velocity in the theta-direction normal to cone.      */
+            /*	y(1) = Vt' = Non-dimensional velocity in the theta-direction normal to cone.      */
             double Vtp = y[1];
 
             ydot[0] = Vtp;
-            /*	ydot(0) = ydot1 = Vtp	*/
+            /*	ydot(0) = dVr'/dtheta = Vtp	*/
 
-            /*	ydot(1) = ydot2 = f(theta, Vrp, Vtp, gam)		*/
+            /*	ydot(1) = dVt'/dtheta = f(theta, Vrp, Vtp, gam)		*/
             double gamm1o2 = (gam - 1) * 0.5;
             double Vtp2 = Vtp * Vtp;
             double term = 1 - Vrp * Vrp - Vtp2;
