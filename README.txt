@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.5
-Date:  November 12, 2024
+Version:  1.2.5b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -17,7 +17,16 @@ You should have received this application as a compressed disk image file (Super
 
 To install this program, simply drag the Supersonic Cone icon to a convenient location on your computer. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required (the Java JRE is included in the application bundle).
+The application file should work properly on MacOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
+
+On MacOS the security settings will prevent you from being able to run this program since it was downloaded from the internet and is does not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run it the first time and dismissing the warnings, you will need to do the following:
+
+1) Open System Preferences
+2) Open Security & Privacy
+3) Scroll down to "Security"
+4) Find a message saying that Supersonic Cone was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
+
+You should be able to run Supersonic Cone from then on.
 
 
 Windows:
@@ -39,6 +48,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.5b 05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
+
 Version: 1.2.5 12-NOV-2024
 * Fixed an error in the calculation of the static density ratio on the surface of the cone.
 
@@ -85,7 +97,7 @@ Original public release of the Supersonic Cone application.
 
 Legal Notice:
 Supersonic Cone is a program for computing the properties of supersonic air flow past a semi-infinite cone.
-Copyright (C) 2004-2024,  Joseph A. Huwaldt
+Copyright (C) 2004-2025,  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
