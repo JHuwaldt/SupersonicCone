@@ -13,22 +13,27 @@
 package jahuwaldt.swing;
 
 import java.awt.*;
+import java.awt.desktop.AboutEvent;
+import java.awt.desktop.AboutHandler;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.ImageObserver;
-import java.io.File;
-import java.io.FilenameFilter;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.lang.reflect.*;
+import java.io.*;
+import java.lang.reflect.Method;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.*;
+import javax.swing.event.HyperlinkEvent;
+import javax.swing.event.HyperlinkListener;
 
 /**
  * A set of generic utilities that I have found useful and that are used by most of my
@@ -37,7 +42,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 16, 2000
- * @version December 12, 2023
+ * @version February 23, 2025
  */
 public class AppUtilities {
 
@@ -290,9 +295,10 @@ public class AppUtilities {
 
         URL output = null;
         try {
-            output = new URL("file", null, urlDir);
+            output = new URI("file", urlDir, null).toURL();
 
-        } catch (MalformedURLException e) {
+        } catch (MalformedURLException | URISyntaxException e) {
+            e.printStackTrace();
         }
 
         return output;
@@ -427,18 +433,16 @@ public class AppUtilities {
 
     /**
      * Sets the Swing look and feel to hide that hideous default Java LAF.
-     *
-     * @throws javax.swing.UnsupportedLookAndFeelException
-     * @throws java.lang.IllegalAccessException
-     * @throws java.lang.ClassNotFoundException
-     * @throws java.lang.InstantiationException
      */
-    public static void setSystemLAF() throws UnsupportedLookAndFeelException,
-            IllegalAccessException, ClassNotFoundException, InstantiationException {
+    public static void setSystemLAF() {
 
-        // Set the system look and feel to hide that hideous Java LAF.
-        String laf = UIManager.getSystemLookAndFeelClassName();
-        UIManager.setLookAndFeel(laf);
+        try {
+            // Set the system look and feel to hide that hideous Java LAF.
+            String laf = UIManager.getSystemLookAndFeelClassName();
+            UIManager.setLookAndFeel(laf);
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException ex) {
+            Logger.getLogger(AppUtilities.class.getName()).log(Level.SEVERE, null, ex);
+        }
 
     }
 
@@ -1201,4 +1205,124 @@ public class AppUtilities {
 
         return theFile;
     }
+
+   /**
+     * Create an standard about handler for use in this application. The supplied 
+     * resource bundle must contain the following information for this to work:
+     *      aboutTextResName = The resource name of the HTML format file to display in the dialog.
+     *                          Hyperlinks in this file will be active.
+     *      applicationIconResName = The resource name of the image to display as the application icon.
+     *      appName = The name of the application.
+     *      appAuthor = The name of the application author.
+     *      appAuthorEmail = The e-mail address of the application author.
+     *      appVersion = The application version.
+     *      appModDate = The date the application was last modified.
+     *      copyright = The copyright notice text.
+     * 
+     * @param resBundle The resources for this program containing the required strings.
+     * @param logger    The logger to use to report errors or null for echoing to standard out.
+     * @return the about menu for this application.
+     */
+    public static AboutHandler standardAboutHandler(final ResourceBundle resBundle, final Logger logger) {
+
+        AboutHandler about = new AboutHandler() {
+            @Override
+            public void handleAbout​(AboutEvent e) {
+
+                //  Load in the application's icon image.
+                Icon appIcon = getResourceIcon(resBundle.getString("applicationIconResName"), logger);
+                if (appIcon == null)
+                    //  Use a generic icon since this app can't read it's custom icon.
+                    appIcon = UIManager.getIcon("OptionPane.informationIcon");
+
+                //  Read in the about box text information.
+                String credits = readAboutText(resBundle, logger);
+
+                String aName = resBundle.getString("appName");
+                String aVersion = resBundle.getString("appVersion");
+                String aModDate = resBundle.getString("appModDate");
+                String copyright = resBundle.getString("copyright");
+                StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
+                f.setApplicationIcon(appIcon);
+                f.setCopyright(copyright);
+                f.setCredits(credits, "text/html");
+                f.setHyperlinkListener(new HyperlinkListener() {
+                    @Override
+                    public void hyperlinkUpdate(HyperlinkEvent e) {
+                        try {
+                            if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED)
+                                MDIApplication.browse(e.getURL().toURI());
+                        } catch (Exception err) {
+                            err.printStackTrace();
+                        }
+                    }
+                });
+                f.setVisible(true);
+            }
+        };
+
+        return about;
+    }
+
+    /**
+     * Method that handles reading in the contents of the text region of the about box
+     * from a text file.
+     */
+    private static String readAboutText(ResourceBundle resBundle, Logger logger) {
+        String text;
+        try {
+            String urlStr = resBundle.getString("aboutTextResName");
+            URL url = ClassLoader.getSystemResource(urlStr);
+
+            InputStreamReader reader = new InputStreamReader(url.openStream(), "UTF-8");
+            StringWriter writer = new StringWriter();
+            int character = reader.read();
+            while (character != -1) {
+                writer.write(character);
+                character = reader.read();
+            }
+            text = writer.toString();
+
+        } catch (IOException ex) {
+            if (logger != null)
+                logger.log(Level.WARNING, null, ex);
+            else
+                ex.printStackTrace();
+
+            //  Create a backup set of credits if we didn't find the text file.
+            text = "<html><body><b>Author:</b><br>" + resBundle.getString("appAuthor") + "<br>";
+            text += "<a href=\"mailto:" + resBundle.getString("appAuthorEmail") + "\">" + resBundle.getString("appAuthorEmail") + "</a><br>";
+            text += "<P ALIGN=CENTER><BR>" + resBundle.getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
+            text += "</body></html>";
+        }
+
+        return text;
+    }
+
+    /**
+     * Return the application icon for this program or null if one can not be found.
+     *
+     * @param name   The name of the image file in the resource search path to return as
+     *               an icon.
+     * @param logger The logger to use to report errors or null for echoing to standard
+     *               out.
+     * @return The application icon for this program.
+     */
+    public static ImageIcon getResourceIcon(String name, Logger logger) {
+        
+        ImageIcon appIcon = null;
+        try {
+            //  Load in the application's icon image.
+            URL imgURL = ClassLoader.getSystemResource(name);
+            appIcon = new ImageIcon(imgURL);
+        } catch (Exception ex) {
+            if (logger != null)
+                logger.log(Level.WARNING, null, ex);
+            else
+                ex.printStackTrace();
+        }
+        
+        return appIcon;
+    }
+
 }

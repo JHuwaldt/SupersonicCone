@@ -1,15 +1,18 @@
 package jahuwaldt.swing.undo;
 
-import javax.swing.event.*;
-import javax.swing.undo.*;
 import java.util.ArrayList;
+import javax.swing.event.UndoableEditEvent;
+import javax.swing.event.UndoableEditListener;
+import javax.swing.undo.UndoManager;
+import javax.swing.undo.UndoableEdit;
+import javax.swing.undo.UndoableEditSupport;
 
 /**
  * An extension of UndoManager that provides two additional features: (1) The ability to
- * add & remove listeners and (2) the ability to gain more extensive access to the edits
- * being managed. See: O'Reilly's Java Swing (1st edition).
- * 
- * <p> Modified by: Joseph A. Huwaldt, Date: November 1, 2015</p>
+ * add &amp; remove listeners and (2) the ability to gain more extensive access to the
+ * edits being managed. See: O'Reilly's Java Swing (1st edition).
+ *
+ * <p> Modified by: Joseph A. Huwaldt, Date: February 22, 2025</p>
  */
 @SuppressWarnings("serial")
 public class ExtendedUndoManager extends UndoManager implements UndoableEditListener {
@@ -38,6 +41,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
 
     /**
      * Return the complete list of edits in an array.
+     *
+     * @return The complete list of edits in an array.
      */
     public synchronized UndoableEdit[] getEdits() {
         UndoableEdit[] array = new UndoableEdit[edits.size()];
@@ -48,6 +53,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
     /**
      * Return all currently significant undoable edits. The first edit is the next one to
      * be undone.
+     *
+     * @return All currently significant undoable edits.
      */
     public synchronized UndoableEdit[] getUndoableEdits() {
         int size = edits.size();
@@ -65,6 +72,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
     /**
      * Return all currently significant redoable edits. The first edit is the next one to
      * be redone.
+     *
+     * @return All currently significant redoable edits.
      */
     public synchronized UndoableEdit[] getRedoableEdits() {
         int size = edits.size();
@@ -81,6 +90,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
 
     /**
      * Add an edit and notify our listeners.
+     *
+     * @param anEdit An edit and notify our listeners.
      */
     @Override
     public synchronized boolean addEdit(UndoableEdit anEdit) {
@@ -103,6 +114,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
     /**
      * Add a listener to be notified each time an edit is added to this manager. This
      * makes it easy to update undo/redo menus as edits are added.
+     *
+     * @param l The listener to be notified each time an edit is added to this manager.
      */
     public synchronized void addUndoableEditListener(UndoableEditListener l) {
         support.addUndoableEditListener(l);
@@ -110,6 +123,8 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
 
     /**
      * Remove a listener from this manager.
+     *
+     * @param l The listener to be notified each time an edit is added to this manager.
      */
     public synchronized void removeUndoableEditListener(UndoableEditListener l) {
         support.removeUndoableEditListener(l);
