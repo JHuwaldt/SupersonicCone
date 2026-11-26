@@ -1,7 +1,7 @@
 README for:  Supersonic Cone
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.5b
-Date:  February 5, 2025
+Version:  1.2.5c
+Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/SupersonicCone/
 
 
@@ -48,6 +48,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.2.5c 26-NOV-2026
+* Fixed an issue with running on MacOS 27.2 Other OS versions are unchanged.
+
 Version: 1.2.5b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
 
