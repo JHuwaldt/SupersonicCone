@@ -23,6 +23,7 @@ import java.awt.*;
 import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.image.BaseMultiResolutionImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -412,9 +413,7 @@ public class SupersonicCone extends MDIApplication {
 			cp.add(centerPanel, BorderLayout.CENTER);
 			
 			//  Load the illustration image into the center of the window.
-			URL imgURL = SupersonicCone.class.getResource(RESBUNDLE.getString("illustrationLabelImg"));
-			ImageIcon icon = new ImageIcon(imgURL);
-			centerPanel.add(new JLabel(icon), BorderLayout.CENTER);
+			centerPanel.add(new JLabel(loadIllustration()), BorderLayout.CENTER);
 			
 			//	Add the input parameters to be displayed to the window.
 			centerPanel.add(layoutOrderedParams(_pdb, ConeParams.INPUTS, true), BorderLayout.NORTH);
@@ -427,6 +426,17 @@ public class SupersonicCone extends MDIApplication {
 			
 		}
 		
+
+		/**
+		*  Loads the illustration, along with its double resolution version for high
+		*  resolution displays.
+		**/
+		private Icon loadIllustration() {
+			String name = RESBUNDLE.getString("illustrationLabelImg");
+			Image normal = new ImageIcon(SupersonicCone.class.getResource(name)).getImage();
+			Image fine = new ImageIcon(SupersonicCone.class.getResource(name.replace(".png", "@2x.png"))).getImage();
+			return new ImageIcon(new BaseMultiResolutionImage(normal, fine));
+		}
 
 		/**
 		*  Sets the title for this frame to the specified string.  Also notifies the main

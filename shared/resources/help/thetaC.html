@@ -1,0 +1,34 @@
+<HTML>
+<HEAD>
+<META CHARSET="utf-8">
+<TITLE>Cone Half-Angle</TITLE>
+<STYLE>body { font-family: "Times New Roman", Times, serif; }</STYLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF" background="images/graph.gif">
+
+<H1 ALIGN=CENTER>Cone Half-Angle</H1>
+
+<P ALIGN=CENTER STYLE="font-size:xx-large"><i>&theta;</i><sub>c</sub></P>
+
+<P ALIGN=CENTER><HR WIDTH="60%"></P>
+
+<P>The angle between the axis of the cone and its surface. It must be at least 0 and less than 90 degrees.</P>
+<P>The method assumes a perfect gas with a constant <A HREF="gamma.html">ratio of specific heats</A>, inviscid flow, a semi-infinite circular cone at zero angle of attack, and a shock wave attached to the tip. At high Mach numbers, real gas effects (not modeled) become important.</P>
+
+<P><HR WIDTH="60%"></P>
+
+<P>Calculated from the <A HREF="Mach.html">free-stream Mach number</A> (<i>M</i><sub>&infin;</sub>) and the <A HREF="thetaS.html">shock angle</A> (<i>&theta;</i><sub>s</sub>).</P>
+<P>The oblique shock relations give the flow just behind the shock. The flow is turned through the angle <i>&delta;</i>:</P>
+<P ALIGN=CENTER><IMG SRC="images/delta.png" ALIGN=middle></P>
+<P>The components normal to the shock give the Mach number behind it, <i>M</i><sub>2</sub>:</P>
+<P ALIGN=CENTER><IMG SRC="images/mn.png" ALIGN=middle></P>
+<P>That sets the velocity behind the shock, as a fraction <i>V&prime;</i> of the largest possible velocity, with components along a ray from the cone tip (<i>r</i>) and at right angles to it (<i>&theta;</i>):</P>
+<P ALIGN=CENTER><IMG SRC="images/vshock.png" ALIGN=middle></P>
+<P>From the shock toward the cone the flow obeys the Taylor-Maccoll equation, which is integrated numerically:</P>
+<P ALIGN=CENTER><IMG SRC="images/tm.png" ALIGN=middle></P>
+<P>The integration stops at the surface of the cone, where the flow runs along the surface:</P>
+<P ALIGN=CENTER><IMG SRC="images/cone.png" ALIGN=middle></P>
+
+<P>&nbsp;</P>
+</BODY>
+</HTML>

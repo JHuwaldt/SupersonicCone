@@ -11,6 +11,7 @@
 	<property name="lib.test" location="lib-test"/> <!-- JUnit 5 console launcher (not merged into the jar) -->
 	<property name="dist" value="dist"/> <!-- build product location -->
 	<property name="resources" location="resources"/> <!-- location of general java resources -->
+	<property name="shared_resources" location="../shared/resources"/> <!-- resources shared with the Swift version -->
 	<property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
 	<property name="compile.debug" value="false"/>
 	<property name="application.resources" value="${dist}/${dispName}.app/Contents/Resources"/>
@@ -67,6 +68,7 @@
 				<pathelement location="${bin}"/>
 				<pathelement location="${src}"/>
 				<pathelement location="${resources}"/>
+				<pathelement location="${shared_resources}"/>
 				<path refid="lib.path"/>
 				<fileset dir="${lib.test}" includes="*.jar"/>
 			</classpath>
@@ -85,6 +87,7 @@
 			<zipgroupfileset refid="lib.jars"/>
 			<!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
+            <fileset dir="${shared_resources}/" excludes="**/.DS_Store"/>
             <fileset dir="${src}/" excludes="**/*.java"/>
 		</jar>
 	</target>
