@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="SupersonicCone" default="install" basedir=".">
-    <property name="dispName" value="Supersonic Cone"/> <!-- Application nisplay name-->
-    <property name="version" value="1.2.5c"/> <!-- MacOS version string -->
+    <property name="dispName" value="Supersonic Cone (Java)"/> <!-- Application display name-->
+    <property name="version" value="2.0.0"/> <!-- MacOS version string -->
 	<property name="src" location="src"/> <!-- java source folder -->
 	<property name="bin" location="bin"/> <!-- intermediate build products -->
 	<property name="jars" location="jars"/> <!-- jar files -->
@@ -114,7 +114,7 @@
                 icon="${resources_macosx}/${ant.project.name}.icns"
                 jvmversion="11+"
                 version="${version}"
-                bundleid="jahuwaldt.${ant.project.name}"
+                bundleid="jahuwaldt.${ant.project.name}-Java"
                 highResolutionCapable="true"
                 allowMixedLocalizations="true"
             >
