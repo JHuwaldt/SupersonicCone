@@ -60,6 +60,8 @@ rm -rf "$DEST_DIR/Third_Party/NativeJavaApplicationStub/.git"
 cp -r "$MYJAVALIB/universal_jre-main" "$DEST_DIR/Third_Party/."
 cp -r "$MYJAVALIB/JarBundler-master" "$DEST_DIR/Third_Party/."
 find "$DEST_DIR/Third_Party" -name .DS_Store -delete
+# Leave out personal Xcode settings.
+find "$DEST_DIR/Third_Party" -name xcuserdata -type d -prune -exec rm -rf {} +
 (cd dist && rm -f "$DEST_FILE_PFX.zip" && zip -9 -r "$DEST_FILE_PFX.zip" "$DEST_FILE_PFX")
 
 # Build the MacOS distribution of the Java version.
