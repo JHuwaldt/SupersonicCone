@@ -1,0 +1,17 @@
+.DS_Store
+
+# Ant and NetBeans build output
+/java/bin/
+/java/bin-test/
+/java/jars/
+/java/dist/
+/java/build/
+/java/nbdist/
+/java/nbproject/private/
+
+# Swift
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+/swift/dist/
