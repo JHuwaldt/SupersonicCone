@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
@@ -26,6 +24,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.HierarchyEvent;
 import java.net.MalformedURLException;
 import java.text.MessageFormat;
 import java.text.ParseException;
@@ -103,6 +102,16 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
         //  Make this text parameter input object an observer (child) of the parameter.
         param.addObserver(this);
+
+        //  The parameter may be displayed by more than one input panel, and changing its
+        //  units or manual input flag in one does not notify the others. So refresh from
+        //  the parameter whenever this panel comes into view.
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                resetText();
+                _manInputCB.setSelected(param.isManuallyInput());
+            }
+        });
 
         //  Record current value of this parameter.
         this.setOldValue();
@@ -234,6 +243,11 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
     private void handleInput() {
         double prevValue = 0, newValue = 0;
 
+        //  Remember the state before the input is applied (for undo).
+        AutoParam<Q> param = (AutoParam<Q>)_theParam;
+        double origValue = param.getValue();
+        boolean wasManual = param.isManuallyInput();
+
         try {
             // Round off the old value to the current display format.
             String text = _nf.format(_theParam.getValue());
@@ -257,7 +271,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
             try {
                 // Record the effect for undo/redo.
-                UndoableEdit edit = new AutoParamEdit(theAutoParam, newValue, true,
+                UndoableEdit edit = new AutoParamEdit(theAutoParam, origValue, wasManual, newValue, true,
                         RESOURCES.getString("changePrefix") + " "
                         + theAutoParam.getDescription());
 
@@ -296,11 +310,16 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
         private final boolean _wasManuallyInput, _newManualInputFlag;
 
         public AutoParamEdit(AutoParam<Q> theParam, double newValue, boolean newManualInputFlag, String presentationName) {
+            this(theParam, theParam.getValue(), theParam.isManuallyInput(), newValue, newManualInputFlag, presentationName);
+        }
+
+        public AutoParamEdit(AutoParam<Q> theParam, double origValue, boolean wasManuallyInput,
+                double newValue, boolean newManualInputFlag, String presentationName) {
             _theParam = theParam;
-            _origValue = theParam.getValue();
+            _origValue = origValue;
             _newValue = newValue;
             _presName = presentationName;
-            _wasManuallyInput = theParam.isManuallyInput();
+            _wasManuallyInput = wasManuallyInput;
             _newManualInputFlag = newManualInputFlag;
         }
 

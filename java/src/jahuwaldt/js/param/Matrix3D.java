@@ -1,19 +1,18 @@
 /**
  * Matrix3D -- A 3x3 matrix of Parameter objects.
  *
- * Copyright (C) 2008-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
  * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -21,7 +20,8 @@ import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.measure.converter.UnitConverter;
-import javax.measure.quantity.*;
+import javax.measure.quantity.Length;
+import javax.measure.quantity.Quantity;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
@@ -44,16 +44,18 @@ import org.jscience.mathematics.vector.*;
  * Instances of this class can be created from {@link Vector3D}, either as rows or columns
  * if the matrix is transposed. For example:
  * <pre>
+ *  {@code
  *         Vector3D<Length> column0 = Vector3D.valueOf(...);
  *         Vector3D<Length> column1 = Vector3D.valueOf(...);
  *         Vector3D<Length> column2 = Vector3D.valueOf(...);
  *         Matrix3D<Length> M = Matrix3D.valueOf(column0, column1, column2).transpose();
- * </pre></p>
+ *  }
+ * </pre>
  *
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: November 26, 2008
- * @version October 23, 2015
+ * @version December 15, 2026
  */
 public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> implements Realtime, ValueType, XMLSerializable {
 
@@ -83,7 +85,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      *         | a b c |
      *         | d e f |
      *         | g h i |
-     * </pre></p>
+     * </pre>
      *
      * @param a    matrix element 0,0
      * @param b    matrix element 0,1
@@ -95,6 +97,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * @param h    matrix element 2,1
      * @param i    matrix element 2,2
      * @param unit the unit in which the elements are stated.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the 3D matrix having the specified elements stated in the specified units.
      */
     public static <Q extends Quantity> Matrix3D<Q> valueOf(double a, double b, double c, double d, double e, double f,
@@ -119,6 +122,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * @param row1 the 2nd row vector.
      * @param row2 the 3rd row vector.
      * @param unit the unit in which the elements are stated.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the 3D matrix having the specified elements stated in the specified units.
      */
     public static <Q extends Quantity> Matrix3D<Q> valueOf(Float64Vector row0, Float64Vector row1, Float64Vector row2, Unit<Q> unit) {
@@ -139,6 +143,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * @param row0 the 1st row vector.
      * @param row1 the 2nd row vector.
      * @param row2 the 3rd row vector.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the 3D matrix having the specified rows.
      */
     public static <Q extends Quantity> Matrix3D<Q> valueOf(Vector3D<Q> row0, Vector3D<Q> row1, Vector3D<Q> row2) {
@@ -160,6 +165,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      *
      * @param rows The list of row vectors. If there are more than 3 elements, an
      *             exception is thrown.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the 3D matrix having the specified rows.
      * @throws DimensionException if the rows do not have a dimension of 3.
      */
@@ -178,6 +184,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * @param matrix the matrix of Float64 values stated in the specified unit (must have
      *               dimension of 3x3).
      * @param unit   the unit in which the elements are stated.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the matrix having the specified values.
      */
     public static <Q extends Quantity> Matrix3D<Q> valueOf(Matrix<Float64> matrix, Unit<Q> unit) {
@@ -198,6 +205,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * @param matrix the matrix of double values stated in the specified unit (must have
      *               dimension of 3x3).
      * @param unit   the unit in which the elements are stated.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return the matrix having the specified values.
      */
     public static <Q extends Quantity> Matrix3D<Q> valueOf(double[][] matrix, Unit<Q> unit) {
@@ -216,6 +224,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * converted to the same units as the 1st element (row=0,column=0).
      *
      * @param that the matrix to convert.
+     * @param <Q> The quantity or unit type of the matrix.
      * @return <code>that</code> or a 3D matrix holding the same elements as the specified
      *         matrix.
      */
@@ -252,7 +261,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
     }
 
     /**
-     * Returns the unit in which the {@link #get values} in this vector are stated.
+     * Returns the unit in which the {@link #get values} in this matrix are stated.
+     *
+     * @return The unit in which the values in this matrix are stated.
      */
     public Unit<Q> getUnit() {
         return _unit;
@@ -262,6 +273,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * Returns the equivalent to this matrix but stated in the specified unit.
      *
      * @param unit the unit of the matrix to be returned.
+     * @param <R> The quantity or unit type of the new units.
      * @return a matrix equivalent to this vector but stated in the specified unit.
      * @throws ConversionException if the current model does not allows for conversion to
      * the specified unit.
@@ -298,6 +310,7 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      *
      * @param type the quantity class identifying the nature of the unit.
      * @return this matrix parameterized with the specified type.
+     * @param <T> The new quantity or unit type.
      * @throws ClassCastException if the dimension of this parameter's unit is different
      * from the specified quantity dimension.
      * @throws UnsupportedOperationException if the specified quantity class does not have
@@ -685,6 +698,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
     /**
      * Returns a Float64Matrix containing the data in this matrix in the current units of
      * this matrix.
+     *
+     * @return A Float64Matrix containing the data in this matrix in the current units of
+     * this matrix.
      */
     public Float64Matrix toFloat64Matrix() {
         return _data;
@@ -727,6 +743,9 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * During serialization, this will write out the Float64Matrix as a simple series of
      * <code>double</code> values. This method is ONLY called by the Java Serialization
      * mechanism and should not otherwise be used.
+     *
+     * @param out The output stream to serialized this object to.
+     * @throws java.io.IOException if the output stream could not be written to.
      */
     private void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException {
 
@@ -744,6 +763,10 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
      * During de-serialization, this will handle the reconstruction of the Float64Matrix.
      * This method is ONLY called by the Java Serialization mechanism and should not
      * otherwise be used.
+     *
+     * @param in The input stream to be de-serialized
+     * @throws java.io.IOException if there is a problem reading from the input stream.
+     * @throws ClassNotFoundException if the class could not be constructed.
      */
     private void readObject(java.io.ObjectInputStream in) throws java.io.IOException, ClassNotFoundException {
 
@@ -791,6 +814,8 @@ public final class Matrix3D<Q extends Quantity> extends Matrix<Parameter<Q>> imp
 
     /**
      * Tests the methods in this class.
+     *
+     * @param args the command-line arguments
      */
     public static void main(String args[]) {
         System.out.println("Testing Matrix3D:");

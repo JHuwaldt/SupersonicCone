@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
@@ -68,6 +66,8 @@ public class ParamDBInputPanel extends JPanel {
 
         requireNonNull(pdb);
         requireNonNull(resBundle);
+        if (columns < 1)
+            throw new IllegalArgumentException("columns must be at least 1: " + columns);
         int xPos = 0, yPos = 0;
 
         //  Set up for grid layout.
@@ -94,11 +94,12 @@ public class ParamDBInputPanel extends JPanel {
             String label;
             if (pLabels != null) {
                 label = pLabels.get(i);
-                theParam = (AutoParam<?>)pdb.get(label);
+                theParam = autoParam(pdb.get(label), label);
 
             } else {
-                theParam = (AutoParam<?>)iterator.next();
-                label = theParam.getLabel();
+                Param<?> p = iterator.next();
+                label = p.getLabel();
+                theParam = autoParam(p, label);
             }
 
             if (theParam == null) {
@@ -120,6 +121,12 @@ public class ParamDBInputPanel extends JPanel {
             }
         }
 
+    }
+
+    private static AutoParam<?> autoParam(Param<?> p, String label) {
+        if (p != null && !(p instanceof AutoParam))
+            throw new IllegalArgumentException("Parameter \"" + label + "\" is not an AutoParam.");
+        return (AutoParam<?>)p;
     }
 
     /**

@@ -2,19 +2,18 @@
  * Vector3D -- A three element vector of Parameter objects that may represent a Cartesian
  * coordinate.
  *
- * Copyright (C) 2008-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
  * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -41,7 +40,7 @@ import org.jscience.mathematics.vector.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 15, 2008
- * @version October 30, 2015
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this vector.
  */
@@ -256,6 +255,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * @param vector the vector of Parameter values (must have dimension of 3).
      * @return the vector having the specified values.
      */
+    @SuppressWarnings("null")
     public static <Q extends Quantity> Vector3D<Q> valueOf(Vector<Parameter<Q>> vector) {
         if (vector instanceof Vector3D)
             return (Vector3D<Q>)vector;
@@ -530,6 +530,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      *
      * @return this vector converted to a unit vector
      */
+    @Override
     public Vector3D<Dimensionless> toUnitVector() {
         double magnitude = this.normValue();
         if (this.getUnit().equals(Dimensionless.UNIT) && MathLib.abs(magnitude - 1) <= Parameter.EPS)
@@ -606,7 +607,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      */
     @Override
     public <T extends Quantity> Vector3D<T> asType(Class<T> type) throws ClassCastException {
-        Unit<T> u = _unit.asType(type); //  If no exception is thrown, the cast is valid.
+        _unit.asType(type); //  If no exception is thrown, the cast is valid.
         return (Vector3D<T>)this;
     }
 
@@ -751,6 +752,9 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * During serialization, this will write out the Float64Vector as a simple series of
      * <code>double</code> values. This method is ONLY called by the Java Serialization
      * mechanism and should not otherwise be used.
+     *
+     * @param out The output stream to serialized this object to.
+     * @throws java.io.IOException if the output stream could not be written to.
      */
     private void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException {
 
@@ -768,6 +772,10 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
      * During de-serialization, this will handle the reconstruction of the Float64Vector.
      * This method is ONLY called by the Java Serialization mechanism and should not
      * otherwise be used.
+     *
+     * @param in The input stream to be de-serialized
+     * @throws java.io.IOException if there is a problem reading from the input stream.
+     * @throws ClassNotFoundException if the class could not be constructed.
      */
     private void readObject(java.io.ObjectInputStream in) throws java.io.IOException, ClassNotFoundException {
 
@@ -857,7 +865,7 @@ public final class Vector3D<Q extends Quantity> extends Coordinate3D<Q> implemen
         System.out.println("  v1 - v2 = " + v1.minus(v2) + " [{-2.28083989501312 ft, -1.28083989501312 ft, -0.280839895013123 ft}]");
         System.out.println("  v1 · v2 = " + v1.times(v2.to(NonSI.FOOT)) + " [19.6850393700787 ft²]");
         System.out.println("  v1.cross(v2) = " + v1xv2.to(NonSI.FOOT.pow(2)) + " [{-3.28083989501312 ft^2, 6.56167979002625 ft^2, -3.28083989501312 ft^2}]");
-        System.out.println("  v1.angle(v2) = " + v1.angle(v2).to(NonSI.DEGREE_ANGLE) + " [73.6090476746643 deg]");
+        System.out.println("  v1.angle(v2) = " + v1.angle(v2).to(NonSI.DEGREE_ANGLE) + " [22.2076542985965 deg]");
 
         //  Write out XML data.
         try {

@@ -7,7 +7,7 @@
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2.1 of the License, or (at your option) any later version.
+*   version 3 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,15 +15,12 @@
 *   Lesser General Public License for more details.
 *
 *   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.aero;
 
 import jahuwaldt.tools.math.*;
 import static java.lang.Math.*;
-import static java.util.Objects.isNull;
 
 /**
  * A class that computes the properties of a semi-infinite cone in supersonic flow. Uses
@@ -71,6 +68,14 @@ public class ConicalShock {
     //  Tolerance on solvers.
     private static final double TOL = 1e-9;
 
+    //  Relative tolerance used by the ODE integrator.
+    private static final double INTEGRATOR_TOL = 1e-13;
+
+    //  Tolerance on the shock angle (radians) found by shockAngle(). This must be tight because
+    //  the cone angle changes very rapidly with shock angle when the shock is close to the Mach wave
+    //  (small cone angles).
+    private static final double SHOCK_ANGLE_TOL = 1e-13;
+
     /**
      * The maximum Mach number used in freeStreamMach().
      */
@@ -106,10 +111,6 @@ public class ConicalShock {
 
     //  Storage for initial conditions for the integrator.
     private final double[] y0 = new double[2];
-
-    //  Storage for intermediate results.
-    private double[] xout;			//  xout[0..nSteps-1]
-    private double[][] yout;		//  yout[0..nSteps-1][0..nVars-1]
 
     /**
      * Construct a conical shock solver that assumes the gas properties for air (gamma =
@@ -340,36 +341,20 @@ public class ConicalShock {
         y0[0] = VrpS;
         y0[1] = VtpS;
 
-        //	Allocate storage for intermediate results.
-        if (isNull(xout)) {
-            xout = new double[50];
-            yout = new double[50][2];
-        }
-
-        //  Integrate the Taylor-Maccoll equations from thetaS to thetaC.
-        int nstep = 0;
+        //  Integrate the Taylor-Maccoll equations from thetaS to thetaC.  Intermediate
+        //  results are not stored; instead the stopping condition remembers the last two
+        //  integration points, which bracket the cone surface (Vt' = 0).
+        rkInt.start(thetaS, y0);
         try {
-            nstep = rk.integrate(thetaS, y0, rkInt, TOL / 10, -STEP_SIZE, STEP_SIZE / 1000, rkInt, xout, yout, STEP_SIZE);
+            rk.integrate(thetaS, y0, rkInt, INTEGRATOR_TOL, -STEP_SIZE, STEP_SIZE / 1000, rkInt, null, null, STEP_SIZE);
         } catch (IntegratorException e) {
             e.printStackTrace();
         }
 
-        //  Find where zero was crossed.
-        int j = 0;
-        while ((j < nstep - 1) && (yout[j][1] < 0.0))
-            ++j;
-
-        //  Interpolate linearly back to Vtp=zero to get output values.
-        double x1 = xout[j - 1];
-        double x2 = xout[j];
-        double y1 = yout[j - 1][1];
-        double y2 = yout[j][1];
-        double thetaC = (x2 - x1) / (y2 - y1) * (-y1) + x1;
-
-        //  Also compute the velocity at the cone from the Vrp component (interpolated to where Vtp=0).
-        x1 = yout[j - 1][0];
-        x2 = yout[j][0];
-        double Vp = (x2 - x1) / (y2 - y1) * (-y1) + x1;
+        //  Find where Vt' = 0 within the last integration step and the Vr' there.
+        double[] cone = rkInt.findCone();
+        double thetaC = cone[0];
+        double Vp = cone[1];
 
         //  Compute the Mach number at the cone.
         double Vp2 = Vp * Vp;
@@ -431,11 +416,11 @@ public class ConicalShock {
         double thetaS;
         if (type == WEAK)
             // Find weak solution.
-            thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, TOL);
+            thetaS = Roots.findRoot1D(thetaSfn, ShockMethods.machAngle(M1), thetaSCrit, SHOCK_ANGLE_TOL);
 
         else
             // Find strong solution.
-            thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, HALF_PI, TOL);
+            thetaS = Roots.findRoot1D(thetaSfn, thetaSCrit, HALF_PI, SHOCK_ANGLE_TOL);
 
         return thetaS;
     }
@@ -537,6 +522,68 @@ public class ConicalShock {
             return ydot;
         }
 
+        //  The last two integration points: [theta, Vr', Vt'].
+        private final double[] prev = new double[3];
+        private final double[] cur = new double[3];
+
+        /**
+         * Initializes the integration point history with the starting point.
+         */
+        void start(double theta, double[] y) {
+            cur[0] = theta;
+            cur[1] = y[0];
+            cur[2] = y[1];
+            System.arraycopy(cur, 0, prev, 0, 3);
+        }
+
+        /**
+         * Finds the cone surface (where Vt' = 0) in the last integration step by cubic
+         * Hermite interpolation of Vt' and Vr' using the derivatives at both ends of the
+         * step. If the integrator stopped before reaching the cone, the last step is
+         * extrapolated linearly instead.
+         *
+         * @return An array containing theta at the cone and Vr' at the cone.
+         */
+        double[] findCone() {
+            double h = cur[0] - prev[0];
+            double yp = prev[2], yc = cur[2];
+            if (yc < 0 || yp >= 0 || h == 0) {
+                //  No sign change in the last step: fall back to a linear estimate.
+                double d = yc - yp;
+                if (d == 0)
+                    return new double[]{cur[0], cur[1]};
+                double f = -yp / d;
+                return new double[]{prev[0] + f * h, prev[1] + f * (cur[1] - prev[1])};
+            }
+
+            //  Derivatives at both ends of the step.
+            double[] dp = derivs(new double[2], prev[0], new double[]{prev[1], prev[2]});
+            double[] dc = derivs(new double[2], cur[0], new double[]{cur[1], cur[2]});
+
+            //  Bisect on the Hermite cubic for Vt' (s = 0 at prev, s = 1 at cur).
+            double lo = 0, hi = 1;
+            for (int i = 0; i < 100 && hi - lo > 1e-15; ++i) {
+                double mid = 0.5 * (lo + hi);
+                if (hermite(yp, h * dp[1], yc, h * dc[1], mid) < 0)
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+            double s = 0.5 * (lo + hi);
+            double Vr = hermite(prev[1], h * dp[0], cur[1], h * dc[0], s);
+            return new double[]{prev[0] + s * h, Vr};
+        }
+
+        /**
+         * Cubic Hermite interpolation on [0,1] given end values and end slopes (slopes
+         * already scaled by the interval length).
+         */
+        private double hermite(double y0, double m0, double y1, double m1, double s) {
+            double s2 = s * s, s3 = s2 * s;
+            return (2 * s3 - 3 * s2 + 1) * y0 + (s3 - 2 * s2 + s) * m0
+                    + (-2 * s3 + 3 * s2) * y1 + (s3 - s2) * m1;
+        }
+
         /* ************ Required by StoppingCondition interface ******************* */
         /**
          * This method tells the ODE integrator to stop integrating if theta becomes
@@ -549,6 +596,12 @@ public class ConicalShock {
          */
         @Override
         public boolean stop(double theta, double[] y, int step) {
+            //  Remember the last two integration points.
+            System.arraycopy(cur, 0, prev, 0, 3);
+            cur[0] = theta;
+            cur[1] = y[0];
+            cur[2] = y[1];
+
             double Vtp = y[1];
             return Vtp >= 0 || theta <= 0;
         }

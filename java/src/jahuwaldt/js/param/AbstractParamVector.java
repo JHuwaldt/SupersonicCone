@@ -1,23 +1,18 @@
 /*
  *   AbstractParamVector -- A partial implementation of a vector of Parameter objects.
  *
- *   Copyright (C) 2008-2015, by Joseph A. Huwaldt.
- *   All rights reserved.
- *   
- *   This library is free software; you can redistribute it and/or
- *   modify it under the terms of the GNU Lesser General Public
- *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
- *   
- *   This library is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Lesser General Public License for more details.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
- *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -42,7 +37,7 @@ import org.jscience.mathematics.vector.Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: November 21, 2008
- * @version October 31, 2015
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  * @param <T> The type of AbstractParamVector.
@@ -84,7 +79,7 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
      *
      * @param i the dimension index.
      * @return the value of the Parameter at <code>i</code>.
-     * @throws IndexOutOfBoundsException <code>(i &lt; 0) || (i > dimension()-1)</code>
+     * @throws IndexOutOfBoundsException <code>(i &lt; 0) || (i &gt; dimension()-1)</code>
      */
     public double getValue(int i) {
         return get(i).getValue();
@@ -184,13 +179,16 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
      * @return <code>acos(this · that)/(norm(this)*norm(that))</code>
      */
     public Parameter<Angle> angle(AbstractParamVector that) {
-        double scalar = this.times(that).getValue();
+        //  Make sure that both vectors are stated in the same units.
+        AbstractParamVector thatInUnits = that.to(this.getUnit());
+        double scalar = this.times(thatInUnits).getValue();
         double abs1 = this.normValue();
-        double abs2 = that.to(this.getUnit()).normValue();
+        double abs2 = thatInUnits.normValue();
 
+        //  The angle is undefined if either vector has zero length, so return zero.
         double argument = 1.;
         double dum = abs1 * abs2;
-        if (dum > Parameter.SQRT_EPS)
+        if (dum > Double.MIN_NORMAL)
             argument = scalar / dum;
 
         if (argument > 1.)

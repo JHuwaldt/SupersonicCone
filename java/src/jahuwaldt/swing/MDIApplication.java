@@ -38,7 +38,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: April 25, 2004
- * @version December 24, 2023
+ * @version February 22, 2025
  */
 public class MDIApplication {
 
@@ -127,6 +127,7 @@ public class MDIApplication {
         
         //  Handle "Application ReOpen Event" by bringing a window forward or by creating a
         //  new blank document window if there are no currently open windows.
+        if (desktop != null && desktop.isSupported(Desktop.Action.APP_EVENT_REOPENED))
         desktop.addAppEventListener(new AppReopenedListener() {
             @Override
             public void appReopened(AppReopenedEvent e) {
@@ -180,8 +181,9 @@ public class MDIApplication {
 	 * Note that this method won't have any visual effect if the application
      * is running on platforms other than MacOS. This method sets
 	 * the menu bar internally so that it will be properly returned by
-	 * a subsequent call to <code>getFramelessMenuBar()<code>.
-	 * @param menuBar the Swing menu bar to use as frameless menu bar
+	 * a subsequent call to <code>getFramelessMenuBar()</code>.
+	 *
+	 * @param menuBar The Swing menu bar to use as frameless menu bar.
 	 */
 	public static void setFramelessJMenuBar(JMenuBar menuBar) {
 		if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_MENU_BAR)) {
@@ -193,6 +195,7 @@ public class MDIApplication {
 	/**
 	 * Get the Swing frameless menu bar. This method is functional on
 	 * all platforms.
+	 *
 	 * @return the Swing frameless menu bar or null if it hasn't been set.
 	 */
 	public static JMenuBar getFramelessJMenuBar() {
@@ -241,16 +244,16 @@ public class MDIApplication {
     /**
      * Installs a handler to show a custom Preference window for your application.
      *
-     * @param prefsHandler the handler to respond to the
-     *                     PreferencesHandler.handlePreferences(PreferencesEvent) message
+     * @param preferencesHandler The handler to respond to the
+     *                     PreferencesHandler.handlePreferences(PreferencesEvent) message.
      * @throws SecurityException if a security manager exists and it denies the
      * RuntimePermission("canProcessApplicationEvents") permission
      * @throws UnsupportedOperationException if the current platform does not support the
-     * Desktop.Action.APP_ABOUT action.
+     * Desktop.Action.APP_PREFERENCES action.
      */
     public static void setPreferencesHandler(PreferencesHandler preferencesHandler) {
         prefsHdlr = preferencesHandler;
-        if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_ABOUT))
+        if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_PREFERENCES))
             desktop.setPreferencesHandler(prefsHdlr);
     }
     
@@ -361,9 +364,9 @@ public class MDIApplication {
             quitJMenuItem.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    //  Ask Java to quit if the user selects this menu item.
-                    //  The quit handler (if one is registered) will be called automatically.
-                    System.exit(0);
+                    //  Run the registered quit listeners first (they may cancel the quit).
+                    if (handleQuit(null, null))
+                        System.exit(0);
                 }
             });
         }
@@ -390,6 +393,13 @@ public class MDIApplication {
                 if (idx >= 0) {
                     removeMenuItem(openWindows.size() - idx - 1);
                     openWindows.remove(idx);
+                }
+
+                //  Forget the Windows menus that belonged to the closed window, so that the
+                //  window (and everything it holds) can be garbage collected.
+                for (Iterator<JMenu> it = windowsMenus.iterator(); it.hasNext();) {
+                    if (SwingUtilities.getWindowAncestor(it.next()) == aWindow)
+                        it.remove();
                 }
 
                 //  If requested, quit if there are no open windows.
@@ -446,9 +456,9 @@ public class MDIApplication {
      * Setting the handler to null causes all quit requests to directly perform the
      * default QuitStrategy.
      *
-     * @param listener The listener to register.
+     * @param quitHandler The handler which determines if the application should quit.
      */
-    public static void setQuitHandler​(QuitHandler quitHandler) {
+    public static void setQuitHandler(QuitHandler quitHandler) {
         if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.APP_QUIT_HANDLER))
             desktop.setQuitHandler(quitHandler);
     }
@@ -459,7 +469,8 @@ public class MDIApplication {
      * specified type is invoked. The application is determined from the protocol and path
      * of the URI, as defined by the URI class.
      *
-     * @param uri the URI to be displayed in the user default browser.
+     * @param uri The URI to be displayed in the user default browser.
+     * @throws IOException If the supplied URI can not be displayed.
      */
     public static void browse(URI uri) throws IOException {
         if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.BROWSE))

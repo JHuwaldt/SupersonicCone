@@ -1,13 +1,13 @@
 /*
  *   Coordinate3D -- A three element vector of Parameter objects representing a 3D coordinate.
  *
- *   Copyright (C) 2008-2015, by Joseph A. Huwaldt.
+ *   Copyright (C) 2008-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -33,7 +31,7 @@ import javolution.lang.ValueType;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: November 21, 2008
- * @version November 4, 2015
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  */
@@ -97,7 +95,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
         Vector3D<Q> thisV3D = this.toVector3D();
         for (int i = 0; i < 3; ++i) {
             double thisVal = thisV3D.getValue(i);
-            if (MathTools.isApproxZero(thisVal))
+            if (!MathTools.isApproxZero(thisVal))
                 return false;
         }
 

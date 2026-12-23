@@ -7,20 +7,20 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
+import javolution.xml.stream.XMLStreamException;
+import javolution.xml.XMLFormat;
 import jahuwaldt.js.param.Parameter;
 import java.io.*;
 import java.net.URL;
@@ -72,6 +72,9 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
      * Determines if the parameter is manually input.
      */
     private boolean _manual = false;
+
+    //  Parameters that always have a value directly tied to this one's.
+    private List<AutoParam<?>> _equivalents = new ArrayList<>();
 
     /**
      * Ref. to the current method for calculating this parameter.
@@ -198,6 +201,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
     public AutoParam(AutoParamInputs<Q> inputs) throws IllegalArgumentException,
             ConversionException {
         super(inputs.label, inputs.symbolURL, inputs.theUnits);
+        setSymbolIcon(inputs.symbolIcon);
 
         if (inputs.label == null || inputs.label.length() == 0)
             throw new IllegalArgumentException(RESOURCES.getString("noLabelErr"));
@@ -360,6 +364,31 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
         //  Clear the current method (since we are now manual).
         clearCurrMethod();
 
+        //  An equivalent parameter may not also be an input, or the two could disagree.
+        for (AutoParam<?> other : _equivalents) {
+            if (other._manual) {
+                other.makeUndefined();
+                other.makeAutoAndUpdate();
+            }
+        }
+
+    }
+
+    /**
+     * Declare that the given parameters are different forms of the same quantity (such as
+     * a full wing span and a wing panel span). When any one of them is manually input,
+     * the others are switched back to being automatically calculated. Each of them
+     * should have methods that calculate it from the others.
+     *
+     * @param params The equivalent parameters.
+     */
+    public static void makeEquivalent(AutoParam<?>... params) {
+        for (AutoParam<?> param : params) {
+            for (AutoParam<?> other : params) {
+                if (param != other)
+                    param._equivalents.add(other);
+            }
+        }
     }
 
     /**
@@ -497,6 +526,19 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
      * Checks to see if the necessary input parameters are defined. If they are this
      * parameter's value is updated with those input values.
      */
+    /**
+     * Returns true if two values are the same to within round-off, even if they are in
+     * different units. Parameters that are linked both ways rely on this to stop updating
+     * each other.
+     */
+    private boolean isSameValue(Parameter<Q> oldValue, Parameter<?> newValue) {
+        if (!isDefined() || newValue.isNaN())
+            return !isDefined() && newValue.isNaN();
+        double a = oldValue.getValue();
+        double b = ((Parameter<Q>)newValue).to(oldValue.getUnit()).getValue();
+        return Math.abs(a - b) <= 1e-12 * Math.max(1, Math.max(Math.abs(a), Math.abs(b)));
+    }
+
     void updateValue() {
 
         if (isManuallyInput())
@@ -537,7 +579,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
             }
 
             Parameter<Q> old_value = this.get();
-            if (!old_value.equals(value)) {
+            if (!isSameValue(old_value, (Parameter<Q>)value)) {
 
                 //  Save off the new value of this parameter and update children.
                 this.set((Parameter<Q>)value);
@@ -687,12 +729,17 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
             for (int i = 0; i < numInputs; ++i) {
                 String input = mInputs[i];
                 Param<?> methodParam = _pdb.get(input);
-                if (methodParam == null) {
-                    String methodName = method.getClass().getName();
+                String methodName = method.getClass().getName();
+                if (methodParam == null)
                     throw new ParamException(
                             MessageFormat.format(RESOURCES.getString("inputParamNotFound"),
                                     input, methodName, this.getLabel()));
-                }
+
+                //  Only an AutoParam can notify this one when it changes.
+                if (!(methodParam instanceof AutoParam))
+                    throw new ParamException(
+                            MessageFormat.format(RESOURCES.getString("inputParamNotAuto"),
+                                    input, methodName, this.getLabel()));
             }
         }
 
@@ -795,6 +842,10 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
         // Call the default read object method.
         in.defaultReadObject();
 
+        // Streams written before equivalent parameters were serialized don't have the list.
+        if (_equivalents == null)
+            _equivalents = new ArrayList<>();
+
         // Re-create the available methods list object.
         _availMethods = new ArrayList<>();
 
@@ -811,4 +862,95 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 
     }
 
+    //-----------------------------------------------------------------------------
+    /**
+     * Constructor used when reading from XML. The database is attached later.
+     */
+    private AutoParam(String label, Unit<Q> theUnits, boolean fromXML) {
+        super(label, theUnits);
+    }
+
+    /**
+     * The labels of the equivalent parameters read from XML, which are linked up once the
+     * entire database has been read.
+     */
+    private transient List<String> _pendingEquivalents = null;
+
+    /**
+     * Attach a database to a parameter that was just read from XML and link up its
+     * equivalent parameters. This is called by the ParamDatabase XML format once all of
+     * the parameters in the database have been read. As with Java serialization, call
+     * {@link #linkAllParams} afterward to link the parameters to their parents.
+     */
+    void finishXML(ParamDatabase pdb) throws XMLStreamException {
+        _pdb = pdb;
+        if (_pendingEquivalents != null) {
+            for (String label : _pendingEquivalents) {
+                Param<?> other = pdb.get(label);
+                if (!(other instanceof AutoParam))
+                    throw new XMLStreamException("Equivalent parameter \"" + label + "\" of \""
+                            + getLabel() + "\" was not found in the database.");
+                if (!_equivalents.contains(other))
+                    _equivalents.add((AutoParam<?>)other);
+            }
+            _pendingEquivalents = null;
+        }
+    }
+
+    /**
+     * Holds the default XML representation for an AutoParam. This adds whether it was
+     * manually input, the available calculation methods (<code>Method</code> elements),
+     * which of them is current, and the labels of its equivalent parameters
+     * (<code>Equivalent</code> elements) to what is saved for an AdvParam. The parameter
+     * is only connected to its database when the database it is in is read.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    protected static final XMLFormat<AutoParam> XML = new XMLFormat<AutoParam>(AutoParam.class) {
+
+        @Override
+        public AutoParam newInstance(Class<AutoParam> cls, InputElement xml) throws XMLStreamException {
+            return new AutoParam(Param.readLabel(xml), Param.readUnit(xml), true);
+        }
+
+        @Override
+        public void read(InputElement xml, AutoParam obj) throws XMLStreamException {
+            Param.readAttributes(xml, obj);
+            AdvParam.readAdvFields(xml, obj);
+            obj._manual = xml.getAttribute("manual", false);
+            int idx = xml.getAttribute("currMethodIdx", -1);
+
+            Param.readChildren(xml, obj);
+
+            ParamMethod method;
+            while ((method = xml.get("Method")) != null)
+                obj._availMethods.add(method);
+
+            if (idx >= 0) {
+                if (idx >= obj._availMethods.size())
+                    throw new XMLStreamException("Parameter " + obj.getLabel() + " has an invalid current method.");
+                obj._currMethod = (ParamMethod)obj._availMethods.get(idx);
+                obj._currMethodIdx = idx;
+                obj._currInputs = obj._currMethod.getAllLabels();
+            }
+
+            obj._pendingEquivalents = new ArrayList<>();
+            String label;
+            while ((label = xml.get("Equivalent", String.class)) != null)
+                obj._pendingEquivalents.add(label);
+        }
+
+        @Override
+        public void write(AutoParam obj, OutputElement xml) throws XMLStreamException {
+            Param.writeAttributes(xml, obj);
+            AdvParam.writeAdvFields(xml, obj);
+            xml.setAttribute("manual", obj._manual);
+            xml.setAttribute("currMethodIdx", obj._currMethodIdx);
+
+            Param.writeChildren(xml, obj);
+            for (Object method : obj._availMethods)
+                xml.add(method, "Method");
+            for (Object other : obj._equivalents)
+                xml.add(((AutoParam)other).getLabel(), "Equivalent", String.class);
+        }
+    };
 }

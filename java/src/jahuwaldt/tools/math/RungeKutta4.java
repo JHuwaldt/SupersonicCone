@@ -7,7 +7,7 @@
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 3 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
 *   Lesser General Public License for more details.
 *
 *   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 **/
 package jahuwaldt.tools.math;
 
@@ -116,7 +114,10 @@ public class RungeKutta4 {
 	/**
 	*  Method that integrates the ODE from x0 to xf in equal
 	*  step size increments.  The maximum number of steps is determined from
-	*  the size of the input xout array (if provided).
+	*  the size of the input xout and yout arrays (if provided), which must have
+	*  one more element than the number of steps (the starting point is stored
+	*  in element zero).  If the interval is not a whole multiple of the step
+	*  size, integration stops at the last whole step before xf.
 	*
 	*  @param  x0       The initial indepenent variable value.
 	*  @param  y0       The initial state of the variables at x0 [0..nVars-1].
@@ -131,7 +132,8 @@ public class RungeKutta4 {
 	*  @param  yout     Existing matrix that will be filled with the output of the integration
 	*                   at each step.  Defined as [0..maxSteps-1][0..nVars-1].
 	*                   If null is passed, no intermediate variables will be stored.
-	*  @return  Returns the number of steps actually carried out.
+	*  @return  Returns the number of steps actually carried out.  The first
+	*           (steps + 1) elements of the output arrays are filled in.
 	**/
 	public int integrate(double x0, double[] y0, double xf, double dx, Derivatives derivs,
 									double[] xout, double[][] yout) {
@@ -143,15 +145,19 @@ public class RungeKutta4 {
 			throw new IllegalArgumentException("Step size to small.");
 		
 		dx = (xf-x0 >= 0 ? Math.abs(dx): -Math.abs(dx));
-		int nSteps = (int)((xf - x0)/dx);
+		double ratio = (xf - x0)/dx;
 		
+		//  Number of whole steps that fit in the interval (with a small tolerance for round-off).
+		int nSteps = (int)Math.floor(ratio + 1e-9*Math.max(1.0, ratio));
+		
+		//  Make sure we don't exceed the size of the output arrays (which hold the
+		//  starting point plus one point for each step).
 		if (xout != null) {
 			xout[0] = x0;
-
-			//  Make sure we don't exceed the size of the input data arrays.
-			if (xout.length < nSteps)
-				nSteps = xout.length;
+			nSteps = Math.min(nSteps, xout.length - 1);
 		}
+		if (yout != null)
+			nSteps = Math.min(nSteps, yout.length - 1);
 		
 		//	Allocate memory as needed.
 		if (state == null || state.length != neqns)
@@ -165,9 +171,11 @@ public class RungeKutta4 {
 		
 		
 		//	Main integration loop.
-		for (int k=1; k < nSteps; ++k) {
+		int k = 0;
+		while (k < nSteps) {
 			x = step(x, state, derivs, state, dx);
 			nfe += 4;
+			++k;
 			
 			//	Copy state into output array.
 			if (yout != null)
@@ -184,7 +192,7 @@ public class RungeKutta4 {
 		//  Copy final state into the y0 array.
 		System.arraycopy(state,0, y0,0, neqns);
 
-		return nSteps;
+		return k;
 	}
 	
 	/**
@@ -219,11 +227,15 @@ public class RungeKutta4 {
 			throw new IllegalArgumentException("Step size to small.");
 		
 		
+		//  The output arrays hold the starting point plus one point per step, so
+		//  the last step we can store is one less than the array length.
 		int maxSteps = Integer.MAX_VALUE;
 		if (xout != null) {
 			xout[0] = x0;
-			maxSteps = xout.length;
+			maxSteps = xout.length - 1;
 		}
+		if (yout != null)
+			maxSteps = Math.min(maxSteps, yout.length - 1);
 		
 		//	Allocate memory as needed.
 		if (state == null || state.length != neqns)
@@ -246,11 +258,13 @@ public class RungeKutta4 {
 			++k;
 			
 			//	Copy output state into output array.
-			if (yout != null)
-				System.arraycopy(state,0, yout[k],0, neqns);
-
-			if (xout != null)
-				xout[k] = x;
+			if (k <= maxSteps) {
+				if (yout != null)
+					System.arraycopy(state,0, yout[k],0, neqns);
+				
+				if (xout != null)
+					xout[k] = x;
+			}
 
 		} while( k < maxSteps && !stopping.stop(x, state, k) &&
 						!(Double.isNaN(state[0])  || Double.isInfinite(state[0])) );

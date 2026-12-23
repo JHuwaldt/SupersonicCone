@@ -7,7 +7,7 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.tools.math;
 
@@ -281,14 +279,15 @@ public class RungeKutta45 {
         if ((x + h) == x)
             throw new IllegalArgumentException("Initial step size to small.");
 
+        //  Make sure we don't exceed the size of the output arrays.  If no output
+        //  arrays are provided, kmax is zero and nothing is stored.
         int kmax = 0;
-
-        if (xout != null) {
-            xout[0] = x0;
-
-            //  Make sure we don't exceed the size of the input data arrays.
+        if (xout != null)
             kmax = xout.length;
-        }
+        if (yout != null)
+            kmax = (xout != null ? Math.min(kmax, yout.length) : yout.length);
+        if (xout != null && kmax > 0)
+            xout[0] = x0;
 
         //	Allocate memory as needed.
         if (yscal == null || yscal.length != nvar) {
@@ -303,10 +302,10 @@ public class RungeKutta45 {
         if (yout != null)
             System.arraycopy(y0, 0, yout[0], 0, nvar);
 
-        //  Assures storage of the 1st point.
-        double xsav = x - dxsav * 2;
+        //  The starting point is already stored in element zero.
+        double xsav = x;
 
-        //	Main integration loop.
+        //	Main integration loop.  Here, kount is the index of the last element stored.
         int kount = 0;
         int nstep = 0;
         do {
@@ -324,8 +323,8 @@ public class RungeKutta45 {
                 yscal[i] = Math.abs(state[i]) + Math.abs(dydx[i] * h) + TINY;
             }
 
-            //  Store intermediate results.
-            if (kmax > 0 && kount < kmax - 3 && Math.abs(x - xsav) > Math.abs(dxsav)) {
+            //  Store intermediate results (the last array element is reserved for the final point).
+            if (kmax > 0 && kount < kmax - 2 && Math.abs(x - xsav) > Math.abs(dxsav)) {
                 ++kount;
                 if (xout != null)
                     xout[kount] = x;
@@ -343,7 +342,7 @@ public class RungeKutta45 {
             nfe += 5;
 
             //  Are we done?
-        } while ((x - xf) * (xf - x0) < 0.0 && (kmax > 0 && kount < kmax - 2) && nstep < Integer.MAX_VALUE
+        } while ((x - xf) * (xf - x0) < 0.0 && nstep < Integer.MAX_VALUE
                 && !(Double.isNaN(state[0]) || Double.isInfinite(state[0])));
 
 
@@ -351,7 +350,7 @@ public class RungeKutta45 {
         System.arraycopy(state, 0, y0, 0, nvar);
 
         //  Save final step.
-        if (kmax > 0) {
+        if (kmax > 1) {
             ++kount;
             if (xout != null)
                 xout[kount] = x;
@@ -359,9 +358,9 @@ public class RungeKutta45 {
                 System.arraycopy(state, 0, yout[kount], 0, nvar);
         }
 
-        numSteps = nstep + 1;
+        numSteps = nstep;
 
-        return kount + 1;
+        return (kmax > 0 ? kount + 1 : 0);
     }
 
     /**
@@ -407,14 +406,15 @@ public class RungeKutta45 {
         if ((x + h) == x)
             throw new IllegalArgumentException("Initial step size to small.");
 
+        //  Make sure we don't exceed the size of the output arrays.  If no output
+        //  arrays are provided, kmax is zero and nothing is stored.
         int kmax = 0;
-
-        if (xout != null) {
-            xout[0] = x0;
-
-            //  Make sure we don't exceed the size of the input data arrays.
+        if (xout != null)
             kmax = xout.length;
-        }
+        if (yout != null)
+            kmax = (xout != null ? Math.min(kmax, yout.length) : yout.length);
+        if (xout != null && kmax > 0)
+            xout[0] = x0;
 
         //	Allocate memory as needed.
         if (yscal == null || yscal.length != nvar) {
@@ -429,10 +429,10 @@ public class RungeKutta45 {
         if (yout != null)
             System.arraycopy(y0, 0, yout[0], 0, nvar);
 
-        //  Assures storage of the 1st point.
-        double xsav = x - dxsav * 2;
+        //  The starting point is already stored in element zero.
+        double xsav = x;
 
-        //	Main integration loop.
+        //	Main integration loop.  Here, kount is the index of the last element stored.
         int kount = 0;
         int nstep = 0;
         do {
@@ -450,8 +450,8 @@ public class RungeKutta45 {
                 yscal[i] = Math.abs(state[i]) + Math.abs(dydx[i] * h) + TINY;
             }
 
-            //  Store intermediate results.
-            if (kmax > 0 && kount < kmax - 3 && Math.abs(x - xsav) > Math.abs(dxsav)) {
+            //  Store intermediate results (the last array element is reserved for the final point).
+            if (kmax > 0 && kount < kmax - 2 && Math.abs(x - xsav) > Math.abs(dxsav)) {
                 ++kount;
                 if (xout != null)
                     xout[kount] = x;
@@ -469,7 +469,7 @@ public class RungeKutta45 {
             nfe += 5;
 
             //  Are we done?
-        } while (!stopping.stop(x, state, nstep) && (kmax > 0 && kount < kmax - 2) && nstep < Integer.MAX_VALUE
+        } while (!stopping.stop(x, state, nstep) && nstep < Integer.MAX_VALUE
                 && !(Double.isNaN(state[0]) || Double.isInfinite(state[0])));
 
 
@@ -477,7 +477,7 @@ public class RungeKutta45 {
         System.arraycopy(state, 0, y0, 0, nvar);
 
         //  Save final step.
-        if (kmax > 0) {
+        if (kmax > 1) {
             ++kount;
             if (xout != null)
                 xout[kount] = x;
@@ -485,8 +485,8 @@ public class RungeKutta45 {
                 System.arraycopy(state, 0, yout[kount], 0, nvar);
         }
 
-        numSteps = nstep + 1;
+        numSteps = nstep;
 
-        return kount + 1;
+        return (kmax > 0 ? kount + 1 : 0);
     }
 }
