@@ -30,9 +30,9 @@ public struct ConeView: View {
                 grid(ConeDatabase.inputs, readOnly: false)
                 if let diagram {
                     diagram
-                        .renderingMode(.template)       // Black lines in light mode, white in dark.
                         .resizable()
                         .scaledToFit()
+                        .inverted(colorScheme == .dark)     // White lines on a dark background.
                         .frame(maxWidth: 451)
                         .padding(.horizontal, 20)
                         .accessibilityLabel("A semi-infinite cone with its conical shock wave")
@@ -124,6 +124,13 @@ public struct ConeView: View {
 
     private func report(_ title: String, _ message: String) {
         alert = AlertInfo(title: title, message: message)
+    }
+}
+
+private extension View {
+    /// Swaps black and white, keeping what is transparent.
+    @ViewBuilder func inverted(_ isInverted: Bool) -> some View {
+        if isInverted { colorInvert() } else { self }
     }
 }
 

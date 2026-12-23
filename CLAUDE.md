@@ -35,4 +35,4 @@ env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin swift test
 
 `shared/resources/help/` has one HTML page per parameter, named after its label with `/` replaced by `_`. The equation PNGs in `images/` store their LaTeX source in the `LaTeXEquation`, `LaTeXPreamble`, `LaTeXPostamble` and `LaTexDviPngOptions` text chunks.
 
-The diagram is `shared/art/Cone Diagram.svg`; `shared/resources/images/illustration.png` (451x160) and `@2x` are rendered from it. It must stay black on transparent, because the Swift app recolours it for dark mode. `help/images/diagram.png` is a copy of the `@2x` image for the help pages (the Java version extracts only the `help` folder), so copy it again after a change.
+The diagram is `shared/art/Cone Diagram.svg`; `shared/resources/images/illustration.png` (451x160) and `@2x` are rendered from it. It must stay black and white on transparent, because the Swift app inverts it for dark mode. `help/images/diagram.png` is a copy of the `@2x` image for the help pages (the Java version extracts only the `help` folder), so copy it again after a change.
