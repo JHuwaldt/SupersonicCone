@@ -24,7 +24,7 @@ ant install        # builds jars/SupersonicCone.jar and dist/Supersonic Cone (Ja
 ant test           # JUnit 5 tests
 ```
 
-The `.app` bundles a JRE copied from `../../MyJavaLib/universal_jre-main`.
+The `.app` bundles a JRE copied from `../../MyJavaLib/universal_jre-main`. The JRE is not part of the repository or the source release, so put a Java 11 runtime at `universal_jre-main/universal-11.jre` there before building the application (`ant jar` and `ant test` do not need it).
 
 ## Swift
 

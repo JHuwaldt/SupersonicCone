@@ -6,7 +6,8 @@
 # but this can be commented out for running this on other platforms.
 
 # The Source distribution is made from the whole Git repository at HEAD, so
-# commit your changes first.
+# commit your changes first.  The Java runtime bundled into the MacOS application
+# is left out of it (see the README).
 #
 # The MacOS disk image of the Swift version is built by ../swift/buildRelease.sh.
 #
@@ -57,7 +58,6 @@ rm -rf "$DEST_DIR/Third_Party/jscience-4.3/api"
 cp -r "$MYJAVALIB/JARs/JSR-275_0.9.4_mod" "$DEST_DIR/Third_Party/."
 cp -r "$MYJAVALIB/NativeJavaApplicationStub" "$DEST_DIR/Third_Party/."
 rm -rf "$DEST_DIR/Third_Party/NativeJavaApplicationStub/.git"
-cp -r "$MYJAVALIB/universal_jre-main" "$DEST_DIR/Third_Party/."
 cp -r "$MYJAVALIB/JarBundler-master" "$DEST_DIR/Third_Party/."
 find "$DEST_DIR/Third_Party" -name .DS_Store -delete
 # Leave out personal Xcode settings.
