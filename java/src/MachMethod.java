@@ -13,12 +13,9 @@
 **/
 
 import jahuwaldt.js.ParamTools.AbstractParamMethod;
-import jahuwaldt.js.ParamTools.ParamVerifier;
 import jahuwaldt.js.param.Parameter;
-import java.awt.Component;
 import javax.measure.quantity.Angle;
 import javax.measure.quantity.Dimensionless;
-import javax.swing.JOptionPane;
 
 
 /**
@@ -28,9 +25,9 @@ import javax.swing.JOptionPane;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  December 20, 2023
+*  @version  December 23, 2026
 **/
-public class MachMethod extends AbstractParamMethod<Dimensionless> implements SharedData, ParamVerifier {
+public class MachMethod extends AbstractParamMethod<Dimensionless> implements SharedData, RangeVerifier {
 	
 	/**
 	*  Constructor for this method.
@@ -68,30 +65,11 @@ public class MachMethod extends AbstractParamMethod<Dimensionless> implements Sh
 	}
 
 	/**
-	*  Check to see if the input value is valid for this parameter.
-	*
-	*  @param   root   The root component containing the parameter input text field
-	*                  for the parameter being verified.
-	*  @param   value  The value of the parameter as input by the user.
-	*  @return  If "value" is valid, it should be output.  If "value" is invalid or
-	*           out of range, a valid value is output or Float.NaN if nothing else.
-	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
-	*           it will clear the parameter.
+	*  The free-stream Mach number must be supersonic.
 	**/
     @Override
-	public Parameter check(Component root, Parameter value) {
-		Parameter outValue = value;
-		
-		if (outValue.getValue() <= 1) {
-			outValue = Parameter.valueOf(Double.NaN, Dimensionless.UNIT);
-			
-			JOptionPane.showMessageDialog ( root,
-                                "Free-stream Mach number must be supersonic.",
-								"Out of Range",
-								JOptionPane.ERROR_MESSAGE );
-		}
-		
-		return outValue;
+	public String problem(Parameter<?> value) {
+		return value.getValue() > 1 ? null : "machRangeMsg";
 	}
 
 }

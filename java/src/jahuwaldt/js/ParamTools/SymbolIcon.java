@@ -97,7 +97,27 @@ public class SymbolIcon implements Icon {
         this(symbol, subscript, false, suffix);
     }
 
+    /**
+     * Construct a symbol icon for something like a ratio, where the text following the
+     * subscript has a subscript of its own, as in P<sub>c</sub>/P<sub>0</sub>.
+     *
+     * @param symbol          The main symbol, such as "P". May not be null.
+     * @param subscript       The subscript, such as "c". May be null or empty for none.
+     * @param suffix          Upright punctuation and italic symbol drawn after the
+     *                        subscript, such as "/P". May be null or empty for none.
+     * @param suffixSubscript The subscript of the suffix, such as "0". May be null or
+     *                        empty for none.
+     */
+    public SymbolIcon(String symbol, String subscript, String suffix, String suffixSubscript) {
+        this(symbol, subscript, false, suffix, suffixSubscript);
+    }
+
     private SymbolIcon(String symbol, String subscript, boolean upright, String suffix) {
+        this(symbol, subscript, upright, suffix, null);
+    }
+
+    private SymbolIcon(String symbol, String subscript, boolean upright, String suffix,
+            String suffixSubscript) {
         requireNonNull(symbol);
         Font symFont = new Font(FONT_FAMILY, upright ? Font.PLAIN : Font.ITALIC, SYMBOL_SIZE);
         Font subFont = new Font(FONT_FAMILY, Font.ITALIC, SUB_SIZE);
@@ -110,6 +130,8 @@ public class SymbolIcon implements Icon {
             runs.add(sub);
         if (suffix != null && !suffix.isEmpty())
             runs.add(new Run(suffix, new Font(FONT_FAMILY, Font.PLAIN, SYMBOL_SIZE), 0));
+        if (suffixSubscript != null && !suffixSubscript.isEmpty())
+            runs.add(new Run(suffixSubscript, subFont, SUB_DROP));
         _runs = runs.toArray(new Run[0]);
 
         //  Lay the runs out left to right and find the overall bounds relative to the baseline.

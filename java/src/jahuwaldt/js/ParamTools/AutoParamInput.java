@@ -288,8 +288,12 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
             } catch (Exception err) {
                 err.printStackTrace();
-                JOptionPane.showMessageDialog(this,
-                        MessageFormat.format(RESOURCES.getString("badValueErr"), err.getMessage()),
+                //  The message names the parameter; the cause says what went wrong.
+                String message = MessageFormat.format(RESOURCES.getString("badValueErr"), err.getMessage());
+                Throwable cause = err.getCause();
+                if (cause != null && cause.getMessage() != null)
+                    message += "\n" + cause.getMessage();
+                JOptionPane.showMessageDialog(this, message,
                         RESOURCES.getString("updateErrTitle"),
                         JOptionPane.ERROR_MESSAGE);
                 theAutoParam.makeUndefined();

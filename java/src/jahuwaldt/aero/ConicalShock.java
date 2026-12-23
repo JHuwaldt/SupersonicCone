@@ -31,7 +31,7 @@ import static java.lang.Math.*;
  * <p> Written by: Joseph A. Huwaldt  </p>
  *
  * @author Joseph A. Huwaldt Date: October 24, 2004
- * @version November 18, 2024
+ * @version December 23, 2026
  */
 public class ConicalShock {
 
@@ -51,7 +51,8 @@ public class ConicalShock {
      * Error Messages.
      */
     private static final String MACH_SUBSONIC_ERR = "Mach number must be supersonic.";
-    private static final String THETA_TOLARGE_ERR = "Cone half-angle indicates detatched shock.";
+    private static final String THETA_TOLARGE_ERR
+            = "The cone half-angle is too large for that shock angle: there is no solution up to Mach ";
 
     //  The step size (in radians) used in the ODE integrator.
     private static final double STEP_SIZE = 1e-6;
@@ -75,6 +76,10 @@ public class ConicalShock {
     //  the cone angle changes very rapidly with shock angle when the shock is close to the Mach wave
     //  (small cone angles).
     private static final double SHOCK_ANGLE_TOL = 1e-13;
+
+    //  Tolerance on the critical shock angle (radians). The cone angle is flat there, so
+    //  this gives the largest cone angle to far better than the integrator's accuracy.
+    private static final double CRIT_ANGLE_TOL = 1e-7;
 
     /**
      * The maximum Mach number used in freeStreamMach().
@@ -288,8 +293,10 @@ public class ConicalShock {
      */
     public double coneAngle(double M1, double thetaS) {
 
-        //  If the same values have been passed in twice in a row, don't re-calculate.
-        if (abs(M1 - oldM1) < TOL && abs(thetaS - oldThetaS) < TOL)
+        //  If the same values have been passed in twice in a row, don't re-calculate. They
+        //  must match exactly: the cone angle is very sensitive to the shock angle near the
+        //  Mach wave, and shockAngle() refines the shock angle to 1e-13 radians.
+        if (M1 == oldM1 && thetaS == oldThetaS)
             return oldThetaC;
 
         //  Check for illegal inputs.
@@ -348,7 +355,8 @@ public class ConicalShock {
         try {
             rk.integrate(thetaS, y0, rkInt, INTEGRATOR_TOL, -STEP_SIZE, STEP_SIZE / 1000, rkInt, null, null, STEP_SIZE);
         } catch (IntegratorException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not integrate the Taylor-Maccoll equation for M1 = "
+                    + (float) M1 + ", shock angle = " + (float) toDegrees(thetaS) + " deg.", e);
         }
 
         //  Find where Vt' = 0 within the last integration step and the Vr' there.
@@ -407,12 +415,23 @@ public class ConicalShock {
             }
         }
 
+        if (thetaC < 0)
+            throw new IllegalArgumentException("Cone half-angle can not be negative.");
+
+        //  The shock angle giving the largest cone angle divides the weak and strong solutions.
+        double thetaSCrit = thetaSCrit(M1);
+        double thetaCMax = coneAngle(M1, thetaSCrit);
+        if (thetaC > thetaCMax)
+            throw new IllegalArgumentException("A " + (float) toDegrees(thetaC)
+                    + " deg cone half-angle gives a detached shock at Mach " + (float) M1
+                    + ". The largest half-angle with an attached shock is "
+                    + (float) toDegrees(thetaCMax) + " deg.");
+
         // Initialize the evaluatable function for our root solver.
         thetaSfn.M = M1;
         thetaSfn.setInitialValue(thetaC);
 
         // Use a root solver to find thetaS.
-        double thetaSCrit = thetaSCrit(M1);
         double thetaS;
         if (type == WEAK)
             // Find weak solution.
@@ -426,18 +445,49 @@ public class ConicalShock {
     }
 
     /**
-     * Estimates the critical shock angle which divides strong shocks from weak shocks.
-     * This is a two piece polynomial curve fit to a set of critical angles found by
-     * running coneAngle() over a range of Mach numbers and thetaS's.
+     * Method that computes the largest cone half-angle that can have an attached conical
+     * shock at the specified Mach number.
      *
      * @param M1 The Mach number upstream of the shock.
-     * @return The approximate critical shock angle in radians.
+     * @return The largest cone half-angle with an attached shock in radians.
      */
-    private static double thetaSCrit(double M1) {
-        if (M1 <= 1.5)
-            return (47.984 * M1 * M1 - 145.41 * M1 + 178.86) * DEG2RAD;
+    public double maxConeAngle(double M1) {
+        if (M1 < 1.0)
+            throw new IllegalArgumentException(MACH_SUBSONIC_ERR);
+        return coneAngle(M1, thetaSCrit(M1));
+    }
 
-        return (-0.4583 * M1 * M1 + 4.1509 * M1 + 63.222) * DEG2RAD;
+    /**
+     * Finds the critical shock angle which divides strong shocks from weak shocks: the one
+     * giving the largest cone angle. The cone angle rises from zero at the Mach wave to a
+     * single maximum and falls back to zero at a normal shock, so a golden section search
+     * finds it.
+     *
+     * @param M1 The Mach number upstream of the shock.
+     * @return The critical shock angle in radians.
+     */
+    private double thetaSCrit(double M1) {
+        final double ratio = (sqrt(5) - 1) / 2;
+        double a = ShockMethods.machAngle(M1);
+        double b = HALF_PI;
+        double x1 = b - ratio * (b - a), x2 = a + ratio * (b - a);
+        double f1 = coneAngle(M1, x1), f2 = coneAngle(M1, x2);
+        while (b - a > CRIT_ANGLE_TOL) {
+            if (f1 < f2) {
+                a = x1;
+                x1 = x2;
+                f1 = f2;
+                x2 = a + ratio * (b - a);
+                f2 = coneAngle(M1, x2);
+            } else {
+                b = x2;
+                x2 = x1;
+                f2 = f1;
+                x1 = b - ratio * (b - a);
+                f1 = coneAngle(M1, x1);
+            }
+        }
+        return 0.5 * (a + b);
     }
 
     /**
@@ -460,13 +510,14 @@ public class ConicalShock {
             Mc = oldM1;
             oldThetaC = thetaC;
             oldThetaS = thetaS;
+            PTc_PT0 = 1;
             return oldM1;
         }
 
         // Is theta > theta max?
         double thetaMax = coneAngle(MAX_MACH, thetaS);
         if (thetaC > thetaMax)
-            throw new IllegalArgumentException(THETA_TOLARGE_ERR);
+            throw new IllegalArgumentException(THETA_TOLARGE_ERR + (int) MAX_MACH + ".");
 
         // Initialize the evaluatable function for our root solver.
         machfn.thetaS = thetaS;

@@ -13,12 +13,10 @@
 **/
 
 import jahuwaldt.js.ParamTools.AbstractParamMethod;
-import jahuwaldt.js.ParamTools.ParamVerifier;
 import jahuwaldt.js.param.Parameter;
-import java.awt.Component;
 import javax.measure.quantity.Angle;
 import javax.measure.quantity.Dimensionless;
-import javax.swing.JOptionPane;
+import javax.measure.unit.Unit;
 
 
 /**
@@ -28,9 +26,9 @@ import javax.swing.JOptionPane;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  December 20, 2023
+*  @version  December 23, 2026
 **/
-public class ThetaCMethod extends AbstractParamMethod<Angle> implements SharedData, ParamVerifier {
+public class ThetaCMethod extends AbstractParamMethod<Angle> implements SharedData, RangeVerifier {
 	
 	/**
 	*  Constructor for this method.
@@ -68,30 +66,24 @@ public class ThetaCMethod extends AbstractParamMethod<Angle> implements SharedDa
 	}
 
 	/**
-	*  Check to see if the input value is valid for this parameter.
-	*
-	*  @param   root   The root component containing the parameter input text field
-	*                  for the parameter being verified.
-	*  @param   value  The value of the parameter as input by the user.
-	*  @return  If "value" is valid, it should be output.  If "value" is invalid or
-	*           out of range, a valid value is output or Float.NaN if nothing else.
-	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
-	*           it will clear the parameter.
+	*  The cone half-angle must be at least 0 and less than 90 degrees.
 	**/
     @Override
-	public Parameter check(Component root, Parameter value) {
-		Parameter outValue = value;
-		
-		if (outValue.isLessThan(Parameter.ZERO_ANGLE)) {
-			outValue = Parameter.ZERO_ANGLE;
-			
-			JOptionPane.showMessageDialog ( root,
-                                "Cone half-angle must be >= 0.",
-								"Out of Range",
-								JOptionPane.ERROR_MESSAGE );
-		}
-		
-		return outValue;
+	public String problem(Parameter<?> value) {
+		double radians = value.doubleValue((Unit)Angle.UNIT);
+		if (radians < 0)
+			return "thetaCMinMsg";
+		return radians < Math.PI / 2 - 1e-12 ? null : "thetaCMaxMsg";
+	}
+	
+	/**
+	*  A negative angle becomes 0; an angle of 90 degrees or more is cleared.
+	**/
+    @Override
+	public Parameter<?> corrected(Parameter<?> value) {
+		if (value.getValue() < 0)
+			return Parameter.ZERO_ANGLE;
+		return Parameter.valueOf(Double.NaN, value.getUnit());
 	}
 
 }

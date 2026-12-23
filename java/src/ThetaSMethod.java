@@ -14,12 +14,10 @@
 
 import jahuwaldt.aero.ConicalShock;
 import jahuwaldt.js.ParamTools.AbstractParamMethod;
-import jahuwaldt.js.ParamTools.ParamVerifier;
 import jahuwaldt.js.param.Parameter;
-import java.awt.Component;
 import javax.measure.quantity.Angle;
 import javax.measure.quantity.Dimensionless;
-import javax.swing.JOptionPane;
+import javax.measure.unit.Unit;
 
 
 /**
@@ -29,9 +27,9 @@ import javax.swing.JOptionPane;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt  Date: November 1, 2004
-*  @version  December 20, 2023
+*  @version  December 23, 2026
 **/
-public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedData, ParamVerifier {
+public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedData, RangeVerifier {
 	
 	/**
 	*  Constructor for this method.
@@ -69,30 +67,24 @@ public class ThetaSMethod extends AbstractParamMethod<Angle> implements SharedDa
 	}
 
 	/**
-	*  Check to see if the input value is valid for this parameter.
-	*
-	*  @param   root   The root component containing the parameter input text field
-	*                  for the parameter being verified.
-	*  @param   value  The value of the parameter as input by the user.
-	*  @return  If "value" is valid, it should be output.  If "value" is invalid or
-	*           out of range, a valid value is output or Float.NaN if nothing else.
-	*           If ParamInput (which calls this routine) recieves a value of Float.NaN,
-	*           it will clear the parameter.
+	*  The shock angle must be greater than 0 and no more than 90 degrees.
 	**/
     @Override
-	public Parameter check(Component root, Parameter value) {
-		Parameter outValue = value;
-		
-		if (outValue.isGreaterThan(Parameter.HALFPI_ANGLE)) {
-			outValue = Parameter.HALFPI_ANGLE;
-			
-			JOptionPane.showMessageDialog ( root,
-                                "The shock angle can not be greater than 90 degrees.",
-								"Out of Range",
-								JOptionPane.ERROR_MESSAGE );
-		}
-		
-		return outValue;
+	public String problem(Parameter<?> value) {
+		double radians = value.doubleValue((Unit)Angle.UNIT);
+		if (radians > Math.PI / 2 + 1e-12)
+			return "thetaSMaxMsg";
+		return radians > 0 ? null : "thetaSMinMsg";
+	}
+	
+	/**
+	*  An angle over 90 degrees becomes 90 degrees; a negative or zero angle is cleared.
+	**/
+    @Override
+	public Parameter<?> corrected(Parameter<?> value) {
+		if (value.getValue() > 0)
+			return Parameter.HALFPI_ANGLE;
+		return Parameter.valueOf(Double.NaN, value.getUnit());
 	}
 
 }
