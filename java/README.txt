@@ -64,6 +64,7 @@ Version: 2.0.0 23-DEC-2026
 * A cone that is too blunt now says that the shock is detached and gives the largest cone angle for that Mach number.
 * Shock angles of 0 or less and cone angles of 90 degrees or more are now rejected.
 * Clear All now returns the ratio of specific heats to 1.4.
+* The diagram now shows the cone and shock angles to scale.
 * Redrew the diagram and the parameter symbols so that they are sharp on high-resolution displays.
 * Removed the Open and Save menu items, which never did anything.
 * Changed the license to the GNU General Public License version 3 or later.

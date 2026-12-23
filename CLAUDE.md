@@ -35,4 +35,8 @@ env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin swift test
 
 `shared/resources/help/` has one HTML page per parameter, named after its label with `/` replaced by `_`. The equation PNGs in `images/` store their LaTeX source in the `LaTeXEquation`, `LaTeXPreamble`, `LaTeXPostamble` and `LaTexDviPngOptions` text chunks.
 
-The diagram is `shared/art/Cone Diagram.svg`; `shared/resources/images/illustration.png` (451x160) and `@2x` are rendered from it. It must stay black and white on transparent, because the Swift app inverts it for dark mode. `help/images/diagram.png` is a copy of the `@2x` image for the help pages (the Java version extracts only the `help` folder), so copy it again after a change.
+## Diagrams
+
+The window's diagram is drawn from the current angles. `java/src/ConeDrawing.java` holds its geometry and label placement and `ConeDiagram.java` paints it; `ConeDrawing.swift` and `ConeDiagram.swift` in `ConeUI` are ports. A change to the geometry must be made in both, and `ConeTests/JavaDrawingData.swift` (line ends and label positions printed by the Java) updated to match.
+
+The help pages use a fixed picture, `help/images/diagram.png` (902x320, shown at 451 wide), rendered from `shared/art/Cone Diagram.svg`. It is in the `help` folder because the Java version extracts only that folder.

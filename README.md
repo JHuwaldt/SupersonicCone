@@ -2,7 +2,7 @@
 
 Computes the properties of a semi-infinite cone in supersonic flow. Type any two of the free-stream Mach number, the cone half-angle and the shock wave angle, and everything else is calculated by integrating the Taylor-Maccoll equation (Anderson, *Modern Compressible Flow*, 1990).
 
-<p align="center"><img src="shared/resources/images/illustration.png" alt="A cone and its conical shock wave" width="451"></p>
+<p align="center"><img src="shared/resources/help/images/diagram.png" alt="A cone and its conical shock wave" width="451"></p>
 
 This repository holds two versions of the program:
 

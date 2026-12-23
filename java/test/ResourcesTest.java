@@ -76,8 +76,6 @@ class ResourcesTest {
 
     @Test
     void imagesExist() {
-        assertTrue(new File(SHARED, BUNDLE.getString("illustrationLabelImg")).isFile());
-        assertTrue(new File(SHARED, BUNDLE.getString("illustrationLabelImg").replace(".png", "@2x.png")).isFile());
         assertNotNull(getClass().getClassLoader().getResource(BUNDLE.getString("applicationIconURL")));
         assertNotNull(getClass().getClassLoader().getResource(BUNDLE.getString("aboutTextURLStr")));
     }

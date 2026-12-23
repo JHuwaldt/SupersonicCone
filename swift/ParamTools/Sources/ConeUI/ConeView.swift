@@ -18,8 +18,6 @@ public struct ConeView: View {
     private var columnCount: Int { 3 }
     #endif
 
-    private let diagram = Self.loadDiagram()
-
     public init() {}
 
     public var body: some View {
@@ -28,14 +26,10 @@ public struct ConeView: View {
                 header
                 Divider()
                 grid(ConeDatabase.inputs, readOnly: false)
-                if let diagram {
-                    diagram
-                        .resizable()
-                        .scaledToFit()
-                        .inverted(colorScheme == .dark)     // White lines on a dark background.
-                        .frame(maxWidth: 451)
+                if let thetaC = document.database["thetaC"], let thetaS = document.database["thetaS"] {
+                    ConeDiagram(thetaC: thetaC, thetaS: thetaS, panel: panelColor)
+                        .frame(maxWidth: ConeDrawing.width)
                         .padding(.horizontal, 20)
-                        .accessibilityLabel("A semi-infinite cone with its conical shock wave")
                 }
                 grid(ConeDatabase.outputs, readOnly: true)
             }
@@ -101,19 +95,6 @@ public struct ConeView: View {
         .padding(.vertical, 10)
     }
 
-    /// The diagram comes from `shared/resources/images`, which the app includes.
-    private static func loadDiagram() -> Image? {
-        let bundle = Bundle.main
-        guard let url = bundle.url(forResource: "illustration@2x", withExtension: "png")
-                ?? bundle.url(forResource: "illustration@2x", withExtension: "png", subdirectory: "images")
-        else { return nil }
-        #if os(macOS)
-        return NSImage(contentsOf: url).map { Image(nsImage: $0) }
-        #else
-        return UIImage(contentsOfFile: url.path).map { Image(uiImage: $0) }
-        #endif
-    }
-
     private func clearAll() {
         do {
             try document.clearAll(undoManager: undoManager)
@@ -124,13 +105,6 @@ public struct ConeView: View {
 
     private func report(_ title: String, _ message: String) {
         alert = AlertInfo(title: title, message: message)
-    }
-}
-
-private extension View {
-    /// Swaps black and white, keeping what is transparent.
-    @ViewBuilder func inverted(_ isInverted: Bool) -> some View {
-        if isInverted { colorInvert() } else { self }
     }
 }
 
